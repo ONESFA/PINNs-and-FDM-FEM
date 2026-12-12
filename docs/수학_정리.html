@@ -1,0 +1,311 @@
+<title>PINN 수학 정리</title>
+<meta name="claude:search" content="2차원 파동방정식 PINN 프로젝트에 쓰인 수학을 한 페이지로 정리한 해설. 문제 설정과 정확해, PINN의 손실과 잔차, 오차방정식과 에너지 추정, 표본 손실과 일반화 간극, 인과성 가중치와 잔차 기반 샘플링, FDM의 차분과 CFL 조건, 좁은 펄스와 역문제의 수식을 단계별로 설명한다. 흰 바탕에 초록 강조색, 수식은 렌더링되어 있고 맨 위에 잔차에서 오차 상계까지 이어지는 사슬 그림이 있다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study reference for one student, calm and exact
+   IDEA a lecture-notes handout: each section is one idea, its formula, and what it means in this project
+   PICTURE the error chain: residual -> error equation -> energy bound -> L2 bound, with measured numbers
+   COLOUR white, ink #0b0b10, signal green #00a862, mist #eafaf2; night #07130d
+   TYPE IBM Plex Sans KR 600 + Noto Sans KR
+   LAYOUT title and one-line conclusion across the top, chain full width beneath; then sections with formula left, meaning right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#4a4f57,#a9bdb1);--acc:light-dark(#00804a,#3fd18c);--accbg:light-dark(#00a862,#00804a);--mist:light-dark(#eafaf2,#0e2419);--rule:light-dark(#d7e3dc,#24402f);--warn:light-dark(#b4430b,#ff9d5c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;letter-spacing:-.02em;line-height:1.2;margin:0}
+h1{font-size:clamp(32px,4.6vw,48px);font-weight:700}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:600;margin-bottom:6px}
+h3{font-size:17px;font-weight:600;margin:18px 0 4px}
+p{margin:8px 0}
+.lede{font-size:18px;max-width:62em;margin-top:14px}
+.lede b{color:var(--acc)}
+.top{border-bottom:1px solid var(--rule)}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:28px;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.st{padding:18px 18px 16px;position:relative;border-right:1px solid var(--rule);background:var(--bg)}
+.st:last-child{border-right:0}
+.st.hot{background:var(--mist)}
+.st .n{font:600 13px "IBM Plex Sans KR",sans-serif;color:var(--acc)}
+.st .t{font:600 17px/1.35 "IBM Plex Sans KR",sans-serif;margin:2px 0 8px}
+.st .f{font-size:15px;overflow-x:auto;padding-block:2px}
+.st .m{font-size:14px;color:var(--mute);margin-top:8px}
+.st:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:16px;height:16px;background:var(--accbg);transform:translateY(-50%) rotate(45deg);clip-path:polygon(0 0,100% 0,100% 100%);z-index:2}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px;margin-top:20px}
+.num{border-left:3px solid var(--accbg);padding:2px 0 2px 12px}
+.num b{display:block;font:700 clamp(22px,2.6vw,28px)/1.2 "IBM Plex Sans KR",sans-serif;white-space:nowrap}
+.num span{font-size:14px;color:var(--mute)}
+.toc{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:15px}
+.toc a{color:var(--acc);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+section.band{border-bottom:1px solid var(--rule)}
+.sec{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px 44px;margin-top:14px}
+.eq{background:var(--mist);border-radius:10px;padding:14px 18px;overflow-x:auto;margin:10px 0}
+.mean{border-left:1px solid var(--rule);padding-left:22px}
+.mean h3:first-child{margin-top:0}
+.k{color:var(--acc);font-weight:700}
+.note{font-size:14.5px;color:var(--mute)}
+.warn{color:var(--warn);font-weight:500}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-family:"IBM Plex Sans KR",sans-serif}
+td.r{white-space:nowrap;font-variant-numeric:tabular-nums}
+ol,ul{padding-left:1.3em;margin:8px 0}
+li{margin:4px 0}
+.sum td:first-child{font-weight:600;white-space:nowrap}
+mjx-container[display=true]{margin:.4em 0!important}
+@media(max-width:900px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}.st:nth-child(2){border-right:0}.st:nth-child(-n+2){border-bottom:1px solid var(--rule)}.st:nth-child(2)::after{display:none}}
+@media(max-width:760px){.sec{grid-template-columns:minmax(0,1fr)}.mean{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:12px}}
+@media(max-width:560px){.chain{grid-template-columns:minmax(0,1fr)}.st{border-right:0;border-bottom:1px solid var(--rule)}.st::after{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<header class="band top"><div class="wrap">
+  <h1>PINN 프로젝트의 수학, 한 장으로</h1>
+  <p class="lede">이 프로젝트의 수학은 한 줄로 요약됩니다. <b>PINN의 잔차가 작으면 오차도 작다는 것을 에너지 부등식으로 증명하고, 그 부등식이 실제로 성립하는지 계산으로 확인한 것</b>입니다. 나머지(인과성 가중치, 샘플링, FDM, 역문제)는 이 사슬의 어느 고리를 다루는지로 읽으면 됩니다.</p>
+
+  <div class="chain" aria-label="잔차에서 오차 상계까지의 사슬">
+    <div class="st"><div class="n">1 · 잔차</div><div class="t">PINN이 PDE를 얼마나 어기는가</div>
+      <div class="f">\(r_\theta=u_{\theta,tt}-c^2\Delta u_\theta\)</div>
+      <div class="m">자동미분으로 정답 없이 계산 가능</div></div>
+    <div class="st"><div class="n">2 · 오차방정식</div><div class="t">오차도 파동방정식을 따른다</div>
+      <div class="f">\(e_{tt}-c^2\Delta e=r_\theta\)</div>
+      <div class="m">잔차가 오차를 일으키는 힘</div></div>
+    <div class="st hot"><div class="n">3 · 에너지 추정</div><div class="t">오차 에너지의 상한</div>
+      <div class="f">\(\sqrt{E_e(t)}\le\sqrt{E_e(0)}+\tfrac{1}{\sqrt2}\!\int_0^t\!\|r_\theta\|\,ds\)</div>
+      <div class="m">초기 오차 + 잔차의 시간 누적</div></div>
+    <div class="st"><div class="n">4 · \(L^2\) 오차</div><div class="t">실제로 재는 오차로 연결</div>
+      <div class="f">\(\|e(\cdot,t)\|\le\frac{1}{\pi c}\sqrt{E_e(t)}\)</div>
+      <div class="m">푸앵카레 부등식 (경계에서 \(e=0\))</div></div>
+  </div>
+
+  <div class="nums">
+    <div class="num"><b>6 ~ 8배</b><span>상계 ÷ 실제 오차 에너지 (\(t=T=3\), 모든 시각에서 성립)</span></div>
+    <div class="num"><b>1.14 ~ 1.19</b><span>새 점 손실 ÷ 학습 점 손실 (일반화 간극)</span></div>
+    <div class="num"><b>2.00</b><span>FDM 수렴 차수 (격자 절반 → 오차 1/4)</span></div>
+    <div class="num"><b>0.5%</b><span>돌 위치를 모를 때 PINN의 파속 오차 (센서 36개)</span></div>
+  </div>
+
+  <nav class="toc">
+    <a href="#problem">1 문제와 정확해</a><a href="#pinn">2 PINN의 구성</a><a href="#energy">3 오차방정식과 에너지</a>
+    <a href="#gap">4 표본 손실과 일반화 간극</a><a href="#train">5 학습 기법의 수학</a><a href="#fdm">6 FDM</a>
+    <a href="#pulse">7 좁은 펄스</a><a href="#inverse">8 역문제</a><a href="#map">9 한눈에 정리</a>
+  </nav>
+</div></header>
+
+<section class="band" id="problem"><div class="wrap">
+  <h2>1. 문제: 2차원 파동방정식과 정확해</h2>
+  <div class="sec">
+    <div>
+      <div class="eq">$$u_{tt}=c^2(u_{xx}+u_{yy}),\qquad (x,y)\in\Omega=(0,1)^2,\ 0\le t\le T$$
+      $$u(x,y,0)=\sin\pi x\,\sin\pi y,\quad u_t(x,y,0)=0,\quad u|_{\partial\Omega}=0$$</div>
+      <p>시간에 대한 2계 방정식이라 <b>초기 변위와 초기 속도 두 개</b>가 필요하고, 경계조건까지 있어야 해가 하나로 정해집니다.</p>
+      <div class="eq">$$u(x,y,t)=\sin\pi x\,\sin\pi y\,\cos\!\big(\sqrt2\,\pi c\,t\big)$$</div>
+    </div>
+    <div class="mean">
+      <h3>왜 이 해가 맞는가</h3>
+      <p>\(\sin\pi x\sin\pi y\)는 라플라시안의 고유함수입니다: \(\Delta u=-2\pi^2u\). 그러면 \(u_{tt}=-2\pi^2c^2u\)가 되어야 하고, \(\cos(\sqrt2\pi ct)\)를 두 번 미분하면 정확히 \(-2\pi^2c^2\)배가 나옵니다.</p>
+      <h3>이 프로젝트에서의 역할</h3>
+      <p>정확해가 있으니 오차를 <span class="k">직접 잴 수 있습니다</span>. 에너지 부등식을 "정말 성립하는지" 확인하는 시험대가 이 문제입니다. 좁은 펄스 문제(7절)에는 정확해가 없어서 고해상도 FDM(401×401)을 정답 대신 씁니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="pinn"><div class="wrap">
+  <h2>2. PINN: 함수를 신경망으로 놓고 잔차를 줄인다</h2>
+  <div class="sec">
+    <div>
+      <div class="eq">$$u_\theta(x,y,t)=16\,x(1-x)\,y(1-y)\,N_\theta(\hat x,\hat y,\hat t),\qquad \hat x=2x-1,\ \hat t=\tfrac{2t}{T}-1$$</div>
+      <div class="eq">$$\mathcal L=w_{pde}\underbrace{\frac1{N_f}\sum_i r_\theta(x_i,y_i,t_i)^2}_{\text{PDE}}+w_{ic}\Big(\underbrace{\|u_\theta(\cdot,0)-u_0\|^2+\|u_{\theta,t}(\cdot,0)\|^2+\|\nabla u_\theta(\cdot,0)-\nabla u_0\|^2}_{\text{초기조건 (값·속도·기울기)}}\Big)$$</div>
+      <p class="note">경계 항이 없는 이유: 앞의 \(16x(1-x)y(1-y)\)가 경계에서 0이라 경계조건이 <b>항상 정확히</b> 만족됩니다(hard BC).</p>
+    </div>
+    <div class="mean">
+      <h3>부품별 의미</h3>
+      <ul>
+        <li><b>tanh 활성화</b>: 잔차에 2계 도함수가 들어가므로 두 번 미분 가능해야 합니다. ReLU는 2계 도함수가 거의 모든 곳에서 0이라 쓸 수 없습니다.</li>
+        <li><b>입력 정규화</b> \([-1,1]^3\): tanh가 포화되지 않게 합니다.</li>
+        <li><b>Fourier feature</b> \([\sin\pi Bz,\cos\pi Bz]\): 신경망이 고주파를 늦게 배우는 성질(spectral bias)을 보완합니다. 좁은 펄스에 필요합니다.</li>
+        <li><b>RBF 층</b>(v5 ver2) \(\phi_k=\exp(-\tfrac12\sum_a((z_a-\mu_{k,a})/s_{k,a})^2)\): 국소적인 특징입니다. 중심 \(\mu\)와 폭 \(s\)도 학습합니다.</li>
+        <li><b>초기 기울기 항</b>: 3절의 \(E_e(0)\)에 기울기가 들어 있어서 넣은 항입니다. 이론이 손실 설계를 정한 예입니다.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="energy"><div class="wrap">
+  <h2>3. 핵심: 오차방정식과 에너지 추정</h2>
+  <div class="sec">
+    <div>
+      <h3>① 오차방정식</h3>
+      <p>오차 \(e=u_\theta-u\)라 두고, \(u_\theta\)의 식에서 정확해의 식(\(=0\))을 빼면:</p>
+      <div class="eq">$$e_{tt}-c^2\Delta e=r_\theta,\qquad e(\cdot,0)=u_\theta(\cdot,0)-u_0,\quad e_t(\cdot,0)=u_{\theta,t}(\cdot,0),\quad e|_{\partial\Omega}=0$$</div>
+      <h3>② 오차 에너지와 그 변화율</h3>
+      <div class="eq">$$E_e(t)=\frac12\int_\Omega\big(e_t^2+c^2|\nabla e|^2\big)\,dx\,dy$$
+      $$\frac{dE_e}{dt}=\int_\Omega e_t\,(e_{tt}-c^2\Delta e)\,dx\,dy=\int_\Omega e_t\,r_\theta\,dx\,dy$$</div>
+      <p class="note">부분적분에서 생기는 경계항 \(c^2\!\int_{\partial\Omega}e_t\,\partial_ne\,dS\)는 경계에서 \(e=0\)(따라서 \(e_t=0\))이라 사라집니다. hard BC가 필요한 수학적 이유입니다.</p>
+      <h3>③ 부등식으로 묶기</h3>
+      <div class="eq">$$\frac{dE_e}{dt}\le\|e_t\|\,\|r_\theta\|\le\sqrt{2E_e}\,\|r_\theta\|\ \Longrightarrow\ \frac{d}{dt}\sqrt{E_e}\le\frac{1}{\sqrt2}\|r_\theta\|$$
+      $$\boxed{\sqrt{E_e(t)}\le\sqrt{E_e(0)}+\frac1{\sqrt2}\int_0^t\|r_\theta(\cdot,s)\|_{L^2(\Omega)}\,ds}$$</div>
+      <h3>④ 실제 \(L^2\) 오차로</h3>
+      <div class="eq">$$\|e\|^2\le\frac{1}{2\pi^2}\|\nabla e\|^2\ (\text{푸앵카레}),\quad \|\nabla e\|^2\le\frac{2E_e}{c^2}\ \Longrightarrow\ \|e(\cdot,t)\|\le\frac{1}{\pi c}\sqrt{E_e(t)}$$</div>
+    </div>
+    <div class="mean">
+      <h3>이 부등식이 말해 주는 것</h3>
+      <ol>
+        <li><b>오차의 원인은 세 가지뿐</b>: PDE 잔차, 초기 오차, 경계 오차. 손실이 PDE·초기·경계 항으로 이루어진 이유입니다.</li>
+        <li><b>잔차는 시간에 선형으로 쌓입니다</b>. 지수적으로 폭발하지 않습니다. 실험에서도 오차 에너지가 \(t=0\to3\)에서 약 2.6배, 거의 직선으로 늘었습니다.</li>
+        <li><b>초기 오차는 값이 아니라 기울기로</b> 들어갑니다. 그래서 초기조건 손실에 \(\nabla u_\theta-\nabla u_0\) 항을 넣었습니다.</li>
+        <li><b>우변은 정답 없이 계산됩니다</b>. 잔차와 초기조건만 있으면 되므로, 정확해가 없는 문제에서 "오차는 최대 이만큼"이라는 <span class="k">사후 오차 상한</span>으로 쓸 수 있습니다.</li>
+      </ol>
+      <h3>확인한 결과 (보고서 4.3절)</h3>
+      <div class="scroll"><table>
+        <tr><th>양</th><th>값 (실행 1, T4)</th></tr>
+        <tr><td>\(\sqrt{E_e(0)}\)</td><td class="r">1.24 × 10⁻³</td></tr>
+        <tr><td>\(\sqrt{E_e(T)}\) (실제)</td><td class="r">3.23 × 10⁻³</td></tr>
+        <tr><td>우변 (상계)</td><td class="r">1.97 × 10⁻²</td></tr>
+        <tr><td>상계 ÷ 실제</td><td class="r">6.1 (실행 2: 8.0)</td></tr>
+        <tr><td>푸앵카레 상계 ÷ 실제 \(L^2\)</td><td class="r">2 ~ 4</td></tr>
+      </table></div>
+      <p class="note">상계가 6~8배 느슨한 이유: 코시–슈바르츠에서 \(e_t\)와 \(r_\theta\)의 부호가 서로 상쇄되는 효과를 버리기 때문입니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="gap"><div class="wrap">
+  <h2>4. 학습 손실 ≠ 부등식에 필요한 양: 일반화 간극</h2>
+  <div class="sec">
+    <div>
+      <div class="eq">$$\mathcal L^{N_f}_{pde}=\frac1{N_f}\sum_{i=1}^{N_f}r_\theta(x_i,y_i,t_i)^2\qquad\text{vs}\qquad \mathcal L^{cont}_{pde}=\frac1T\int_0^T\!\!\int_\Omega r_\theta^2$$</div>
+      <p>부등식은 <b>연속 적분</b>을 요구하지만 학습은 <b>점에서의 평균</b>만 줄입니다. 시간 적분에 코시–슈바르츠를 쓰면 둘을 잇는 식이 나옵니다.</p>
+      <div class="eq">$$\int_0^T\|r_\theta\|\,ds\le T\sqrt{\mathcal L^{cont}_{pde}}\ \Longrightarrow\ \sqrt{E_e(T)}\le\sqrt{E_e(0)}+\frac{T}{\sqrt2}\sqrt{\mathcal L^{cont}_{pde}}$$</div>
+    </div>
+    <div class="mean">
+      <h3>뜻</h3>
+      <p>점과 점 사이에서 잔차가 크면 학습 손실에는 안 보이지만 오차는 커집니다. 고정된 \(\theta\)에서 표본 평균은 연속 평균의 불편추정량이지만, 같은 점으로 학습했으니 학습 후에는 낮게 치우칩니다.</p>
+      <h3>측정</h3>
+      <p>매끄러운 문제: 새 점 50000개 손실 ÷ 학습 점 손실 = <span class="k">1.14 ~ 1.19</span>. Adam이 매 epoch 점을 새로 뽑아 사실상 무한히 많은 점을 봤기 때문에 작습니다.</p>
+      <p><span class="warn">반대 사례</span>: 좁은 펄스에서 점 4000개를 고정한 L-BFGS는 오차를 0.17 → 0.27로 키웠습니다. 점 사이의 좁은 파면이 통제되지 않은 경우입니다.</p>
+      <p class="note">미니배치: 매 epoch 새 점을 뽑는 것 자체가 미니배치 역할을 합니다. 배치 정규화는 입력마다 출력이 다른 배치에 의존하게 만들어 \(u_\theta(x,y,t)\)가 하나의 함수가 아니게 되므로 PINN에 맞지 않습니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="train"><div class="wrap">
+  <h2>5. 학습 기법의 수학: 가중치, 인과성, 샘플링</h2>
+  <div class="sec">
+    <div>
+      <h3>가중치 딜레마</h3>
+      <div class="eq">$$\mathcal L=w_{pde}\mathcal L_{pde}+w_{bc}\mathcal L_{bc}+w_{ic}\mathcal L_{ic}$$</div>
+      <p>초기조건이 다른 파동도 모두 잔차가 0입니다. PDE 항만으로는 해가 안 정해지므로 \(w_{pde}\)가 너무 크면 "엉뚱한 파동", 너무 작으면 "초기 모양만 맞추고 전파는 안 함"이 됩니다. 좁은 펄스에서 \(w_{pde}=1\)은 후자(오차 0.44), 100으로 올리자 0.17이 되었습니다.</p>
+      <h3>인과성 가중치</h3>
+      <div class="eq">$$\mathcal L_{pde}=\frac1{N_t}\sum_{i=1}^{N_t}w_iL_i,\qquad w_i=\exp\Big(-\varepsilon\sum_{j<i}L_j\Big)$$</div>
+      <p>시간을 32개 구간으로 나누고, <b>앞 구간 손실이 다 작아져야 뒤 구간 가중치가 1에 가까워집니다</b>. 파동은 과거가 미래를 정하므로, 앞 시간부터 맞추라는 뜻입니다. \(\varepsilon\)는 10 → 100 → 1000으로 올립니다(모든 \(w_i>0.99\)이면 다음 단계).</p>
+    </div>
+    <div class="mean">
+      <h3>잔차 기반 샘플링 (RAD)</h3>
+      <div class="eq">$$p(x,y,t)\propto\frac{(w(t)\,|r|)^k}{\overline{(w|r|)^k}}+c,\qquad k=1,\ c=1$$</div>
+      <p>잔차가 큰 곳에 점을 더 뽑습니다. \(c>0\)이라 어느 곳도 확률 0이 아닙니다.</p>
+      <h3>밀도 보정</h3>
+      <div class="eq">$$\hat L_i=\frac{\sum r^2/g}{\sum 1/g}$$</div>
+      <p>잔차 큰 점을 일부러 많이 뽑으면 구간 평균이 부풀려지고 인과성 가중치가 과하게 작아집니다. 뽑힌 밀도 \(g\)로 나눠 원래 평균을 복원합니다(중요도 샘플링의 표준 보정).</p>
+      <h3>결과</h3>
+      <p>건너뛰기(\(w_i&lt;10^{-3}\) 구간에 점을 안 뽑음)는 정확도 유지하며 계산 12~15% 절약. RAD는 최종 정확도를 높이지 못했습니다(좁은 펄스에서 7~16% 나쁨). <span class="k">잔차가 큰 곳 ≠ 오차가 생기는 곳</span>이었기 때문입니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="fdm"><div class="wrap">
+  <h2>6. FDM: 차분, 절단 오차, CFL</h2>
+  <div class="sec">
+    <div>
+      <div class="eq">$$\frac{u^{n+1}_{ij}-2u^n_{ij}+u^{n-1}_{ij}}{\Delta t^2}=c^2\,\frac{u^n_{i+1,j}+u^n_{i-1,j}+u^n_{i,j+1}+u^n_{i,j-1}-4u^n_{ij}}{h^2}$$</div>
+      <p>중앙차분(leapfrog). 테일러 전개에서 홀수 차수 항이 상쇄되어 절단 오차가 \(O(\Delta t^2+h^2)\)입니다.</p>
+      <div class="eq">$$\text{CFL: }\ \frac{c\,\Delta t}{h}\le\frac1{\sqrt2}\quad(\text{코드는 }0.5)$$
+      $$\text{첫 단계: }u^1=u^0+\Delta t\,v_0+\tfrac{\lambda^2}{2}\Delta_hu^0,\quad \lambda=\tfrac{c\Delta t}{h}$$</div>
+    </div>
+    <div class="mean">
+      <h3>뜻</h3>
+      <p><b>CFL</b>: 한 시간 단계에 파동이 격자 한 칸보다 멀리 가면 수치해가 폭발합니다. 2차원이라 \(1/\sqrt2\)가 붙습니다(폰 노이만 분석).</p>
+      <p><b>첫 단계</b>: \(u^{-1}\)이 없으므로 테일러 전개로 \(u^1\)을 만들어 2차 정확도를 유지합니다.</p>
+      <div class="scroll"><table>
+        <tr><th>격자 \(n_x\)</th><th>상대 \(L^2\) 오차 (\(t=3\))</th><th>차수</th><th>시간</th></tr>
+        <tr><td class="r">21</td><td class="r">6.53 × 10⁻³</td><td>—</td><td class="r">0.002 s</td></tr>
+        <tr><td class="r">41</td><td class="r">1.63 × 10⁻³</td><td>2.00</td><td class="r">0.007 s</td></tr>
+        <tr><td class="r">81</td><td class="r">4.09 × 10⁻⁴</td><td>2.00</td><td class="r">0.028 s</td></tr>
+        <tr><td class="r">161</td><td class="r">1.02 × 10⁻⁴</td><td>2.00</td><td class="r">0.20 s</td></tr>
+      </table></div>
+      <p class="note">수렴 차수 \(=\log_2(\text{오차}_h/\text{오차}_{h/2})\). 같은 문제에서 PINN은 358 s에 오차 1.08 × 10⁻³, FDM(101²)은 0.07 s에 2.6 × 10⁻⁴.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="pulse"><div class="wrap">
+  <h2>7. 좁은 펄스: 스케일을 맞추는 수학</h2>
+  <div class="sec">
+    <div>
+      <div class="eq">$$u(x,y,0)=\sum_{s=1}^3a_s\exp\Big(-\frac{(x-x_s)^2+(y-y_s)^2}{2\sigma^2}\Big),\qquad\sigma=0.05$$</div>
+      <p>가우시안을 두 번 미분하면 \(1/\sigma^2\)이 나옵니다. 그래서 잔차는 \(u\)보다 약 \(1/\sigma^2=400\)배 크고, 기울기는 \(1/\sigma=20\)배 큽니다.</p>
+      <div class="eq">$$\mathcal L_{pde}=\overline{(\sigma^2 r_\theta)^2},\qquad \mathcal L_{ic,\,\nabla}=\overline{\sigma^2|\nabla u_\theta-\nabla u_0|^2}$$</div>
+    </div>
+    <div class="mean">
+      <h3>왜 곱하나</h3>
+      <p>크기가 수백 배 다른 항을 그냥 더하면 큰 항만 학습됩니다. \(\sigma^2\), \(\sigma\)를 곱해 단위를 \(u\)와 같게 맞춘 것입니다. 다만 맞춘 뒤에 PDE 항이 너무 작아져 인과성 가중치가 작동하지 않았고(\(w\approx0.93\)에 정체), \(w_{pde}=100\)이 필요했습니다.</p>
+      <h3>결론</h3>
+      <p>가장 좋은 PINN 0.154 vs FDM(101²) 0.014. 해가 좁고 날카로울수록 신경망의 표현·최적화가 병목이 됩니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="inverse"><div class="wrap">
+  <h2>8. 역문제: 모르는 파속 \(c\) 찾기</h2>
+  <div class="sec">
+    <div>
+      <div class="eq">$$\min_{\theta,\ \log c}\ \ w_{pde}\,\overline{\big(\sigma^2(u_{\theta,tt}-c^2\Delta u_\theta)\big)^2}+w_{data}\frac1{N_d}\sum_k\big(u_\theta(x_k,y_k,t_k)-\tilde u_k\big)^2\ \big[+\,w_{ic}\mathcal L_{ic}\big]$$</div>
+      <ul>
+        <li>\(\tilde u_k\): 센서 관측값 = 정답 + 정규 잡음</li>
+        <li>\(c=e^{\log c}\)로 학습해 항상 양수</li>
+        <li>경우 A: 초기조건 항 포함. 경우 B: 초기조건 항을 <b>빼서</b> \(c\), 파동장, 초기 수면을 함께 추정</li>
+      </ul>
+      <p class="note">FDM은 \(c\)를 바꿔 가며 정문제를 풀고 센서 오차 \(\sum(u^{FDM}_c-\tilde u)^2\)를 최소화합니다(12점 훑기 + 황금분할 탐색). 초기조건을 알아야만 정문제를 풀 수 있다는 것이 핵심 제약입니다.</p>
+    </div>
+    <div class="mean">
+      <h3>식별 가능성</h3>
+      <p>센서가 적으면 "돌이 더 멀리 있고 \(c\)가 크다"와 "돌이 가깝고 \(c\)가 작다"가 <b>같은 도착 시각</b>을 냅니다(도착 시각 = 거리/\(c\)). 해가 여러 개라 틀린 쪽으로 갈 수 있습니다. 센서 16개 이하에서 PINN-B가 11~42% 틀린 이유로 봅니다.</p>
+      <h3>잡음이 덜 중요한 이유</h3>
+      <p>미지수 \(c\) 하나를 수천 개 관측으로 맞추므로 잡음이 평균되어 줄어듭니다(표준오차 \(\sim1/\sqrt{N_d}\)). 잡음 10%에도 \(c\) 오차는 1~2%p만 변했습니다.</p>
+      <h3>요약</h3>
+      <div class="scroll"><table>
+        <tr><th>센서 36개</th><th>\(c\) 오차</th></tr>
+        <tr><td>FDM-A (돌 위치 앎)</td><td class="r">0.06 ~ 0.08%</td></tr>
+        <tr><td>FDM-B (추측)</td><td class="r">33 ~ 36%</td></tr>
+        <tr><td>PINN-B (모름)</td><td class="r">0.08 ~ 0.41%</td></tr>
+      </table></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="map"><div class="wrap">
+  <h2>9. 한눈에 정리: 각 수학이 어디에 쓰였나</h2>
+  <div class="scroll"><table class="sum">
+    <tr><th>수학 도구</th><th>어디서</th><th>무엇을 알려 주나</th></tr>
+    <tr><td>변수분리, 고유함수</td><td>정확해 (1절)</td><td>오차를 직접 잴 수 있는 시험대</td></tr>
+    <tr><td>자동미분, 연쇄법칙</td><td>잔차 계산 (2절)</td><td>정답 없이 PDE 위반 정도를 계산</td></tr>
+    <tr><td>오차방정식</td><td>보고서 4.1</td><td>오차의 원인 = 잔차 + 초기 오차 + 경계 오차</td></tr>
+    <tr><td>에너지 방법, 그린 항등식, 코시–슈바르츠</td><td>보고서 4.2</td><td>오차 에너지의 상한, 시간에 선형 누적</td></tr>
+    <tr><td>푸앵카레 부등식</td><td>보고서 4.2</td><td>에너지 상한 → 실제 \(L^2\) 오차 상한</td></tr>
+    <tr><td>몬테카를로 적분, 불편추정량</td><td>보고서 5장</td><td>학습 손실과 연속 손실의 차이 (일반화 간극)</td></tr>
+    <tr><td>지수 가중치</td><td>인과성 (보고서 8.1)</td><td>앞 시간대부터 맞추도록 강제</td></tr>
+    <tr><td>중요도 샘플링, 밀도 보정</td><td>RAD (보고서 8.1)</td><td>점을 몰아 뽑아도 평균은 편향 없이</td></tr>
+    <tr><td>테일러 전개, 폰 노이만 분석</td><td>FDM (보고서 7장)</td><td>2차 수렴, CFL 안정 조건</td></tr>
+    <tr><td>차원 분석 (\(\sigma\) 스케일)</td><td>좁은 펄스 (보고서 8.5)</td><td>손실 항의 크기 맞추기</td></tr>
+    <tr><td>최소제곱, 식별 가능성</td><td>역문제 (보고서 9장)</td><td>센서 수·배치가 잡음보다 중요한 이유</td></tr>
+  </table></div>
+  <p class="note">출처: docs/PINN_파동방정식_오차분석_보고서.docx (main), notebooks/ 의 v3 ~ v5, PINNS_inverse_pond, PINNS_v5_ver2_rbf. 수치는 보고서 표의 값입니다.</p>
+</div></section>
+
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["$$","$$"]]},svg:{fontCache:"global"}};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
