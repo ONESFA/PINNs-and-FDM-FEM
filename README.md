@@ -11,11 +11,13 @@
 ## 폴더 구조
 
 ```
-notebooks/   실험 노트북 (아래 표)
-src/pinn/    손실함수 초안 코드 (loss_v1.py, loss_v2.py)
-docs/        보고서·정리 문서 (오차분석 보고서 .docx, 손실함수 설명, PINN vs FDM 비교)
-docs/archive 주차별 회의 메모
-docs/figures 노트북 실행 결과 그림 (v4_adaptive, v5_pulse: 보고서 8장 / v5_rbf: 8.6절 / pond_*: 9장)
+notebooks/       실험 노트북 (아래 표)
+src/pinn/        손실함수 초안 코드 (loss_v1.py, loss_v2.py)
+docs/            보고서·정리 문서 (오차분석 보고서 .docx, 손실함수 설명, PINN vs FDM 비교)
+docs/report_src  보고서 원본(Markdown)과 빌드 스크립트
+docs/review      최종 검토 산출물 (검토 결과표, 추가 실험 계획, 참고문헌 확인, 연구 요약, 검토 계산)
+docs/archive     주차별 회의 메모, 이전 판 보고서
+docs/figures     노트북 실행 결과 그림 (v4_adaptive: 보고서 5장 / v5_pulse: 6장 / v5_rbf: 6.4절 / pond_*: 7장)
 ```
 
 ## 노트북
@@ -26,11 +28,11 @@ docs/figures 노트북 실행 결과 그림 (v4_adaptive, v5_pulse: 보고서 8�
 | `손실함수_구현_가중치 적용 X.ipynb` | 가중치 없는 손실함수 구현 |
 | `PINNS_v2.ipynb` | 상대 L2 오차, 재샘플링/Sobol, 가중치(고정·grad-norm), Adam → L-BFGS |
 | `PINNS_v2_time_marching.ipynb` | v2 + **PDE 내부 영역 Time-Marching** (`TM_MODE`): 시간 구간 분할 / 인과성 가중치(Causal PINN) / 시간축 적응형 샘플링 |
-| `PINNS_v3.ipynb` | Time-Marching + 입력 정규화, hard BC, 초기 기울기 손실, 안정적인 grad-norm, L-BFGS 발산 복원, **에너지·잔차 오차 추정 검증**(보고서 4~5장), **FDM 기준선·수렴 차수·PINN vs FDM 오차 맵**(보고서 7장) |
-| `PINNS_v4_adaptive.ipynb` | v3 + **중요도 기반 샘플링**(`AS_*`): 인과성 가중치가 0에 가까운 시간대의 PDE 점 생략(`AS_SKIP`), 인과성 가중치 × 잔차 크기에 따른 적응 샘플링(`AS_MODE="rad"`), 계산량 지표(누적 PDE 점 계산 수), 실행 간 비교 셀. 기본 설정은 `T = 3`, 강한 인과성(`eps = [1, 10, 100]`) |
-| `PINNS_v5_pulse.ipynb` | 좁은 초기 펄스(가우시안 돌 3개) 문제에서 PDE 점 샘플링 비교: `uniform` / `rad` / `skip+rad` × 여러 $N_f$. 정확해 대신 고해상도 FDM(401×401) 기준해, Fourier feature 입력, 비교 실험 셀(오차 vs 점 수). 보고서 8.5절 |
-| `PINNS_v5_ver2_rbf.ipynb` | v5 와 같은 좁은 펄스 문제에서 **입력층 비교**: 가우시안 RBF 층(중심·폭 학습) → tanh MLP / RBF → 선형 출력 / Fourier feature(v5). 샘플링은 균등으로 고정, 비교 실험 셀(오차 vs $N_f$, 오차 vs 학습 시간), 학습된 RBF 중심 그림. 1차 실행: 상대 오차 0.154(Fourier) → 0.072(RBF). 보고서 8.6절 |
-| `PINNS_inverse_pond.ipynb` | **역문제**: 돌 3개를 떨어뜨린 연못에서 부표 센서 기록만으로 파속 $c$ 와 전체 파동 복원. 돌 위치를 아는 경우(A)·모르는 경우(B)를 PINN과 FDM(c 탐색, 돌 위치를 추측한 FDM)으로 비교. **7번: 센서 수(4 ~ 36개)와 잡음(0 ~ 10%)을 바꾼 비교 실험** |
+| `PINNS_v3.ipynb` | Time-Marching + 입력 정규화, hard BC, 초기 기울기 손실, 안정적인 grad-norm, L-BFGS 발산 복원, **에너지·잔차 오차 추정 검증**(보고서 4장, 5.2절), **FDM 기준선·수렴 차수·PINN vs FDM 오차 맵**(보고서 5.4절) |
+| `PINNS_v4_adaptive.ipynb` | v3 + **중요도 기반 샘플링**(`AS_*`): 인과성 가중치가 0에 가까운 시간대의 PDE 점 생략(`AS_SKIP`), 인과성 가중치 × 잔차 크기에 따른 적응 샘플링(`AS_MODE="rad"`), 계산량 지표(누적 PDE 점 계산 수), 실행 간 비교 셀. 기본 설정은 `T = 3`, 강한 인과성(`eps = [1, 10, 100]`). 보고서 5장 |
+| `PINNS_v5_pulse.ipynb` | 좁은 초기 펄스(가우시안 돌 3개) 문제에서 PDE 점 샘플링 비교: `uniform` / `rad` / `skip+rad` × 여러 $N_f$. 정확해 대신 고해상도 FDM(401×401) 기준해, Fourier feature 입력, 비교 실험 셀(오차 vs 점 수). 보고서 6장 |
+| `PINNS_v5_ver2_rbf.ipynb` | v5 와 같은 좁은 펄스 문제에서 **입력층 비교**: 가우시안 RBF 층(중심·폭 학습) → tanh MLP / RBF → 선형 출력 / Fourier feature(v5). 샘플링은 기본이 균등이며, 비교 실험 셀(오차 vs $N_f$, 오차 vs 학습 시간)은 RBF 입력층에서 `uniform` / `rad` / `skip+rad`를 비교하도록 설정되어 있음(이 비교의 실행 결과는 아직 없음). 학습된 RBF 중심 그림. 1차 실행: 상대 오차 0.154(Fourier) → 0.072(RBF). 보고서 6.4절 |
+| `PINNS_inverse_pond.ipynb` | **역문제**: 돌 3개를 떨어뜨린 연못에서 부표 센서 기록만으로 파속 $c$ 와 전체 파동 복원. 돌 위치를 아는 경우(A)·모르는 경우(B)를 PINN과 FDM(c 탐색, 돌 위치를 추측한 FDM)으로 비교. **7번: 센서 수(4 ~ 36개)와 잡음(0 ~ 10%)을 바꾼 비교 실험**. 보고서 7장 |
 
 모든 하이퍼파라미터는 각 노트북의 **0번 설정 셀**에서만 바꿉니다.
 
