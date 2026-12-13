@@ -1,0 +1,34 @@
+# stage2_smoke.py 의 출력 중 점검 결과 줄만 남긴 것 (CPU, 2026-12-13). 종료 코드 0.
+# 노트북이 찍는 학습 기록, 표, CSV 내용은 뺐다. 학습 길이를 아주 줄였으므로(짧은 학습 Adam 30회 등) 결과 값은 의미가 없다.
+# 평가 중 Python 오류 점검은 일부러 RuntimeError('시험용 오류') 를 낸다(원래 출력에는 그 traceback 이 찍힌다).
+
+device: cpu (cpu) | torch 2.15.0+cu132 | numpy 2.5.3 | python 3.13.18
+[PASS] 2단계 9회가 results.csv 에 9줄로 기록됨 | 9줄
+[PASS] 지시서 12장의 23개 열이 모두 있음
+[PASS] 모든 실행 상태 ok | ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']
+[PASS] c_raw 가 매개변수화의 값과 같음 (raw 는 theta 그대로, abs 없음)
+[PASS] c_squared, c_positive, c_signed_error, c_absolute_error, E_c 의 정의
+[PASS] BC_loss 가 0 (hard BC) | 최대 0.0e+00
+[PASS] total_loss = 각 실행의 목적함수 (고정 평가점)
+[PASS] S2-04 와 S2-05 (같은 설정 반복) 의 c_raw 가 같음 (CPU) | np.float64(1.2910336231140638) / np.float64(1.2910336231140638)
+[PASS] Model A 만 velocity 를 알고, u0 는 S2-02 만 앎
+[PASS] 설정·배치·요약·zip 파일
+[PASS] 그림 5개 (그래프 9, c 학습 곡선, 그래프 2, 6, 7) | graph02_A_vs_B_stage2.png, graph06_wavefield_stage2.png, graph07_initial_conditions_stage2.png, graph09_sensor_layouts.png, stage2_c_history.png
+[PASS] 실행마다 학습 기록, 모델, 파동장 저장 | {'histories': 9, 'models': 9, 'fields': 9}
+[PASS] 2단계 요약에 재현·결정론·매개변수화·A/B·짧은/전체 항목
+[PASS] layouts.json 에 배치 291개 (grid16 + 4유형 x 6개수 x 10 + nested 50) | 291
+[PASS] 다시 실행하면 9회 모두 건너뜀 (줄 수 그대로)
+[PASS] 지운 2회만 다시 실행됨
+[PASS] Adam 중 NaN -> nan_adam 으로 기록, 학습 중단 | nan_adam, adam_steps 6
+[PASS] L-BFGS 중 NaN -> lbfgs_restored, c 와 평가는 유한 | lbfgs_restored, c_raw 1.2910336231140638
+[PASS] 평가 중 Python 오류 -> error:RuntimeError 로 한 줄 기록
+[PASS] 오류 줄은 끝난 실행에서 빠지고(다시 시도), NaN 실행은 끝난 실행으로 남음
+[PASS] 실패한 실행도 results.csv 에 남음 (9 + 3줄) | 12줄
+[PASS] 3단계 실행 목록 30개, 새로 26회 실행 (공유 4회) | 38줄
+[PASS] 3단계 분석에 30개 실행 | 30
+[PASS] A-B 짝 비교 (매개변수화 3개 x 짝 5개)
+[PASS] 3단계 그림 (그래프 2, 5, 8) | graph02_A_vs_B_stage2.png, graph02_A_vs_B_stage3.png, graph05_seed_distribution_stage3.png, graph06_wavefield_stage2.png, graph07_initial_conditions_stage2.png, graph08_c_raw_sign_stage3.png, graph09_sensor_layouts.png, stage2_c_history.png
+[PASS] 4단계 실행 목록 1,100개 (독립 600 + nested 500) | 1100
+[PASS] 5단계 (개수 2개) 실행 목록 800개, 그중 Random 200개는 4단계와 공유 | 800개, 공유 200
+[PASS] STAGE5_COUNTS 가 없으면 5단계 목록을 만들지 않음
+결과: 28/28 통과 (113s) | 폴더 /tmp/stage2_smoke_4ludsggd
