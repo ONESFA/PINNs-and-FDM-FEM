@@ -1,0 +1,13 @@
+(a) pond forward solves done in 9.8s
+  d(101,201) = 9.897e-03
+  d(201,401) = 2.535e-03
+  d(401,801) = 5.817e-04
+  nx=101: error vs Richardson (4U_801 - U_401)/3 = 1.320e-02
+  nx=201: error vs Richardson (4U_801 - U_401)/3 = 3.311e-03
+  nx=401: error vs Richardson (4U_801 - U_401)/3 = 7.756e-04
+  nx=801: error vs Richardson (4U_801 - U_401)/3 = 1.939e-04
+(b) FDM-A c search (101 grid) on noise-free 36-sensor data generated on grid:
+  data nx=101: c = 0.8000  error 0.001%  (26 solves)
+  data nx=201: c = 0.8006  error 0.075%  (26 solves)
+  data nx=401: c = 0.8006  error 0.075%  (26 solves)
+  data nx=801: c = 0.8012  error 0.149%  (26 solves)

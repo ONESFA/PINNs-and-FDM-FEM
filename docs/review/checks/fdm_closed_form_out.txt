@@ -1,0 +1,8 @@
+t = T = 3, lambda = 0.5 (notebook table: 6.525e-03, 1.634e-03, 4.088e-04, 1.022e-04)
+  nx=  21 h=0.05000 nt= 120 lam=0.5000: closed form 6.5253e-03, leading order 6.5418e-03 (ratio 1.0025)
+  nx=  41 h=0.02500 nt= 240 lam=0.5000: closed form 1.6344e-03, leading order 1.6354e-03 (ratio 1.0006)
+  nx=  81 h=0.01250 nt= 480 lam=0.5000: closed form 4.0880e-04, leading order 4.0886e-04 (ratio 1.0002)
+  nx= 161 h=0.00625 nt= 960 lam=0.5000: closed form 1.0221e-04, leading order 1.0222e-04 (ratio 1.0000)
+nx = 101 (notebook table: 5.5e-05 at t = 1.5, 2.6e-04 at t = 3)
+  t=1.5: closed form 5.4905e-05, leading order 5.4912e-05 (ratio 1.0001)
+  t=3.0: closed form 2.6164e-04, leading order 2.6167e-04 (ratio 1.0001)

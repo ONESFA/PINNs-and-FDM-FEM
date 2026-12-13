@@ -1,0 +1,24 @@
+nx=  101 nt=  120 cfl=0.500 time=0.01s
+nx=  201 nt=  240 cfl=0.500 time=0.09s
+nx=  401 nt=  480 cfl=0.500 time=1.01s
+nx=  801 nt=  960 cfl=0.500 time=5.16s
+nx= 1601 nt= 1920 cfl=0.500 time=70.07s
+
+Successive differences on the common 101x101 points, all 61 stored times (stacked):
+  d(101,201) = 1.137e-02
+  d(201,401) = 2.837e-03   ratio = 4.01  (order 2.00)
+  d(401,801) = 7.087e-04   ratio = 4.00  (order 2.00)
+  d(801,1601) = 1.772e-04   ratio = 4.00  (order 2.00)
+
+Estimated error of each grid against the Richardson extrapolation (4 U_1601 - U_801)/3:
+  nx=  101: 1.515e-02
+  nx=  201: 3.781e-03
+  nx=  401: 9.449e-04
+  nx=  801: 2.362e-04
+  nx= 1601: 5.905e-05
+
+The notebook's quantities, recomputed here:
+  ||U_201 - U_401|| / ||U_401|| = 2.837e-03   (notebook: 2.84e-03, compared on 201-grid points)
+  ||U_101 - U_401|| / ||U_401|| = 1.420e-02   (notebook: 1.42e-02)
+
+Per-time error of U_401 vs extrapolation: min 5.68e-17, median 9.42e-04, max 1.59e-03 (at t = 0.48)
