@@ -16,6 +16,7 @@ src/pinn/        손실함수 초안 코드 (loss_v1.py, loss_v2.py)
 docs/            보고서·정리 문서 (오차분석 보고서 .docx, 손실함수 설명, PINN vs FDM 비교)
 docs/report_src  보고서 원본(Markdown)과 빌드 스크립트
 docs/review      최종 검토 산출물 (검토 결과표, 추가 실험 계획, 참고문헌 확인, 연구 요약, 검토 계산)
+docs/ic_layout   후속 연구: 초기조건 정보와 센서 배치가 PINN 역문제에 주는 영향 (단계별 보고서)
 docs/archive     주차별 회의 메모, 이전 판 보고서
 docs/figures     노트북 실행 결과 그림 (v4_adaptive: 보고서 5장 / v5_pulse: 6장 / v5_rbf: 6.4절 / pond_*: 7장)
 ```
