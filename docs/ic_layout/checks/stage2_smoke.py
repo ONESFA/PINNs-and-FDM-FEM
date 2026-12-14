@@ -1,18 +1,28 @@
-# 2단계 점검 T2: 새 노트북(PINNS_inverse_ic_layout.ipynb)의 코드 셀 14개를 아주 짧은 학습 설정으로 처음부터 끝까지 돌린다.
+# 점검 T2: 새 노트북(PINNS_inverse_ic_layout.ipynb)의 코드 셀 14개를 아주 짧은 학습 설정으로 처음부터 끝까지 돌린다.
 # 결과 값은 의미가 없다 (학습이 수십 epoch). 코드 경로, 저장 형식, 이어 하기, 실패 기록이 동작하는지만 본다.
+# 2단계 노트북용으로 만들었고, 3단계 노트북(전체 학습, Drive 확인, 3단계 분석 추가)에 맞춰 0), 1), 6) 을 늘렸다.
 #
-#   1) 2단계 9회 실행 -> results.csv 9줄, 열, c 관련 값의 정의, 파일, 그림, 요약
-#   2) 같은 폴더에서 다시 실행 -> 모두 건너뜀 (이어 하기)
-#   3) 마지막 2줄을 지우고 다시 실행 -> 그 2회만 다시 돎
-#   4) 실패 경로: Adam 중 NaN -> nan_adam, L-BFGS 중 NaN -> lbfgs_restored, 평가 중 Python 오류 -> error:... 로 기록되고
+#   0) 실제 설정 (학습 길이를 줄이지 않고, 학습하지 않음)
+#      - Cell 1 기본값: STAGE = 3, MAIN_BUDGET = "full", ALLOW_LOCAL_RESULTS = False
+#      - 설정 해시가 2단계 Colab 실행과 같고, 2단계 실행 목록(id, 학습 길이, 배치 해시)이 Colab 결과 CSV 와 같음
+#      - 3단계 실행 목록: 30개, 모두 전체 학습, exp 가 먼저. 2단계 결과가 있으면 S2-08, S2-09 와 같은 2회를 건너뜀
+#   1) Drive 연결 실패: 3단계는 Cell 1 에서 멈춤, ALLOW_LOCAL_RESULTS = True 면 로컬 폴더로 계속, 2단계는 경고만
+#   2) 2단계 9회 실행 -> results.csv 9줄, 열, c 관련 값의 정의, 파일, 그림, 요약
+#   3) 같은 폴더에서 다시 실행 -> 모두 건너뜀 (이어 하기)
+#   4) 마지막 2줄을 지우고 다시 실행 -> 그 2회만 다시 돎
+#   5) 실패 경로: Adam 중 NaN -> nan_adam, L-BFGS 중 NaN -> lbfgs_restored, 평가 중 Python 오류 -> error:... 로 기록되고
 #      오류 줄은 다음 실행에서 다시 시도됨
-#   5) 3단계 (공유 실행 4개 건너뜀, 26회 실행, 분석과 그림)
-#   6) 4, 5단계 실행 목록의 크기와 공유 (학습하지 않음)
+#   6) 3단계 (공유 실행 2개 건너뜀, 28회 실행, 분석과 그림)
+#      2단계와의 비교([재현]): 해시가 다르면 비교 안 함, 2단계 결과를 그대로 쓰면 reused,
+#      새 폴더에서 다시 돌리면 identical, 기준값과 다르면 different
+#   7) 4, 5단계 실행 목록의 크기와 공유 (학습하지 않음)
 # 실행: python stage2_smoke.py   (CPU 로 수 분)
+import copy
 import json
 import math
 import os
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -22,6 +32,8 @@ matplotlib.use("Agg")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NB_NEW = os.path.normpath(os.path.join(HERE, "..", "..", "..", "notebooks", "PINNS_inverse_ic_layout.ipynb"))
+STAGE2_CSV = os.path.normpath(os.path.join(HERE, "..", "results", "stage2_runs_8d941f680f.csv"))   # 2단계 Colab 결과
+STAGE2_HASH = "8d941f680f"
 TINY = dict(BUDGETS={"short": dict(epochs_adam=30, c_warmup=10, lbfgs_chunks=2, n_f=200),
                      "full": dict(epochs_adam=40, c_warmup=10, lbfgs_chunks=2, n_f=300)},
             LBFGS_ITERS_PER_CHUNK=3, PRINT_EVERY=10 ** 9)
@@ -49,18 +61,24 @@ def code_cells():
     return cells
 
 
-def run_nb(stage, out_dir, run=True, extra=None, stop_after=14):
-    """노트북처럼 Cell 1 부터 차례로 실행한다 (새 이름공간). Cell 1 의 저장 위치와 단계만 바꾸고, 학습 길이는 줄인다."""
+def run_nb(stage, out_dir, run=True, extra=None, stop_after=14, tiny=True, use_drive=False, c1_patches=()):
+    """노트북처럼 Cell 1 부터 차례로 실행한다 (새 이름공간).
+    Cell 1 의 글자를 바꿔 저장 위치와 단계를 정한다. use_drive=False 면 Drive 를 쓰지 않는다
+    (True 면 Cell 1 이 Drive 연결을 시도한다. 여기에는 google.colab 이 없으므로 연결 실패 경로를 탄다).
+    tiny=True 면 Cell 1 다음에 학습 길이를 줄인다 (설정 해시도 바뀐다)."""
     import matplotlib.pyplot as plt
     cells = code_cells()
     c1 = cells[1]
-    for old, new in (("USE_DRIVE = True", "USE_DRIVE = False"), ('LOCAL_DIR = "pinn_ic_layout"', f"LOCAL_DIR = {out_dir!r}"),
-                     ("STAGE = 2 ", f"STAGE = {stage} ")):
+    subs = [('LOCAL_DIR = "pinn_ic_layout"', f"LOCAL_DIR = {out_dir!r}"), ("STAGE = 3 ", f"STAGE = {stage} ")]
+    if not use_drive:
+        subs.append(("USE_DRIVE = True", "USE_DRIVE = False"))
+    for old, new in subs + list(c1_patches):
         assert c1.count(old) == 1, old
         c1 = c1.replace(old, new)
     ns = {"__name__": "__main__"}
     exec(c1, ns)
-    ns.update(TINY)
+    if tiny:
+        ns.update(TINY)
     ns["RUN_EXPERIMENTS"] = run
     ns.update(extra or {})
     for k in range(2, stop_after + 1):
@@ -75,7 +93,54 @@ def main():
     out = tempfile.mkdtemp(prefix="stage2_smoke_")
     t0 = time.time()
 
-    # 1) 2단계
+    # 0) 실제 설정 (학습 길이를 줄이지 않음). 2단계 Colab 결과 CSV 를 results.csv 로 두고, 학습 없이 Cell 11 까지
+    c1_text = code_cells()[1]
+    check('Cell 1 기본값: STAGE = 3, MAIN_BUDGET = "full", ALLOW_LOCAL_RESULTS = False, USE_DRIVE = True',
+          all(c1_text.count(t) == 1 for t in ("STAGE = 3 ", 'MAIN_BUDGET = "full"', "ALLOW_LOCAL_RESULTS = False",
+                                               "USE_DRIVE = True")))
+    real = os.path.join(out, "real_config")
+    os.makedirs(real)
+    shutil.copy(STAGE2_CSV, os.path.join(real, "results.csv"))
+    nsr = run_nb(3, real, run=False, stop_after=11, tiny=False)
+    ref = pd.read_csv(STAGE2_CSV, dtype={c: str for c in ("experiment_id", "config_hash", "layout_hash", "run_label")},
+                      float_precision="round_trip")
+    check("실제 설정의 설정 해시가 2단계 Colab 실행과 같음", nsr["CONFIG_HASH"] == STAGE2_HASH
+          and set(ref["config_hash"]) == {STAGE2_HASH}, nsr["CONFIG_HASH"])
+    s2 = nsr["stage2_specs"]()
+    check("2단계 실행 목록(id, 학습 길이, 배치 해시)이 Colab 결과 CSV 와 같음 (MAIN_BUDGET = full 에서도)",
+          [s["experiment_id"] for s in s2] == list(ref["experiment_id"])
+          and [s["budget"] for s in s2] == list(ref["budget"]) and [s["layout_hash"] for s in s2] == list(ref["layout_hash"]),
+          ", ".join(f"{s['run_label']} {s['budget']}" for s in s2))
+    S3 = nsr["SPECS"]
+    check("3단계 실행 목록 30개, 모두 전체 학습(Adam 15000, c 고정 2000, L-BFGS 20, N_f 10000), exp 10개가 먼저",
+          len(S3) == 30 and all((s["budget"], s["epochs_adam"], s["c_warmup"], s["lbfgs_chunks"], s["n_f"])
+                                == ("full", 15000, 2000, 20, 10000) for s in S3)
+          and [s["c_param"] for s in S3] == ["exp"] * 10 + ["raw"] * 10 + ["softplus"] * 10)
+    done = nsr["completed_keys"]()
+    shared = [s["experiment_id"] for s in S3 if nsr["run_key"](dict(s, config_hash=nsr["CONFIG_HASH"])) in done]
+    check("2단계 결과가 results.csv 에 있으면 3단계에서 S2-08, S2-09 와 같은 2회만 건너뜀",
+          len(done) == 9 and shared == list(nsr["STAGE2_REF"]["runs"]), ", ".join(shared))
+    rv = ref.set_index("experiment_id")
+    check("STAGE2_REF (Cell 1) 의 값이 Colab 결과 CSV 와 같음", nsr["STAGE2_REF"]["config_hash"] == STAGE2_HASH and all(
+        rv.loc[e, "run_label"] == v["label"] and rv.loc[e, "c_raw"] == v["c_raw"]
+        and rv.loc[e, "relative_L2_error"] == v["relative_L2_error"] for e, v in nsr["STAGE2_REF"]["runs"].items()))
+    est = sum(nsr["EST_MIN"][s["budget"]] for s in S3)
+    check("3단계 T4 예상 시간 (30회 x 9.4분)", abs(est - 30 * 9.4) < 1e-9, f"{est:.0f}분 = {est / 60:.1f}시간")
+
+    # 1) Drive 연결 실패 (여기에는 google.colab 이 없어서 연결이 실패한다)
+    g = os.path.join(out, "drive_guard")
+    try:
+        run_nb(3, g, use_drive=True, stop_after=1)
+        check("3단계: Drive 연결 실패 시 Cell 1 에서 멈춤 (RuntimeError)", False)
+    except RuntimeError as e:
+        check("3단계: Drive 연결 실패 시 Cell 1 에서 멈춤 (RuntimeError)",
+              "ALLOW_LOCAL_RESULTS" in str(e) and not os.path.exists(g), str(e).splitlines()[0])
+    nsg = run_nb(3, g, use_drive=True, stop_after=1, c1_patches=[("ALLOW_LOCAL_RESULTS = False", "ALLOW_LOCAL_RESULTS = True")])
+    check("3단계 + ALLOW_LOCAL_RESULTS = True: 경고 뒤 로컬 폴더로 계속", nsg["OUT_DIR"] == g and os.path.isdir(g))
+    nsg = run_nb(2, g, use_drive=True, stop_after=1)
+    check("2단계: Drive 연결 실패 시 경고만 하고 로컬 폴더로 계속", nsg["OUT_DIR"] == g)
+
+    # 2) 2단계
     ns = run_nb(2, out)
     csv_path = os.path.join(out, "results.csv")
     df = pd.read_csv(csv_path)
@@ -113,17 +178,17 @@ def main():
     lay = json.load(open(os.path.join(out, "layouts.json")))
     check("layouts.json 에 배치 291개 (grid16 + 4유형 x 6개수 x 10 + nested 50)", len(lay) == 291, str(len(lay)))
 
-    # 2) 이어 하기: 다시 실행하면 모두 건너뜀
+    # 3) 이어 하기: 다시 실행하면 모두 건너뜀
     ns = run_nb(2, out)
     check("다시 실행하면 9회 모두 건너뜀 (줄 수 그대로)", len(pd.read_csv(csv_path)) == 9)
 
-    # 3) 마지막 2줄을 지우고 다시 실행 -> 2회만 다시
+    # 4) 마지막 2줄을 지우고 다시 실행 -> 2회만 다시
     pd.read_csv(csv_path).iloc[:-2].to_csv(csv_path, index=False)
     ns = run_nb(2, out)
     df = pd.read_csv(csv_path)
     check("지운 2회만 다시 실행됨", len(df) == 9 and sorted(df.run_label) == sorted(f"S2-0{i}" for i in range(1, 10)))
 
-    # 4) 실패 경로 (실행 목록에 없는 id 로 기록하므로 분석에는 섞이지 않는다)
+    # 5) 실패 경로 (실행 목록에 없는 id 로 기록하므로 분석에는 섞이지 않는다)
     base = dict(ns["SPECS"][3])                       # S2-04 (Model B, 잡음 1%)
     orig_loss, orig_eval = ns["inverse_loss"], ns["evaluate_run"]
     calls = {"n": 0}
@@ -162,20 +227,57 @@ def main():
     df = pd.read_csv(csv_path)
     check("실패한 실행도 results.csv 에 남음 (9 + 3줄)", len(df) == 12, f"{len(df)}줄")
 
-    # 5) 3단계: 2단계와 공유하는 4회는 건너뛰고 26회 실행, 분석과 그림
+    # 6) 3단계: 2단계와 공유하는 2회(S2-08, S2-09)는 건너뛰고 28회 실행, 분석과 그림
     ns3 = run_nb(3, out)
     df = pd.read_csv(csv_path)
-    check("3단계 실행 목록 30개, 새로 26회 실행 (공유 4회)", len(ns3["SPECS"]) == 30 and len(df) == 12 + 26, f"{len(df)}줄")
+    check("3단계 실행 목록 30개, 새로 28회 실행 (2단계와 공유 2회)", len(ns3["SPECS"]) == 30 and len(df) == 12 + 28,
+          f"{len(df)}줄")
     d3 = ns3["current_rows"]()
-    check("3단계 분석에 30개 실행", len(d3) == 30, str(len(d3)))
+    check("3단계 분석에 30개 실행 (공유 2회는 2단계 줄을 씀)", len(d3) == 30
+          and sorted(pd.to_numeric(d3["stage"]).tolist()) == [2] * 2 + [3] * 28, str(len(d3)))
     s3 = ns3["STAGE_SUMMARY"]
+    check("3단계 요약 항목 (환경, seed 요약, 수렴, A-B 짝 비교, 매개변수화 비교, 재현)", all(k in s3 for k in (
+        "environments", "summary", "convergence", "paired_A_minus_B", "paired_param", "reproducibility")))
+    check("[환경] 표: 장치 하나, 30회", len(s3["environments"]) == 1 and s3["environments"][0]["n"] == 30,
+          str(s3["environments"]))
+    check("[수렴] 표: 매개변수화 3개 x 모델 2개, 각 5회",
+          len(s3["convergence"]) == 6 and all(r["n"] == 5 for r in s3["convergence"]))
     pa = [r for r in s3.get("paired_A_minus_B", []) if r["metric"] == "E_c"]
     check("A-B 짝 비교 (매개변수화 3개 x 짝 5개)", len(pa) == 3 and all(r["n_pairs"] == 5 for r in pa))
+    check("[재현] 설정 해시가 2단계와 다르면 비교하지 않음 (여기서는 학습 길이를 줄여 해시가 다름)",
+          s3["reproducibility"] == [{"status": "config_hash_differs"}], str(s3["reproducibility"]))
     figs = sorted(os.listdir(os.path.join(out, "figures")))
-    check("3단계 그림 (그래프 2, 5, 8)", all(any(f.startswith(p) and "stage3" in f for f in figs)
-                                           for p in ("graph02", "graph05", "graph08")), ", ".join(figs))
+    need3 = ["stage3_c_history.png", "graph02_A_vs_B_stage3.png", "graph05_seed_distribution_stage3.png",
+             "graph06_wavefield_stage3.png", "graph07_initial_conditions_stage3.png", "graph08_c_raw_sign_stage3.png"]
+    check("3단계 그림 6개 (c 학습 곡선, 그래프 2, 5, 6, 7, 8)", sorted(f for f in figs if "stage3" in f) == sorted(need3),
+          ", ".join(f for f in figs if "stage3" in f))
+    h3 = ns3["CONFIG_HASH"]
+    need = [f"stage3_runs_{h3}.csv", f"stage3_summary_{h3}.json", "pinn_ic_layout_stage3.zip"]
+    check("3단계 표·요약·zip 파일", all(os.path.exists(os.path.join(out, n)) for n in need))
 
-    # 6) 4, 5단계 실행 목록 (학습하지 않음)
+    # [재현] 의 나머지 경로: 기준값(STAGE2_REF)을 이 점검의 해시와 2단계 줄의 값으로 바꿔서 본다
+    b2 = pd.read_csv(csv_path, dtype={"experiment_id": str}).set_index("experiment_id")
+    ref_runs = {e: dict(label=v["label"], c_raw=float(b2.loc[e, "c_raw"]),
+                        relative_L2_error=float(b2.loc[e, "relative_L2_error"]))
+                for e, v in ns3["STAGE2_REF"]["runs"].items()}
+    REF = dict(ns3["STAGE2_REF"], config_hash=h3, runs=ref_runs)
+    ns3b = run_nb(3, out, run=False, extra={"STAGE2_REF": REF})
+    rep_b = ns3b["STAGE_SUMMARY"]["reproducibility"]
+    check("[재현] 2단계 결과를 그대로 쓰면 reused (다시 돌리지 않음)", [r["status"] for r in rep_b] == ["reused"] * 2,
+          str([r["status"] for r in rep_b]))
+    fresh = os.path.join(out, "fresh")             # 새 폴더: seed 0 만 (6회), S2-08, S2-09 와 같은 실행을 다시 돌린다
+    ns3c = run_nb(3, fresh, extra={"STAGE2_REF": REF, "TRAINING_SEEDS": [0]})
+    rep_c = ns3c["STAGE_SUMMARY"]["reproducibility"]
+    check("[재현] 새 폴더에서 같은 실행을 다시 돌리면 identical (CPU, 같은 프로세스)", len(ns3c["SPECS"]) == 6
+          and [r["status"] for r in rep_c] == ["identical"] * 2, str([(r["status"], r.get("delta_c")) for r in rep_c]))
+    REF2 = copy.deepcopy(REF)
+    REF2["runs"][list(ref_runs)[1]]["c_raw"] += 1e-6
+    ns3d = run_nb(3, fresh, run=False, extra={"STAGE2_REF": REF2, "TRAINING_SEEDS": [0]})
+    rep_d = ns3d["STAGE_SUMMARY"]["reproducibility"]
+    check("[재현] 기준값과 다르면 different 와 그 차이를 기록", [r["status"] for r in rep_d] == ["identical", "different"]
+          and abs(rep_d[1]["delta_c"] + 1e-6) < 1e-12, str([(r["status"], r.get("delta_c")) for r in rep_d]))
+
+    # 7) 4, 5단계 실행 목록 (학습하지 않음)
     ns4 = run_nb(4, out, run=False, stop_after=4)
     ids4 = {s["experiment_id"] for s in ns4["SPECS"]}
     check("4단계 실행 목록 1,100개 (독립 600 + nested 500)", len(ns4["SPECS"]) == 1100, str(len(ns4["SPECS"])))

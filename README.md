@@ -34,7 +34,7 @@ docs/figures     노트북 실행 결과 그림 (v4_adaptive: 보고서 5장 / v
 | `PINNS_v5_pulse.ipynb` | 좁은 초기 펄스(가우시안 돌 3개) 문제에서 PDE 점 샘플링 비교: `uniform` / `rad` / `skip+rad` × 여러 $N_f$. 정확해 대신 고해상도 FDM(401×401) 기준해, Fourier feature 입력, 비교 실험 셀(오차 vs 점 수). 보고서 6장 |
 | `PINNS_v5_ver2_rbf.ipynb` | v5 와 같은 좁은 펄스 문제에서 **입력층 비교**: 가우시안 RBF 층(중심·폭 학습) → tanh MLP / RBF → 선형 출력 / Fourier feature(v5). 샘플링은 기본이 균등이며, 비교 실험 셀(오차 vs $N_f$, 오차 vs 학습 시간)은 RBF 입력층에서 `uniform` / `rad` / `skip+rad`를 비교하도록 설정되어 있음(이 비교의 실행 결과는 아직 없음). 학습된 RBF 중심 그림. 1차 실행: 상대 오차 0.154(Fourier) → 0.072(RBF). 보고서 6.4절 |
 | `PINNS_inverse_pond.ipynb` | **역문제**: 돌 3개를 떨어뜨린 연못에서 부표 센서 기록만으로 파속 $c$ 와 전체 파동 복원. 돌 위치를 아는 경우(A)·모르는 경우(B)를 PINN과 FDM(c 탐색, 돌 위치를 추측한 FDM)으로 비교. **7번: 센서 수(4 ~ 36개)와 잡음(0 ~ 10%)을 바꾼 비교 실험**. 보고서 7장 |
-| `PINNS_inverse_ic_layout.ipynb` | **역문제 후속 연구 (단계별)**: 초기 속도 정보(Model A: $v_0=0$을 앎, Model B: 모름. 둘 다 돌 위치는 모름)와 센서 개수·배치가 $c$ 식별에 주는 영향. 지시서의 Cell 1 ~ 14 구성, `STAGE`로 단계 선택, 결과는 실행마다 `results.csv`에 저장하고 이어 하기 가능. 2단계(최소 검증) Colab 실행 완료: 기존 결과 재현, 짧은 학습에서는 $c$가 수렴하지 않음. 3단계 학습 길이 결정 대기. `docs/ic_layout` |
+| `PINNS_inverse_ic_layout.ipynb` | **역문제 후속 연구 (단계별)**: 초기 속도 정보(Model A: $v_0=0$을 앎, Model B: 모름. 둘 다 돌 위치는 모름)와 센서 개수·배치가 $c$ 식별에 주는 영향. 지시서의 Cell 1 ~ 14 구성, `STAGE`로 단계 선택, 결과는 실행마다 `results.csv`에 저장하고 이어 하기 가능. 2단계(최소 검증) Colab 실행 완료: 기존 결과 재현, 짧은 학습에서는 $c$가 수렴하지 않아 3단계부터 전체 학습으로 정함. 3단계(seed 5개 A/B 비교, 30회) 노트북 준비됨, Colab 실행 대기. `docs/ic_layout` |
 
 모든 하이퍼파라미터는 각 노트북의 **0번 설정 셀**에서만 바꿉니다.
 

@@ -1,8 +1,20 @@
-# stage2_smoke.py 의 출력 중 점검 결과 줄만 남긴 것 (CPU, 2026-12-13). 종료 코드 0.
-# 노트북이 찍는 학습 기록, 표, CSV 내용은 뺐다. 학습 길이를 아주 줄였으므로(짧은 학습 Adam 30회 등) 결과 값은 의미가 없다.
+# stage2_smoke.py 의 출력 중 점검 결과 줄만 남긴 것 (CPU, 2026-12-14, 3단계 노트북). 종료 코드 0.
+# 노트북이 찍는 학습 기록, 표, CSV 내용은 뺐다. 학습 길이를 아주 줄였으므로(짧은 학습 Adam 30회, 전체 학습 Adam 40회 등)
+# 결과 값은 의미가 없다. 처음 7줄(실제 설정)만 학습 길이를 줄이지 않은 설정으로 실행 목록과 해시를 본다(학습은 하지 않음).
 # 평가 중 Python 오류 점검은 일부러 RuntimeError('시험용 오류') 를 낸다(원래 출력에는 그 traceback 이 찍힌다).
+# Drive 연결 실패 점검은 여기에 google.colab 이 없어서 나는 ModuleNotFoundError 로 실패 경로를 탄다.
 
 device: cpu (cpu) | torch 2.15.0+cu132 | numpy 2.5.3 | python 3.13.18
+[PASS] Cell 1 기본값: STAGE = 3, MAIN_BUDGET = "full", ALLOW_LOCAL_RESULTS = False, USE_DRIVE = True
+[PASS] 실제 설정의 설정 해시가 2단계 Colab 실행과 같음 | 8d941f680f
+[PASS] 2단계 실행 목록(id, 학습 길이, 배치 해시)이 Colab 결과 CSV 와 같음 (MAIN_BUDGET = full 에서도) | S2-01 short, S2-02 short, S2-03 short, S2-04 short, S2-05 short, S2-06 short, S2-07 short, S2-08 full, S2-09 full
+[PASS] 3단계 실행 목록 30개, 모두 전체 학습(Adam 15000, c 고정 2000, L-BFGS 20, N_f 10000), exp 10개가 먼저
+[PASS] 2단계 결과가 results.csv 에 있으면 3단계에서 S2-08, S2-09 와 같은 2회만 건너뜀 | grid16_nz0.01_ds0_s0_A_exp_full, grid16_nz0.01_ds0_s0_B_exp_full
+[PASS] STAGE2_REF (Cell 1) 의 값이 Colab 결과 CSV 와 같음
+[PASS] 3단계 T4 예상 시간 (30회 x 9.4분) | 282분 = 4.7시간
+[PASS] 3단계: Drive 연결 실패 시 Cell 1 에서 멈춤 (RuntimeError) | Google Drive 에 연결하지 못했습니다 (ModuleNotFoundError: No module named 'google.colab').
+[PASS] 3단계 + ALLOW_LOCAL_RESULTS = True: 경고 뒤 로컬 폴더로 계속
+[PASS] 2단계: Drive 연결 실패 시 경고만 하고 로컬 폴더로 계속
 [PASS] 2단계 9회가 results.csv 에 9줄로 기록됨 | 9줄
 [PASS] 지시서 12장의 23개 열이 모두 있음
 [PASS] 모든 실행 상태 ok | ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']
@@ -24,11 +36,19 @@ device: cpu (cpu) | torch 2.15.0+cu132 | numpy 2.5.3 | python 3.13.18
 [PASS] 평가 중 Python 오류 -> error:RuntimeError 로 한 줄 기록
 [PASS] 오류 줄은 끝난 실행에서 빠지고(다시 시도), NaN 실행은 끝난 실행으로 남음
 [PASS] 실패한 실행도 results.csv 에 남음 (9 + 3줄) | 12줄
-[PASS] 3단계 실행 목록 30개, 새로 26회 실행 (공유 4회) | 38줄
-[PASS] 3단계 분석에 30개 실행 | 30
+[PASS] 3단계 실행 목록 30개, 새로 28회 실행 (2단계와 공유 2회) | 40줄
+[PASS] 3단계 분석에 30개 실행 (공유 2회는 2단계 줄을 씀) | 30
+[PASS] 3단계 요약 항목 (환경, seed 요약, 수렴, A-B 짝 비교, 매개변수화 비교, 재현)
+[PASS] [환경] 표: 장치 하나, 30회 | [{'device': 'cpu', 'gpu_name': 'cpu', 'torch_version': '2.15.0+cu132', 'n': 30}]
+[PASS] [수렴] 표: 매개변수화 3개 x 모델 2개, 각 5회
 [PASS] A-B 짝 비교 (매개변수화 3개 x 짝 5개)
-[PASS] 3단계 그림 (그래프 2, 5, 8) | graph02_A_vs_B_stage2.png, graph02_A_vs_B_stage3.png, graph05_seed_distribution_stage3.png, graph06_wavefield_stage2.png, graph07_initial_conditions_stage2.png, graph08_c_raw_sign_stage3.png, graph09_sensor_layouts.png, stage2_c_history.png
+[PASS] [재현] 설정 해시가 2단계와 다르면 비교하지 않음 (여기서는 학습 길이를 줄여 해시가 다름) | [{'status': 'config_hash_differs'}]
+[PASS] 3단계 그림 6개 (c 학습 곡선, 그래프 2, 5, 6, 7, 8) | graph02_A_vs_B_stage3.png, graph05_seed_distribution_stage3.png, graph06_wavefield_stage3.png, graph07_initial_conditions_stage3.png, graph08_c_raw_sign_stage3.png, stage3_c_history.png
+[PASS] 3단계 표·요약·zip 파일
+[PASS] [재현] 2단계 결과를 그대로 쓰면 reused (다시 돌리지 않음) | ['reused', 'reused']
+[PASS] [재현] 새 폴더에서 같은 실행을 다시 돌리면 identical (CPU, 같은 프로세스) | [('identical', 0.0), ('identical', 0.0)]
+[PASS] [재현] 기준값과 다르면 different 와 그 차이를 기록 | [('identical', 0.0), ('different', -9.999999999177334e-07)]
 [PASS] 4단계 실행 목록 1,100개 (독립 600 + nested 500) | 1100
 [PASS] 5단계 (개수 2개) 실행 목록 800개, 그중 Random 200개는 4단계와 공유 | 800개, 공유 200
 [PASS] STAGE5_COUNTS 가 없으면 5단계 목록을 만들지 않음
-결과: 28/28 통과 (113s) | 폴더 /tmp/stage2_smoke_4ludsggd
+결과: 46/46 통과 (227s) | 폴더 /tmp/stage2_smoke_d_oq4_qa
