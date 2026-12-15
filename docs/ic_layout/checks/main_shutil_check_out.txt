@@ -1,0 +1,5 @@
+본 노트북 코드 셀에 'import shutil': False
+shutil 을 쓰는 줄: ['Cell 9 shutil.copy(RESULTS_CSV, bak)']
+(가) 열이 다른 results.csv: 종료 코드 1 | 멈춤: Cell 9 | NameError: name 'shutil' is not defined | <Cell 9> 112행 <module> -> <Cell 9> 69행 prepare_csv
+(나) results.csv 없음 (대조): 종료 코드 0 | Cell 1 ~ 9 오류 없음
+결론: 열이 다른 results.csv 가 있으면 Cell 9 에서 멈춘다
