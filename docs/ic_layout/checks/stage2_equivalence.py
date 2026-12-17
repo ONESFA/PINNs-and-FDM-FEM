@@ -20,7 +20,25 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 NB_OLD = os.path.join(ROOT, "notebooks", "PINNS_inverse_pond.ipynb")
-NB_NEW = os.path.join(ROOT, "notebooks", "PINNS_inverse_ic_layout.ipynb")
+NB_COMMIT = "01f65f2"   # 이 점검은 3단계 노트북을 대상으로 썼다(코드가 커밋 50a5503 과 같음). 4단계 노트북은 stage4_check.py 로 본다
+
+
+def notebook_at(commit):
+    """그 커밋의 본 노트북을 임시 파일로 꺼낸다. 점검을 쓴 때의 노트북으로 다시 실행할 수 있게 한다"""
+    import atexit
+    import subprocess
+    import tempfile
+    txt = subprocess.run(["git", "-C", os.path.dirname(os.path.abspath(__file__)), "show",
+                          f"{commit}:notebooks/PINNS_inverse_ic_layout.ipynb"], capture_output=True, text=True, check=True).stdout
+    d = tempfile.mkdtemp(prefix=f"nb_{commit}_")
+    atexit.register(__import__("shutil").rmtree, d, True)
+    p = os.path.join(d, "PINNS_inverse_ic_layout.ipynb")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(txt)
+    return p
+
+
+NB_NEW = notebook_at(NB_COMMIT)   # 지금 저장소의 노트북(4단계)이 아니라 위 커밋의 노트북
 SETTINGS = dict(epochs_adam=300, c_warmup=100, lbfgs_chunks=2, lbfgs_iters=5, n_f=500)
 NOOP = lambda *a, **k: None
 
