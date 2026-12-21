@@ -65,6 +65,8 @@
 - 실제 GPU에서는 아직 돌리지 않았다.
 - GPU나 torch가 Colab과 다르면 Cell 11의 기준 실행 비교에서 멈출 가능성이 크다. 계속할지(`--allow-env-change`)는 비교 결과를 본 뒤 사용자가 정한다.
 - 사용자 컴퓨터의 PINNS 폴더는 Remote Control 목록에 있다. 그러나 2026-12-21 이 클라우드 세션에서는 쓸 수 없는 상태였다(컴퓨터가 클라우드 세션에 이 폴더를 제공하지 않음).
+- 그래서 사용자가 그 PC(`C:\PINNS`)에 Claude Code 로컬 세션을 열었다. 그 세션에 처음 붙여 넣는 글은 [local/로컬세션_시작프롬프트.md](local/로컬세션_시작프롬프트.md)다. 4~5단계는 그 세션이 이어서 한다.
+  - 연구 지시서 원문은 [연구지시서.md](연구지시서.md)로 저장소에 넣었다. 로컬 세션이 읽을 수 있게 하기 위해서다.
 
 ## 4단계 배치의 수학 지표 (2026-12-21, PINN 학습 없음, 사전 등록)
 
@@ -538,7 +540,8 @@
 - `results/prep/`: 준비 시험 노트북 P10이 출력한 CSV 10개(그대로 옮김)와 P9 출력의 Adam 500걸음 기록(`prep_long30k_log500.csv`)
 - `figures/stage4/`: 4단계 첫 묶음의 그림 3개($c$ 경로, 지연, 개수별 $E_c$). 저장된 노트북 출력(Cell 13)에서 꺼냈다.
 - `results/stage4/`: 4단계 첫 묶음에서 Cell 14가 출력한 CSV 2개(결과 24행 `stage4_first_runs_1daae0a005.csv`, Adam 500걸음마다의 $c$ `stage4_first_c_log500_1daae0a005.csv`). 그대로 옮겼다.
-- `local/`: 로컬 실행 스크립트 `run_local.py`와 패키지 목록 `requirements-local.txt`(로컬실행.md)
+- `local/`: 로컬 실행 스크립트 `run_local.py`, 패키지 목록 `requirements-local.txt`(로컬실행.md), 로컬 세션에 처음 붙여 넣는 글 `로컬세션_시작프롬프트.md`
+- `연구지시서.md`: 이 연구의 지시서와 정직성 규칙 원문(2026-12-21 저장소에 추가)
 - `figures/math/`: 4단계 배치의 수학 지표 그림 2장(정보로 본 SE 대 개수, 관측 행렬의 랭크 대 개수). PINN 결과가 아니다.
 - `results/math/stage4_layout_math.csv`: 4단계 배치 124행의 수학 지표(4단계_배치수학지표.md 10장에 열 설명). PINN 결과가 아니다.
 - `checks/`: CPU 점검 스크립트와 출력. PINN의 실제 실험 결과가 아니다.
