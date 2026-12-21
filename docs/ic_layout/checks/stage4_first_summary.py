@@ -1,7 +1,8 @@
 # 4단계 첫 묶음 결과 요약 계산. 보고서(4단계_첫묶음.md)에 쓴 수치를 저장소의 파일에서 다시 계산한다.
 # 실행: python stage4_first_summary.py > stage4_first_summary_out.txt   (CPU, 몇 초. 학습은 하지 않는다. numpy 만 쓴다)
 # 입력
-#   ../../../notebooks/PINNS_inverse_ic_layout.ipynb : Colab 에서 실행하고 저장한 4단계 노트북 (출력 포함, 저장 커밋 8c4f0f8)
+#   ../../../notebooks/PINNS_inverse_ic_layout.ipynb 의 커밋 8c4f0f8 판 : Colab 에서 실행하고 저장한 4단계 노트북 (출력 포함).
+#       git show 로 읽는다. 작업 폴더의 노트북은 그 뒤 다음 묶음(conv_s0)용으로 바뀌었다 (출력 없음)
 #   ../results/stage4/stage4_first_runs_1daae0a005.csv : Cell 14 가 출력한 첫 묶음 결과 24행. [2] 에서 노트북 출력과 같은지 본다
 #   ../results/stage4/stage4_first_c_log500_1daae0a005.csv : Cell 14 가 출력한 c 경로 (Adam 1걸음과 500걸음마다)
 #   ../figures/stage4/*.png : Cell 13 의 그림 3개 (노트북에 저장된 인라인 그림)
@@ -19,7 +20,7 @@ RES = os.path.join(HERE, "..", "results")
 S4 = os.path.join(RES, "stage4")
 FIG = os.path.join(HERE, "..", "figures", "stage4")
 NB_REL = "notebooks/PINNS_inverse_ic_layout.ipynb"
-NB = os.path.join(ROOT, NB_REL)
+SAVED_COMMIT = "8c4f0f8"         # 사용자가 첫 묶음을 Colab 에서 실행하고 저장한 커밋
 CODE_COMMIT = "656695e"          # 첫 묶음 노트북을 올린 커밋 (사용자는 이 노트북을 Colab 에서 실행하고 8c4f0f8 로 저장했다)
 HASH = "1daae0a005"
 C_TRUE = 0.8
@@ -42,7 +43,8 @@ def f(x):
     return float(x) if x not in ("", None) else math.nan
 
 
-nb = json.load(open(NB, encoding="utf-8"))
+nb = json.loads(subprocess.run(["git", "-C", ROOT, "show", f"{SAVED_COMMIT}:{NB_REL}"], capture_output=True,
+                               check=True).stdout.decode("utf-8"))
 code = [c for c in nb["cells"] if c["cell_type"] == "code"]
 txt = [out_text(c) for c in code]
 

@@ -3,16 +3,21 @@
 #
 #   0) 실제 설정 (학습하지 않음)
 #      - Cell 1 기본값, STAGE 2, 3 의 설정 해시가 그대로 8d941f680f, 2, 3단계 실행 목록이 Colab 결과 CSV 와 같음
-#      - 4단계: 학습 길이 4개, 묶음 순서와 실행 수, 첫 묶음 24회의 순서와 설정, T4 예상 시간
-#      - 판정에서 30,000회로 바꾸면 첫 묶음의 30k 12회가 그대로 본 실험의 L0 실행이 됨 (설정 해시와 id 가 같음)
+#      - 4단계: 학습 길이 4개, 설정 해시가 첫 묶음 Colab 실행과 같음 (1daae0a005), conv_s0 를 뺀 실행 목록이 첫 묶음을 돌린
+#        노트북(커밋 8c4f0f8)과 같음, 묶음 순서와 실행 수, 첫 묶음 24회와 conv_s0 36회의 순서와 설정, T4 예상 시간
+#      - 30,000회로 바꾸면 첫 묶음의 30k 12회와 conv_s0 36회가 그대로 본 실험(seed 0)이 됨 (설정 해시와 id 가 같음)
 #      - S2 와 long30k 의 한 걸음 학습률 감쇠율(gamma)이 비트 단위로 같음
-#      - Cell 1 의 REF_RUN 값이 2단계 CSV 의 글자와 같음, STAGE3_ENV 가 3단계 CSV 의 환경과 같음, LAG_TOL = 2 x 0.0029
+#      - Cell 1 의 REF_RUN 값이 2단계 CSV 의 글자와 같음, STAGE3_ENV 가 3단계 CSV 의 환경과 같음, LAG_TOL = 2 x 0.0029,
+#        BUDGET_SENS_TOL = 0.0029, EST_MIN 이 첫 묶음 CSV 의 실행 시간 평균과 같음
 #      - pandas 기본 읽기가 숫자 17개에서 자르는 것, 저장소 2, 3단계 CSV 의 위치 표기 숫자가 모두 17자리 이하인 것
 #   1) 이전 노트북(커밋 01f65f2, 3단계)과 새 노트북의 계산이 같음: STAGE = 3, 짧은 학습 길이, 실제 신경망.
 #      실행 3개(짧은 B, 짧은 A, 전체 A raw)의 CSV 값과 학습 기록이 비트 단위로 같음 (시간 열과 새 열 제외)
 #   2) S2 실행의 c = 30,000회 실행의 15,000걸음 c (실제 걸음 수 15,000 / 30,000, 아주 작은 신경망으로)
-#   3) 4단계 첫 묶음 전체 (짧은 학습 길이): 예전 열의 results.csv(3단계 30줄)를 열 맞춤 -> 24회 -> 판정 표, 그림, zip, 출력
-#      다시 실행(건너뜀), 2줄 지우고 다시 실행, 실패한 실행이 있을 때의 판정, 판정 함수, 다음 묶음 목록
+#   3) 4단계 첫 묶음 전체 (짧은 학습 길이, STAGE4_RUN_UNTIL = "first"): 예전 열의 results.csv(3단계 30줄)를 열 맞춤 -> 24회
+#      -> 판정 표, 그림, zip, 출력. 다시 실행(건너뜀), 2줄 지우고 다시 실행.
+#      이어서 conv_s0 (기본값 "conv_s0"): 첫 묶음은 건너뛰고 36회 -> 표를 학습 기록과 results.csv 로 다시 계산해 비교,
+#      보고 항목 1, 2, 교차표, 같은 계산 확인, 예산 민감 표시, 그림, 파일, zip, 출력한 CSV 가 파일과 같음, 첫 묶음 분석은 그대로,
+#      2줄 지우고 다시 실행. 실패한 실행이 있을 때 (첫 묶음 판정 보류, conv_s0 표와 요약에 남음), 판정 함수, 다음 묶음 목록
 #   4) 환경 점검과 기준 실행: 환경이 같으면 안 함, 다르면 따로 돌려 비교 -> 다르면 멈춤 (본 results.csv 에 쓰지 않음),
 #      같은 환경이면 기준 실행이 이전 노트북(STAGE 2)의 S2-04 계산과 비트 단위로 같음,
 #      저장된 결과 재사용, ALLOW_ENV_CHANGE = True 면 계속, 같으면 계속, 비교 허용 오차
@@ -42,9 +47,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 NB_PATH = os.path.join(REPO, "notebooks", "PINNS_inverse_ic_layout.ipynb")
 OLD_COMMIT = "01f65f2"                                  # 3단계 노트북 (2026-12-16 까지의 본 노트북)
+OLD4_COMMIT = "8c4f0f8"                                 # 4단계 첫 묶음을 Colab 에서 돌리고 저장한 노트북 (코드는 656695e 와 같음)
 STAGE2_CSV = os.path.join(REPO, "docs", "ic_layout", "results", "stage2_runs_8d941f680f.csv")
 STAGE3_CSV = os.path.join(REPO, "docs", "ic_layout", "results", "stage3_runs_8d941f680f.csv")
+FIRST_CSV = os.path.join(REPO, "docs", "ic_layout", "results", "stage4", "stage4_first_runs_1daae0a005.csv")
 STAGE23_HASH = "8d941f680f"
+STAGE4_HASH = "1daae0a005"                              # 4단계 첫 묶음 Colab 실행의 설정 해시
+UNTIL_FIRST = ('STAGE4_RUN_UNTIL = "conv_s0"', 'STAGE4_RUN_UNTIL = "first"')   # 첫 묶음까지만 돌리게 하는 Cell 1 바꿈
 TIME_COLS = {"training_time", "adam_time", "lbfgs_time", "wall_time", "timestamp"}
 NEW_COLS = {"lr_end", "c_change_last_third"}
 TINY_OLD = dict(BUDGETS={"short": dict(epochs_adam=30, c_warmup=10, lbfgs_chunks=2, n_f=200),
@@ -77,9 +86,9 @@ def code_cells(nb_path):
     return cells
 
 
-def old_notebook(tmp):
-    p = os.path.join(tmp, "old_main.ipynb")
-    txt = subprocess.run(["git", "-C", REPO, "show", f"{OLD_COMMIT}:notebooks/PINNS_inverse_ic_layout.ipynb"],
+def old_notebook(tmp, commit=OLD_COMMIT, name="old_main.ipynb"):
+    p = os.path.join(tmp, name)
+    txt = subprocess.run(["git", "-C", REPO, "show", f"{commit}:notebooks/PINNS_inverse_ic_layout.ipynb"],
                          capture_output=True, text=True, check=True).stdout
     open(p, "w", encoding="utf-8").write(txt)
     return p
@@ -174,8 +183,9 @@ def main():
     if 0 in only:
         print("--- 0) 실제 설정 (학습하지 않음)")
         c1 = code_cells(NB)[1]
-        defaults = ("STAGE = 4 ", 'STAGE4_RUN_UNTIL = "first"', "ALLOW_LOCAL_RESULTS = False", "USE_DRIVE = True",
-                    "ALLOW_ENV_CHANGE = False", 'REF_CHECK = "auto"', "LAG_TOL = 0.0058", "import shutil")
+        defaults = ("STAGE = 4 ", 'STAGE4_RUN_UNTIL = "conv_s0"', "ALLOW_LOCAL_RESULTS = False", "USE_DRIVE = True",
+                    "ALLOW_ENV_CHANGE = False", 'REF_CHECK = "auto"', "LAG_TOL = 0.0058", "CONV_S0_COUNTS = [4, 8]",
+                    "CONV_S0_LAYOUTS = list(range(1, N_LAYOUTS))", "BUDGET_SENS_TOL = 0.0029", "import shutil")
         check("Cell 1 기본값: " + ", ".join(defaults), all(c1.count(t) == 1 for t in defaults))
         s2 = pd.read_csv(STAGE2_CSV, dtype=str)
         s3 = pd.read_csv(STAGE3_CSV, dtype=str)
@@ -209,28 +219,56 @@ def main():
         check("S2 와 long30k 의 한 걸음 감쇠율 gamma 가 비트 단위로 같음 (Cell 7 과 같은 식)", g2 == g3, repr(g2))
         A, S = ns4["SPECS_ALL"], ns4["SPECS"]
         blocks = ns4["STAGE4_BLOCKS"]
+        first_csv = csv_rows(FIRST_CSV)
+        OLD4_NB = old_notebook(tmp, OLD4_COMMIT, "old_stage4_first.ipynb")
+        nso4 = run_nb(OLD4_NB, 4, os.path.join(tmp, "old4"), run=False, stop_after=4)
+        check("conv_s0 를 넣어도 4단계 설정 해시가 첫 묶음 Colab 실행과 같음 (1daae0a005, 커밋 8c4f0f8 노트북과 같음)",
+              ns4["CONFIG_HASH"] == nso4["CONFIG_HASH"] == STAGE4_HASH
+              and {r["config_hash"] for r in first_csv} == {STAGE4_HASH}, ns4["CONFIG_HASH"])
+        old_all = {s["experiment_id"]: s for s in nso4["SPECS_ALL"]}
+        new_rest = [s for s in A if s["block"] != "conv_s0"]
+        check("conv_s0 를 뺀 1,112회가 커밋 8c4f0f8 노트북의 실행 목록과 같음 (id, 설정, 묶음, 순서 모두)",
+              [s["experiment_id"] for s in new_rest] == list(old_all)
+              and all(s == old_all[s["experiment_id"]] for s in new_rest), f"{len(new_rest)}회 / 이전 {len(old_all)}회")
         cnt = {b: sum(s["block"] == b for s in A) for b in blocks}
-        check("4단계 전체 1,112회 = 첫 묶음 24 + 독립 600 - 공유 12 + nested 500, 묶음 순서",
-              len(A) == 1112 and len({s["experiment_id"] for s in A}) == 1112
-              and blocks == ["first"] + [f"ind_s{i}" for i in range(5)] + [f"nested_s{i}" for i in range(5)]
-              and cnt == dict(first=24, ind_s0=108, **{f"ind_s{i}": 120 for i in range(1, 5)},
+        check("4단계 전체 1,148회 = 첫 묶음 24 + conv_s0 36 + 독립 600 - 공유 12 + nested 500, 묶음 순서",
+              len(A) == 1148 and len({s["experiment_id"] for s in A}) == 1148
+              and blocks == ["first", "conv_s0"] + [f"ind_s{i}" for i in range(5)] + [f"nested_s{i}" for i in range(5)]
+              and cnt == dict(first=24, conv_s0=36, ind_s0=108, **{f"ind_s{i}": 120 for i in range(1, 5)},
                               **{f"nested_s{i}": 100 for i in range(5)}), str(cnt))
-        check("실행 순서가 묶음 순서와 같음 (첫 묶음 -> 독립 seed 0 ~ 4 -> nested seed 0 ~ 4)",
+        check("실행 순서가 묶음 순서와 같음 (첫 묶음 -> conv_s0 -> 독립 seed 0 ~ 4 -> nested seed 0 ~ 4)",
               [blocks.index(s["block"]) for s in A] == sorted(blocks.index(s["block"]) for s in A))
         exp_first = []
         for n in [4, 8, 12, 16, 24, 36]:
             for bud in ("full_lr1e-4", "long30k"):
                 for m in ("A", "B"):
                     exp_first.append(f"random{n}_L0_nz0.01_ds0_s0_{m}_exp_{bud}")
-        check("STAGE4_RUN_UNTIL = first: 이번 실행 24회, 개수마다 S2 A, S2 B, 30k A, 30k B",
-              [s["experiment_id"] for s in S] == exp_first and all(s["block"] == "first" for s in S))
-        okset = all(s["training_seed"] == 0 and s["layout_key"].endswith("_L0") and s["noise"] == 0.01
-                    and s["c_param"] == "exp" and s["initial_displacement_known"] is False
-                    and s["initial_velocity_known"] == (s["model"] == "A") for s in S)
-        check("첫 묶음: seed 0, 배치 L0, 잡음 1%, exp, u0 모름, v0 는 A 만 앎", okset)
-        lab = {(s["budget"], s["run_label"], s["design"]) for s in S}
-        check("첫 묶음 이름: S2 는 S4-independent (본 실험), 30k 는 S4-conv30k (design convergence)",
-              lab == {("full_lr1e-4", "S4-independent", "independent"), ("long30k", "S4-conv30k", "convergence")})
+        exp_conv = [f"random{n}_L{j}_nz0.01_ds0_s0_{m}_exp_long30k" for j in range(1, 10) for n in (4, 8) for m in "AB"]
+        check("STAGE4_RUN_UNTIL = conv_s0: 이번 실행 60회 = 첫 묶음 24 (개수마다 S2 A, S2 B, 30k A, 30k B) + conv_s0 36 "
+              "(배치 L1 ~ L9 -> 개수 4, 8 -> 모델 A, B)",
+              [s["experiment_id"] for s in S] == exp_first + exp_conv
+              and [s["block"] for s in S] == ["first"] * 24 + ["conv_s0"] * 36)
+        check("첫 묶음 24회가 저장소 첫 묶음 CSV 의 실행 (id, 배치 해시) 과 같음",
+              sorted((s["experiment_id"], s["layout_hash"]) for s in S[:24])
+              == sorted((r["experiment_id"], r["layout_hash"]) for r in first_csv))
+        okset = all(s["training_seed"] == 0 and s["noise"] == 0.01 and s["c_param"] == "exp"
+                    and s["initial_displacement_known"] is False and s["initial_velocity_known"] == (s["model"] == "A")
+                    for s in S)
+        check("첫 묶음과 conv_s0: seed 0, 잡음 1%, exp, u0 모름, v0 는 A 만 앎", okset
+              and all(s["layout_key"].endswith("_L0") for s in S[:24]))
+        lab = {(s["block"], s["budget"], s["run_label"], s["design"]) for s in S}
+        check("이름: 첫 묶음 S2 는 S4-independent (본 실험), 첫 묶음 30k 와 conv_s0 는 S4-conv30k (design convergence)",
+              lab == {("first", "full_lr1e-4", "S4-independent", "independent"),
+                      ("first", "long30k", "S4-conv30k", "convergence"),
+                      ("conv_s0", "long30k", "S4-conv30k", "convergence")})
+        by_first = {(s["model"], ns4["LAYOUTS"][s["layout_key"]]["sensor_count"]): s for s in S[:24]
+                    if s["budget"] == "long30k"}
+        diffk = set()
+        for s in S[24:]:
+            f0 = by_first[(s["model"], ns4["LAYOUTS"][s["layout_key"]]["sensor_count"])]
+            diffk |= {k for k in set(s) | set(f0) if s.get(k) != f0.get(k)}
+        check("conv_s0 실행의 설정은 같은 개수, 같은 모델의 첫 묶음 30k 실행과 배치(와 id, 설명, 묶음)만 다름",
+              diffk == {"experiment_id", "layout_key", "layout_hash", "note", "block"}, ", ".join(sorted(diffk)))
         ind0 = [s for s in A if s["block"] == "ind_s0"]
         check("ind_s0 108회 = seed 0 독립 배치 120 - 첫 묶음 S2 12 (L1 ~ L9), 배치 번호가 가장 바깥",
               all(s["training_seed"] == 0 and s["budget"] == "full_lr1e-4" for s in ind0)
@@ -238,10 +276,16 @@ def main():
         nest = [s for s in A if s["block"].startswith("nested")]
         check("nested 500회: 가장 큰 개수(36)는 독립 배치와 공유해 목록에 없음",
               len(nest) == 500 and all(ns4["LAYOUTS"][s["layout_key"]]["sensor_count"] != 36 for s in nest))
-        est_first = sum(ns4["EST_MIN"][s["budget"]] for s in S)
-        est_all = sum(ns4["EST_MIN"][s["budget"]] for s in A)
-        check("T4 예상: 첫 묶음 12 x 9.4 + 12 x 18.6 = 336분 (5.6시간)", abs(est_first - 336) < 1e-9,
-              f"첫 묶음 {est_first:.0f}분, 4단계 전체 {est_all / 60:.1f}시간")
+        wt = {b: [float(r["wall_time"]) / 60 for r in first_csv if r["budget"] == b] for b in ("full_lr1e-4", "long30k")}
+        check("EST_MIN 의 S2, 30k 값 = 첫 묶음 CSV 의 실행 시간(wall_time) 평균을 소수 둘째 자리로 반올림 (각 12회)",
+              all(len(v) == 12 and ns4["EST_MIN"][b] == round(sum(v) / len(v), 2) for b, v in wt.items()),
+              ", ".join(f"{b} {sum(v) / len(v):.4f}분" for b, v in wt.items()))
+        est = {b: sum(ns4["EST_MIN"][s["budget"]] for s in A if s["block"] == b) for b in blocks}
+        est_all = sum(est.values())
+        check("T4 예상: 첫 묶음 12 x 9.62 + 12 x 18.47 = 337.1분, conv_s0 36 x 18.47 = 664.9분 (11.1시간)",
+              abs(est["first"] - (12 * 9.62 + 12 * 18.47)) < 1e-9 and abs(est["conv_s0"] - 36 * 18.47) < 1e-9,
+              f"첫 묶음 {est['first']:.1f}분, conv_s0 {est['conv_s0'] / 60:.2f}시간, ind_s0 {est['ind_s0'] / 60:.1f}시간, "
+              f"4단계 전체 {est_all / 60:.1f}시간")
         ref = s2.set_index("run_label").loc["S2-04"]
         vals = ns4["REF_RUN"]["values"]
         check("REF_RUN(Cell 1)의 id 와 값 24개가 2단계 CSV 의 S2-04 글자와 같음",
@@ -253,26 +297,37 @@ def main():
         b3 = pd.to_numeric(s3[(s3.model == "B") & (s3.c_param == "exp")].c_raw)
         check("LAG_TOL = 2 x (3단계 B 의 seed 간 표준편차를 소수 넷째 자리로 반올림한 값)",
               ns4["LAG_TOL"] == 2 * round(float(b3.std(ddof=1)), 4), f"표준편차 {b3.std(ddof=1):.6f}")
+        check("BUDGET_SENS_TOL = 3단계 B 의 seed 간 표준편차를 소수 넷째 자리로 반올림한 값 (0.0029)",
+              ns4["BUDGET_SENS_TOL"] == round(float(b3.std(ddof=1)), 4) == 0.0029)
         try:
             run_nb(NB, 4, os.path.join(tmp, "bad_until"), run=False, stop_after=4,
-                   c1_patches=[('STAGE4_RUN_UNTIL = "first"', 'STAGE4_RUN_UNTIL = "ind_s9"')])
+                   c1_patches=[('STAGE4_RUN_UNTIL = "conv_s0"', 'STAGE4_RUN_UNTIL = "ind_s9"')])
             check("STAGE4_RUN_UNTIL 이 묶음 이름이 아니면 멈춤 (ValueError)", False)
         except ValueError as e:
             check("STAGE4_RUN_UNTIL 이 묶음 이름이 아니면 멈춤 (ValueError)", True, str(e)[:60])
+        ns4a = run_nb(NB, 4, os.path.join(tmp, "real4a"), run=False, stop_after=4, c1_patches=[UNTIL_FIRST])
+        check("STAGE4_RUN_UNTIL = first: 이번 실행은 첫 묶음 24회 (커밋 8c4f0f8 노트북의 목록과 같음)",
+              ns4a["SPECS"] == nso4["SPECS"] and len(ns4a["SPECS"]) == 24)
         ns4b = run_nb(NB, 4, os.path.join(tmp, "real4b"), run=False, stop_after=4,
-                      c1_patches=[('STAGE4_RUN_UNTIL = "first"', 'STAGE4_RUN_UNTIL = "ind_s1"')])
-        check("STAGE4_RUN_UNTIL = ind_s1: 이번 실행 24 + 108 + 120 = 252회", len(ns4b["SPECS"]) == 252)
-        # 판정에서 30,000회로 바꾸게 되면: MAIN_BUDGET 만 바꿔도 설정 해시가 같고, 첫 묶음의 30k 12회가 본 실험의 L0 실행이 된다
+                      c1_patches=[('STAGE4_RUN_UNTIL = "conv_s0"', 'STAGE4_RUN_UNTIL = "ind_s1"')])
+        check("STAGE4_RUN_UNTIL = ind_s1: 이번 실행 24 + 36 + 108 + 120 = 288회", len(ns4b["SPECS"]) == 288)
+        # 30,000회로 바꾸게 되면: MAIN_BUDGET 만 바꿔도 설정 해시가 같고, 첫 묶음의 30k 12회와 conv_s0 36회가 본 실험이 된다
         ns4c = run_nb(NB, 4, os.path.join(tmp, "real4c"), run=False, stop_after=4,
                       c1_patches=[('MAIN_BUDGET = "full" if STAGE <= 3 else "full_lr1e-4"',
                                    'MAIN_BUDGET = "full" if STAGE <= 3 else "long30k"')])
         conv = {s["experiment_id"] for s in ns4["SPECS_ALL"] if s.get("block") == "first" and s["budget"] == "long30k"}
-        main30 = [s for s in ns4c["SPECS_ALL"] if s.get("block") in ("first", "ind_s0")]
+        conv36 = {s["experiment_id"] for s in ns4["SPECS_ALL"] if s.get("block") == "conv_s0"}
+        main30 = [s for s in ns4c["SPECS_ALL"] if s.get("block") in ("first", "conv_s0", "ind_s0")]
         l0 = {s["experiment_id"] for s in main30 if s["layout_key"].endswith("_L0")}
-        check("MAIN_BUDGET 을 long30k 로 바꿔도 설정 해시가 같고, 첫 묶음의 30k 12회가 그대로 본 실험(seed 0)의 L0 실행이 됨",
-              ns4c["CONFIG_HASH"] == ns4["CONFIG_HASH"] and l0 == conv and len(main30) == 120
-              and len({s["experiment_id"] for s in main30}) == 120,
-              f"해시 {ns4c['CONFIG_HASH']}, L0 {len(l0)}개, seed 0 본 실험 {len(main30)}회")
+        m48 = {s["experiment_id"] for s in main30
+               if ns4c["LAYOUTS"][s["layout_key"]]["sensor_count"] in (4, 8) and not s["layout_key"].endswith("_L0")}
+        keep = {s["experiment_id"]: (s["block"], s["design"]) for s in ns4c["SPECS_ALL"]}
+        check("MAIN_BUDGET 을 long30k 로 바꿔도 설정 해시가 같고, 첫 묶음의 30k 12회가 본 실험(seed 0)의 L0, conv_s0 36회가 "
+              "4, 8개의 L1 ~ L9 실행이 됨 (conv_s0 묶음과 design convergence 로 남음, 전체 1,100회)",
+              ns4c["CONFIG_HASH"] == ns4["CONFIG_HASH"] and l0 == conv and m48 == conv36 and len(main30) == 120
+              and len({s["experiment_id"] for s in main30}) == 120 and len(ns4c["SPECS_ALL"]) == 1100
+              and all(keep[e] == ("conv_s0", "convergence") for e in conv36),
+              f"해시 {ns4c['CONFIG_HASH']}, L0 {len(l0)}개, 4, 8개 L1 ~ L9 {len(m48)}개, seed 0 본 실험 {len(main30)}회")
         # pandas 기본 읽기 (준비 시험 보고서 2.2절 보충): 숫자 글자를 17개까지만 쓰고 나머지는 버린다 (앞쪽의 0 도 센다)
         s_long = "-0.00010716122252489993"
         dflt = float(pd.read_csv(io.StringIO("x\n" + s_long + "\n"))["x"][0])
@@ -347,16 +402,17 @@ def main():
         print(f"    ({time.time() - t2:.0f}s)")
 
     if 3 in only:
-        print("\n--- 3) 4단계 첫 묶음 전체 (짧은 학습 길이, 실제 신경망)")
+        print("\n--- 3) 4단계 첫 묶음 전체 (짧은 학습 길이, 실제 신경망, STAGE4_RUN_UNTIL = first) 와 이어서 conv_s0")
         out = os.path.join(tmp, "first")
         os.makedirs(out)
         rcsv = os.path.join(out, "results.csv")
         old_rows = write_old_results(rcsv, OLD_COLS)
         orig_bytes = open(rcsv, "rb").read()
         import torch
+        import zipfile
         cpu_env = dict(gpu_name="cpu", torch_version=torch.__version__)
         ex = {"STAGE3_ENV": cpu_env, "LOG_EVERY": 10}     # 이 CPU 를 3단계 환경으로 두어 기준 실행을 하지 않게 한다
-        ns = run_nb(NB, 4, out, tiny=TINY4, extra=ex)
+        ns = run_nb(NB, 4, out, tiny=TINY4, extra=ex, c1_patches=[UNTIL_FIRST])
         out1 = ns["_OUT"]
         baks = [f for f in os.listdir(out) if f.startswith("results_backup_")]
         check("열이 다른 results.csv 를 백업 (백업 파일이 원본과 바이트 단위로 같음)",
@@ -402,23 +458,27 @@ def main():
         files = [f"stage4_runs_{h4}.csv", f"stage4_summary_{h4}.json", f"stage4_first_gate_{h4}.csv",
                  f"stage4_first_c_log10_{h4}.csv", "pinn_ic_layout_stage4.zip"]
         check("표, 요약, 판정 표, c 경로 표, zip 파일", all(os.path.exists(os.path.join(out, f)) for f in files))
-        import zipfile
         zn = zipfile.ZipFile(os.path.join(out, "pinn_ic_layout_stage4.zip")).namelist()
         check("zip 에 첫 묶음 학습 기록 24개와 그림 3개", sum(n.startswith("histories/") for n in zn) == 24
               and all(f"figures/{f}" in zn for f in need))
         log = pd.read_csv(os.path.join(out, f"stage4_first_c_log10_{h4}.csv"))
         check("c 경로 표: S2 12회 x 5점 + 30k 12회 x 9점 = 168줄", len(log) == 12 * 5 + 12 * 9, f"{len(log)}줄")
-        check("Cell 14 출력에 첫 묶음 결과 CSV 와 c 경로 CSV", "stage4 results (first block) (CSV)" in out1
-              and "stage4 first block: c every 10 Adam steps (CSV)" in out1)
+        check("Cell 14 출력에 첫 묶음 결과 CSV 와 c 경로 CSV (conv_s0 의 분석과 출력은 없음)",
+              "stage4 results (first block) (CSV)" in out1 and "stage4 first block: c every 10 Adam steps (CSV)" in out1
+              and "stage4 results (conv_s0)" not in out1 and "stage4 conv_s0: c" not in out1
+              and "[30,000회 점검 2" not in out1)
         check("Cell 11 출력: 환경이 같다고 보고 기준 실행 안 함, 묶음 안내",
               "기준 실행은 하지 않습니다 (환경이 3단계와 같음)" in out1 and "'first' 묶음까지 끝났습니다" in out1)
         check("기준 실행 폴더를 만들지 않음", not os.path.exists(os.path.join(out, "ref_check")))
         prog = {r["block"]: r for r in ns["STAGE_SUMMARY"]["progress"]}
-        check("[진행] 첫 묶음 24/24, ind_s0 남은 108", prog["first"]["done"] == 24 and prog["ind_s0"]["left"] == 108
-              and prog["first"]["failed"] == 0)
+        check("[진행] 첫 묶음 24/24, conv_s0 남은 36, ind_s0 남은 108", prog["first"]["done"] == 24
+              and prog["conv_s0"]["left"] == 36 and prog["ind_s0"]["left"] == 108 and prog["first"]["failed"] == 0)
+        bs = ns["STAGE_SUMMARY"]["budget_sensitivity"]
+        check("STAGE4_RUN_UNTIL = first 에서도 [예산 민감 표시] 는 첫 묶음 S2 12회를 셈 (conv_s0 분석은 없음)",
+              bs["runs"] == 12 and "conv_s0" not in ns["STAGE_SUMMARY"], f"{bs['flagged']}/{bs['runs']}")
 
         # 다시 실행: 모두 건너뜀
-        ns = run_nb(NB, 4, out, tiny=TINY4, extra=ex)
+        ns = run_nb(NB, 4, out, tiny=TINY4, extra=ex, c1_patches=[UNTIL_FIRST])
         check("다시 실행하면 24회 모두 건너뜀 (줄 수 그대로)", len(csv_rows(rcsv)) == 54
               and "실행 24개 중 24개는 이미 끝남 -> 0개 실행" in ns["_OUT"])
         # 마지막 2줄을 지우고 다시 실행
@@ -427,17 +487,168 @@ def main():
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows[:-2])
-        ns = run_nb(NB, 4, out, tiny=TINY4, extra=ex)
+        ns = run_nb(NB, 4, out, tiny=TINY4, extra=ex, c1_patches=[UNTIL_FIRST])
         rows2 = csv_rows(rcsv)
         check("지운 2회만 다시 실행됨 (같은 값)", len(rows2) == 54 and "실행 24개 중 22개는 이미 끝남 -> 2개 실행" in ns["_OUT"]
               and all(rows2[i][c] == rows[i][c] for i in (52, 53) for c in ("experiment_id", "c_raw", "total_loss")))
+        fb_before = ns["STAGE_SUMMARY"]["first_block"]
 
-        # 실패한 실행이 있을 때: 새 폴더, 30k 실행 하나에서 Adam 중 NaN
+        # conv_s0: 기본값 (STAGE4_RUN_UNTIL = "conv_s0") 으로 다시 실행하면 첫 묶음 24회는 건너뛰고 36회를 돈다
+        ns = run_nb(NB, 4, out, tiny=TINY4, extra=ex)
+        outc = ns["_OUT"]
+        rows3 = csv_rows(rcsv)
+        conv_ids = [s["experiment_id"] for s in ns["SPECS"] if s["block"] == "conv_s0"]
+        check("conv_s0: 첫 묶음 24회는 건너뛰고 36회만 실행 (results.csv 에 배치 -> 개수 -> 모델 순서, 상태 ok, long30k)",
+              "실행 60개 중 24개는 이미 끝남 -> 36개 실행" in outc and len(rows3) == 90
+              and [r["experiment_id"] for r in rows3[54:]] == conv_ids and len(conv_ids) == 36
+              and all(r["convergence_status"] == "ok" and r["budget"] == "long30k" and r["design"] == "convergence"
+                      and r["config_hash"] == ns["CONFIG_HASH"] for r in rows3[54:]), f"{len(rows3)}줄")
+        check("Cell 11 출력: conv_s0 묶음 안내", "'conv_s0' 묶음까지 끝났습니다" in outc)
+        h4 = ns["CONFIG_HASH"]
+        k15, k30 = TINY4["BUDGETS"]["full_lr1e-4"]["epochs_adam"], TINY4["BUDGETS"]["long30k"]["epochs_adam"]
+        k10 = int(round(2 * k15 / 3))
+        byid = {r["experiment_id"]: r for r in rows3}
+
+        def hist_c(eid, folder=out):
+            h = np.load(os.path.join(folder, "histories", f"{eid}__{h4}.npz"))
+            return h["c"][:int(h["adam_steps"])]
+
+        def close(a, b):
+            return math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-15)
+
+        cs = ns["STAGE_SUMMARY"]["conv_s0"]
+        t = pd.DataFrame(cs["table"])
+        exp_cells = [(n, f"L{j}", m) for n in (4, 8) for j in range(10) for m in "AB"]
+        check("conv_s0 표 40줄 = 개수 4, 8 x 배치 L0 (첫 묶음) ~ L9 (conv_s0) x 모델 A, B, 상태 ok",
+              list(zip(t.sensor_count, t.layout, t.model)) == exp_cells and set(t.status_30k) == {"ok"}
+              and set(t[t.layout == "L0"].block) == {"first"} and set(t[t.layout != "L0"].block) == {"conv_s0"})
+        ok_vals = True
+        for r in t.itertuples():
+            e3 = f"random{r.sensor_count}_{r.layout}_nz0.01_ds0_s0_{r.model}_exp_long30k"
+            c = hist_c(e3)
+            c15, c10, c30 = float(c[k15 - 1]), float(c[k10 - 1]), float(byid[e3]["c_raw"])
+            ok_vals &= bool(r.experiment_id_30k == e3 and r.c15 == c15 and r.c30 == c30 and c30 == float(c[-1])
+                            and r.lag == c15 - c30 and r.change_10k_15k == c15 - c10
+                            and r.E_c15 == abs(abs(c15) - 0.8) / 0.8 * 100 and r.E_c30 == float(byid[e3]["E_c"])
+                            and r.lag_over_tol == (abs(c15 - c30) > 0.0058) and r.budget_flag == (abs(c15 - c10) > 0.0029))
+        check(f"conv_s0 표의 c({k15}), c({k30}), 지연, c({k15}) - c({k10}), E_c, 두 기준을 학습 기록과 results.csv 로 "
+              "다시 계산한 값과 같음 (비트 단위)", ok_vals)
+        summ = pd.DataFrame(cs["summary"])
+        ok_s = len(summ) == 4
+        for r in summ.itertuples():
+            g = t[(t.sensor_count == r.sensor_count) & (t.model == r.model)]
+            lag = g.lag.astype(float).values
+            ok_s &= bool(r.layouts == "10/10" and close(r.lag_median, float(np.median(lag))) and r.lag_min == lag.min()
+                         and r.lag_max == lag.max() and r.n_abs_lag_over_tol == int((np.abs(lag) > 0.0058).sum())
+                         and close(r.E_c15_median, float(np.median(g.E_c15))) and r.E_c15_min == g.E_c15.min()
+                         and r.E_c15_max == g.E_c15.max() and close(r.E_c30_median, float(np.median(g.E_c30)))
+                         and r.E_c30_min == g.E_c30.min() and r.E_c30_max == g.E_c30.max() and r.not_used == "")
+        check("보고 항목 1: 개수 x 모델 4줄, 배치 10/10, 지연의 중앙값, 범위, 기준을 넘은 수, 두 학습 길이 E_c 의 중앙값, "
+              "범위가 표로 다시 계산한 값과 같음", ok_s)
+        ab = pd.DataFrame(cs["A_minus_B"])
+        abs_ = pd.DataFrame(cs["A_minus_B_summary"])
+        ok_ab = len(ab) == 20 and bool(ab.both_usable.all()) and len(abs_) == 2
+        for r in ab.itertuples():
+            a = t[(t.sensor_count == r.sensor_count) & (t.layout == r.layout) & (t.model == "A")].iloc[0]
+            b = t[(t.sensor_count == r.sensor_count) & (t.layout == r.layout) & (t.model == "B")].iloc[0]
+            ok_ab &= bool(r.A_minus_B_15k == a["E_c15"] - b["E_c15"] and r.A_minus_B_30k == a["E_c30"] - b["E_c30"])
+        for r in abs_.itertuples():
+            g = ab[ab.sensor_count == r.sensor_count]
+            ok_ab &= bool(r.layouts == "10/10" and close(r.A_minus_B_15k_median, float(np.median(g.A_minus_B_15k)))
+                          and r.A_minus_B_15k_min == g.A_minus_B_15k.min() and r.A_minus_B_15k_max == g.A_minus_B_15k.max()
+                          and close(r.A_minus_B_30k_median, float(np.median(g.A_minus_B_30k)))
+                          and r.A_minus_B_30k_min == g.A_minus_B_30k.min() and r.A_minus_B_30k_max == g.A_minus_B_30k.max())
+        check("보고 항목 2: 배치별 A - B 20줄 (개수 2 x 배치 10) 과 개수별 중앙값, 범위가 표로 다시 계산한 값과 같음", ok_ab)
+        over = (t.lag.astype(float).abs() > 0.0058).values
+        flag = (t.change_10k_15k.astype(float).abs() > 0.0029).values
+        exp_tab = {"|lag| > 0.0058": {"flag (|c15 - c10| > 0.0029)": int((flag & over).sum()),
+                                      "no flag": int((~flag & over).sum())},
+                   "|lag| <= 0.0058": {"flag (|c15 - c10| > 0.0029)": int((flag & ~over).sum()),
+                                       "no flag": int((~flag & ~over).sum())}}
+        check("교차표: 예산 민감 표시 x |지연| > 0.0058, 40칸, 표로 다시 센 값과 같음",
+              cs["flag_table"] == exp_tab and cs["flag_cells"] == 40 and len(cs["flag_mismatch"]) == int((flag != over).sum()),
+              str(cs["flag_table"]))
+        check("같은 계산 확인: S2 실행이 있는 칸은 L0 의 4칸 (첫 묶음), 4/4 비트 단위로 같고 Adam 경로도 같음",
+              cs["same_as_s2"] == "4/4" and cs["adam_prefix_same"] == "4/4"
+              and set(t[t.layout != "L0"].status_s2) == {"ind_s0 묶음에서 돎"} and set(t[t.layout == "L0"].status_s2) == {"ok"},
+              f"{cs['same_as_s2']}, {cs['adam_prefix_same']}")
+        bs = ns["STAGE_SUMMARY"]["budget_sensitivity"]
+        s2rows = [r for r in rows3 if r["budget"] == "full_lr1e-4" and r["config_hash"] == h4]
+        fl = sorted(r["experiment_id"] for r in s2rows if abs(float(r["c_change_last_third"])) > 0.0029)
+        check("예산 민감 표시: 분석 대상 S2 실행 12회 (첫 묶음) 중 |c_change_last_third| > 0.0029 인 실행이 results.csv 로 "
+              "고른 것과 같음", bs["runs"] == 12 == len(s2rows) and bs["undetermined"] == 0
+              and sorted(bs["flagged_ids"]) == fl and bs["flagged"] == len(fl), f"{bs['flagged']}/{bs['runs']}")
+        check("Cell 13 출력: conv_s0 표, 보고 항목 1, 2, 교차표, 같은 계산 확인, 판정 없음, 예산 민감 표시",
+              all(s in outc for s in ("[30,000회 점검 2 (conv_s0)]", "[실행 전에 정한 보고 항목 1]",
+                                      "[실행 전에 정한 보고 항목 2]", "[표시와 지연]", "[같은 계산 확인] S2 실행이",
+                                      "[판정 없음]", "[예산 민감 표시]")))
+        fb_after = ns["STAGE_SUMMARY"]["first_block"]
+        check("conv_s0 를 돌린 뒤에도 첫 묶음 분석 (판정, 12짝의 지연, 같은 계산 확인) 은 그대로",
+              fb_after["verdict"] == fb_before["verdict"] and fb_after["same_at_s2_end"] == fb_before["same_at_s2_end"]
+              and [r["lag"] for r in fb_after["table"]] == [r["lag"] for r in fb_before["table"]], fb_after["verdict"][:40])
+        figs = sorted(os.listdir(os.path.join(out, "figures")))
+        needc = ["stage4_conv_s0_Ec.png", "stage4_conv_s0_c_history.png", "stage4_conv_s0_lag.png"]
+        check("conv_s0 그림 3개 (첫 묶음 그림 3개도 있음)", all(f in figs for f in needc + need),
+              ", ".join(f for f in figs if "conv" in f))
+        cfiles = [f"stage4_conv_s0_table_{h4}.csv", f"stage4_conv_s0_c_log10_{h4}.csv"]
+        check("conv_s0 표와 c 경로 표 파일", all(os.path.exists(os.path.join(out, f)) for f in cfiles))
+        clog = pd.read_csv(os.path.join(out, cfiles[1]), float_precision="round_trip")
+        steps = [1] + list(range(10, k30 + 1, 10))
+        ok_log = (len(clog) == 36 and list(clog.columns) == ["sensor_count", "layout_key", "model", "budget", "adam_steps"]
+                  + [f"c{k}" for k in steps] and [f"{k}_nz0.01_ds0_s0_{m}_exp_long30k" for k, m in
+                                                  zip(clog.layout_key, clog.model)] == conv_ids)
+        for r in clog.to_dict("records"):
+            c = hist_c(f"{r['layout_key']}_nz0.01_ds0_s0_{r['model']}_exp_long30k")
+            ok_log &= bool(r["adam_steps"] == k30 and all(r[f"c{k}"] == float(c[k - 1]) for k in steps))
+        check("conv_s0 c 경로 표: 실행마다 한 줄 (36줄, 실행 순서), 1걸음과 10걸음마다의 c 가 학습 기록과 같음", ok_log)
+        zn = zipfile.ZipFile(os.path.join(out, "pinn_ic_layout_stage4.zip")).namelist()
+        check("zip 에 학습 기록 60개 (첫 묶음 24 + conv_s0 36), conv_s0 그림 3개, 표 파일 2개",
+              sum(n.startswith("histories/") for n in zn) == 60 and all(f"figures/{f}" in zn for f in needc)
+              and all(f in zn for f in cfiles))
+
+        def printed(text, title):
+            m = re.search(r"^----- " + re.escape(title) + r" \(CSV\) -----\n(.*?)(?=\n----- |\Z)", text, flags=re.M | re.S)
+            return m.group(1) if m else None
+
+        def same_cell(a, b):
+            if a == b:
+                return True
+            try:
+                fa, fb_ = float(a), float(b)
+            except ValueError:
+                return False
+            return fa == fb_ or (math.isnan(fa) and math.isnan(fb_))
+
+        pr = printed(outc, "stage4 results (conv_s0)")
+        prow = list(csv.DictReader(io.StringIO(pr))) if pr else []
+        ok_pr = ([r["experiment_id"] for r in prow] == conv_ids
+                 and all(same_cell(v, byid[r["experiment_id"]][k]) for r in prow for k, v in r.items()))
+        lg = printed(outc, "stage4 conv_s0: c (one row per run) every 10 Adam steps")
+        check("Cell 14 출력: conv_s0 결과 36줄이 results.csv 와 같은 값, c 경로 CSV 가 파일과 글자 그대로 같음, 첫 묶음 출력도 있음",
+              ok_pr and lg is not None and lg.rstrip("\n") == open(os.path.join(out, cfiles[1])).read().rstrip("\n")
+              and printed(outc, "stage4 results (first block)") is not None
+              and printed(outc, "stage4 first block: c every 10 Adam steps") is not None, f"출력 {len(prow)}줄")
+        prog = {r["block"]: r for r in ns["STAGE_SUMMARY"]["progress"]}
+        check("[진행] 첫 묶음 24/24, conv_s0 36/36, ind_s0 남은 108", prog["first"]["done"] == 24
+              and prog["conv_s0"]["done"] == 36 and prog["conv_s0"]["failed"] == 0 and prog["ind_s0"]["left"] == 108)
+        # conv_s0 에서 마지막 2줄을 지우고 다시 실행
+        rows = csv_rows(rcsv)
+        with open(rcsv, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows[:-2])
+        ns = run_nb(NB, 4, out, tiny=TINY4, extra=ex)
+        rows4 = csv_rows(rcsv)
+        check("conv_s0 에서 지운 2회만 다시 실행됨 (같은 값)", len(rows4) == 90
+              and "실행 60개 중 58개는 이미 끝남 -> 2개 실행" in ns["_OUT"]
+              and all(rows4[i][c] == rows[i][c] for i in (88, 89) for c in ("experiment_id", "c_raw", "total_loss")))
+
+        # 실패한 실행이 있을 때: 새 폴더, 30k 실행 둘 (첫 묶음 8개 B, conv_s0 L3 4개 B) 에서 Adam 중 NaN
         outf = os.path.join(tmp, "first_fail")
         os.makedirs(outf)
         nsf = run_nb(NB, 4, outf, tiny=TINY4, extra=dict(ex, RUN_EXPERIMENTS=False), stop_after=11)
         orig = nsf["inverse_loss"]
-        target = "random8_L0_nz0.01_ds0_s0_B_exp_long30k"
+        targets = {"random8_L0_nz0.01_ds0_s0_B_exp_long30k", "random4_L3_nz0.01_ds0_s0_B_exp_long30k"}
         state = {"n": 0, "on": False}
 
         def maybe_nan(*a, **k):
@@ -452,7 +663,7 @@ def main():
         orig_run_one = nsf["run_one"]
 
         def run_one_flag(spec, verbose=True):
-            state.update(n=0, on=spec["experiment_id"] == target)
+            state.update(n=0, on=spec["experiment_id"] in targets)
             return orig_run_one(spec, verbose)
 
         nsf["run_one"] = run_one_flag
@@ -463,11 +674,29 @@ def main():
         t = pd.DataFrame(fb["table"])
         bad = t[(t.sensor_count == 8) & (t.model == "B")].iloc[0]
         check("Adam 중 NaN 인 실행도 기록되고 판정 표에 남음 (nan_adam)", bad.status_30k == "nan_adam"
-              and len(csv_rows(os.path.join(outf, "results.csv"))) == 24, bad.status_30k)
+              and len(csv_rows(os.path.join(outf, "results.csv"))) == 60, bad.status_30k)
         check("실패한 짝이 있으면 판정 보류 (그 짝을 적음)", fb["passed"] is None and fb["verdict"].startswith("판정 보류")
               and "8개 B" in fb["verdict"], fb["verdict"][:80])
         prog = {r["block"]: r for r in ns["STAGE_SUMMARY"]["progress"]}
-        check("[진행] 실패 1회를 끝난 실행으로 세고 failed 1", prog["first"]["done"] == 24 and prog["first"]["failed"] == 1)
+        check("[진행] 실패를 끝난 실행으로 세고 묶음마다 failed 1 (첫 묶음, conv_s0)", prog["first"]["done"] == 24
+              and prog["first"]["failed"] == 1 and prog["conv_s0"]["done"] == 36 and prog["conv_s0"]["failed"] == 1)
+        cs = ns["STAGE_SUMMARY"]["conv_s0"]
+        tc = pd.DataFrame(cs["table"])
+        st = {(r.sensor_count, r.layout, r.model): r.status_30k for r in tc.itertuples()}
+        sm = {(r.sensor_count, r.model): r for r in pd.DataFrame(cs["summary"]).itertuples()}
+        check("conv_s0: 실패한 30k 실행 2개 (L0 8개 B, L3 4개 B) 가 표 40줄에 nan_adam 으로 남고, 요약에서는 '9/10' 과 "
+              "not_used 에 적힘 (나머지 칸은 10/10), 교차표는 38칸",
+              len(tc) == 40 and st[(8, "L0", "B")] == "nan_adam" and st[(4, "L3", "B")] == "nan_adam"
+              and sum(v != "ok" for v in st.values()) == 2
+              and sm[(8, "B")].layouts == "9/10" and sm[(8, "B")].not_used == "L0 (nan_adam)"
+              and sm[(4, "B")].layouts == "9/10" and sm[(4, "B")].not_used == "L3 (nan_adam)"
+              and sm[(4, "A")].layouts == sm[(8, "A")].layouts == "10/10" and cs["flag_cells"] == 38,
+              f"{sm[(4, 'B')].layouts} {sm[(4, 'B')].not_used} / {sm[(8, 'B')].layouts} {sm[(8, 'B')].not_used}")
+        abf = pd.DataFrame(cs["A_minus_B"])
+        abm = pd.DataFrame(cs["A_minus_B_summary"]).set_index("sensor_count")
+        check("A - B 요약은 두 실행을 모두 쓸 수 있는 배치만 (4개 9/10, 8개 9/10), 빠진 배치는 표에 both_usable False 로 남음",
+              abm.loc[4, "layouts"] == "9/10" and abm.loc[8, "layouts"] == "9/10" and len(abf) == 20
+              and {(r.sensor_count, r.layout) for r in abf.itertuples() if not r.both_usable} == {(8, "L0"), (4, "L3")})
 
         # 판정 함수 (실행 전에 정한 기준) 를 만든 표로 확인
         vf = ns["first_block_verdict"]
@@ -486,20 +715,21 @@ def main():
 
         # 다음 묶음 목록 (학습 없음): ind_s0 까지
         nsn = run_nb(NB, 4, out, tiny=TINY4, run=False,
-                     extra=ex, c1_patches=[('STAGE4_RUN_UNTIL = "first"', 'STAGE4_RUN_UNTIL = "ind_s0"')])
-        check("STAGE4_RUN_UNTIL = ind_s0: 이번 목록 132회, 분석은 첫 묶음 판정과 진행 표",
-              len(nsn["SPECS"]) == 132 and "first_block" in nsn["STAGE_SUMMARY"]
-              and "4단계 본 분석" in nsn["_OUT"])
+                     extra=ex, c1_patches=[('STAGE4_RUN_UNTIL = "conv_s0"', 'STAGE4_RUN_UNTIL = "ind_s0"')])
+        tn = pd.DataFrame(nsn["STAGE_SUMMARY"]["conv_s0"]["table"])
+        check("STAGE4_RUN_UNTIL = ind_s0: 이번 목록 168회, 분석은 첫 묶음, conv_s0 (L1 ~ L9 의 S2 는 '아직 안 돌림'), 진행 표",
+              len(nsn["SPECS"]) == 168 and "first_block" in nsn["STAGE_SUMMARY"] and "4단계 본 분석" in nsn["_OUT"]
+              and set(tn[tn.layout != "L0"].status_s2) == {"아직 안 돌림"})
 
     if 4 in only:
-        print("\n--- 4) 환경 점검과 기준 실행 (짧은 학습 길이)")
+        print("\n--- 4) 환경 점검과 기준 실행 (짧은 학습 길이, STAGE4_RUN_UNTIL = first)")
         import torch
         out = os.path.join(tmp, "ref")
         os.makedirs(out)
         rcsv = os.path.join(out, "results.csv")
         write_old_results(rcsv, OLD_COLS)
         try:
-            run_nb(NB, 4, out, tiny=TINY4)
+            run_nb(NB, 4, out, tiny=TINY4, c1_patches=[UNTIL_FIRST])
             check("환경이 3단계와 다르고 기준 실행이 2단계 값과 다르면 4단계 실행 전에 멈춤 (RuntimeError)", False)
         except RuntimeError as e:
             check("환경이 3단계와 다르고 기준 실행이 2단계 값과 다르면 4단계 실행 전에 멈춤 (RuntimeError)",
@@ -533,12 +763,13 @@ def main():
               and all(orow[c["column"]] == rrows[0][c["column"]] for c in res["comparison"]),
               f"다른 열: {', '.join(sorted(diff - TIME_COLS)) or '없음'}, 학습 기록 {'같음' if hist_same else '다름'}")
         try:
-            ns = run_nb(NB, 4, out, tiny=TINY4)
+            ns = run_nb(NB, 4, out, tiny=TINY4, c1_patches=[UNTIL_FIRST])
             check("같은 환경에서 다시 실행하면 저장된 결과를 쓰고 (다시 돌리지 않음) 다시 멈춤", False)
         except RuntimeError:
             check("같은 환경에서 다시 실행하면 저장된 결과를 쓰고 (다시 돌리지 않음) 다시 멈춤",
                   len(csv_rows(os.path.join(refdir, "results.csv"))) == 1)
-        ns = run_nb(NB, 4, out, tiny=TINY4, c1_patches=[("ALLOW_ENV_CHANGE = False", "ALLOW_ENV_CHANGE = True")])
+        ns = run_nb(NB, 4, out, tiny=TINY4,
+                    c1_patches=[UNTIL_FIRST, ("ALLOW_ENV_CHANGE = False", "ALLOW_ENV_CHANGE = True")])
         check("ALLOW_ENV_CHANGE = True: 경고 뒤 첫 묶음 24회 실행", len(csv_rows(rcsv)) == 54
               and "ALLOW_ENV_CHANGE = True 라서 계속합니다" in ns["_OUT"])
         check("[기준 실행] 결과가 4단계 분석 요약에 들어감", len(ns["STAGE_SUMMARY"]["ref_checks"]) == 1
@@ -547,7 +778,7 @@ def main():
         r0 = rrows[0]
         same_vals = {k: r0[k] for k in ns["REF_RUN"]["values"]}
         out2 = os.path.join(tmp, "ref_same")
-        ns2 = run_nb(NB, 4, out2, tiny=TINY4,
+        ns2 = run_nb(NB, 4, out2, tiny=TINY4, c1_patches=[UNTIL_FIRST],
                      extra={"REF_RUN": dict(ns["REF_RUN"], values=same_vals)})
         res2 = json.load(open(os.path.join(out2, "ref_check", js[0])))
         check("기준 실행이 기준값과 같으면 '같음' 으로 기록하고 첫 묶음을 실행", res2["same"] is True
