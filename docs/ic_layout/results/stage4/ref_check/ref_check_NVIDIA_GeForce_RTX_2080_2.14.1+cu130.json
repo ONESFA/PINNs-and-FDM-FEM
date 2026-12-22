@@ -1,0 +1,182 @@
+{
+ "env": "NVIDIA GeForce RTX 2080 | torch 2.14.1+cu130",
+ "gpu_name": "NVIDIA GeForce RTX 2080",
+ "torch_version": "2.14.1+cu130",
+ "config_hash": "1daae0a005",
+ "experiment_id": "grid16_nz0.01_ds0_s0_B_exp_short",
+ "verdict": "다름 (24개 열 중 18개)",
+ "same": false,
+ "status": "ok",
+ "tol": 1e-15,
+ "comparison": [
+  {
+   "column": "layout_hash",
+   "stage2": "0a3ecf582d",
+   "now": "0a3ecf582d",
+   "diff": NaN,
+   "same": true
+  },
+  {
+   "column": "convergence_status",
+   "stage2": "ok",
+   "now": "ok",
+   "diff": NaN,
+   "same": true
+  },
+  {
+   "column": "flags",
+   "stage2": "c_not_settled",
+   "now": "c_not_settled",
+   "diff": NaN,
+   "same": true
+  },
+  {
+   "column": "adam_steps",
+   "stage2": "3000",
+   "now": 3000,
+   "diff": 0.0,
+   "same": true
+  },
+  {
+   "column": "lbfgs_evals",
+   "stage2": "325",
+   "now": 325,
+   "diff": 0.0,
+   "same": true
+  },
+  {
+   "column": "c_raw",
+   "stage2": "0.9674905292261002",
+   "now": 0.9674904751633555,
+   "diff": -5.4062744725413836e-08,
+   "same": false
+  },
+  {
+   "column": "c_theta",
+   "stage2": "-0.0330496430397033",
+   "now": -0.033049698919057846,
+   "diff": -5.587935454631765e-08,
+   "same": false
+  },
+  {
+   "column": "c_adam_end",
+   "stage2": "0.9674905292261002",
+   "now": 0.9674904751633555,
+   "diff": -5.4062744725413836e-08,
+   "same": false
+  },
+  {
+   "column": "c_drift_last10",
+   "stage2": "0.0065382989108533",
+   "now": 0.006538305339875983,
+   "diff": 6.429022683142327e-09,
+   "same": false
+  },
+  {
+   "column": "c_min_during",
+   "stage2": "0.9674905292261002",
+   "now": 0.9674904751633555,
+   "diff": -5.4062744725413836e-08,
+   "same": false
+  },
+  {
+   "column": "sign_flips",
+   "stage2": "0",
+   "now": 0,
+   "diff": 0.0,
+   "same": true
+  },
+  {
+   "column": "relative_L2_error",
+   "stage2": "0.7783520488527976",
+   "now": 0.7778679206706909,
+   "diff": -0.0004841281821067467,
+   "same": false
+  },
+  {
+   "column": "initial_displacement_error",
+   "stage2": "0.8211686762832745",
+   "now": 0.8192476317351272,
+   "diff": -0.0019210445481473437,
+   "same": false
+  },
+  {
+   "column": "initial_velocity_error",
+   "stage2": "0.595074055380412",
+   "now": 0.5950014342205231,
+   "diff": -7.262115988893036e-05,
+   "same": false
+  },
+  {
+   "column": "PDE_loss",
+   "stage2": "0.0012887426419183",
+   "now": 0.0012785422150045633,
+   "diff": -1.0200426913736706e-05,
+   "same": false
+  },
+  {
+   "column": "IC_loss",
+   "stage2": "0.0170708857476711",
+   "now": 0.016991091892123222,
+   "diff": -7.979385554787721e-05,
+   "same": false
+  },
+  {
+   "column": "velocity_loss",
+   "stage2": "1.6308538913726809",
+   "now": 1.631860613822937,
+   "diff": 0.0010067224502561256,
+   "same": false
+  },
+  {
+   "column": "observation_loss",
+   "stage2": "0.0002245767973363",
+   "now": 0.000225750234676525,
+   "diff": 1.173437340224999e-06,
+   "same": false
+  },
+  {
+   "column": "total_loss",
+   "stage2": "0.0131120032165199",
+   "now": 0.013011172384722158,
+   "diff": -0.00010083083179774147,
+   "same": false
+  },
+  {
+   "column": "initial_velocity_rms",
+   "stage2": "1.2425247430801392",
+   "now": 1.2423731088638306,
+   "diff": -0.00015163421630859375,
+   "same": false
+  },
+  {
+   "column": "data_misfit_ratio",
+   "stage2": "2.245767969027909",
+   "now": 2.257502342407106,
+   "diff": 0.011734373379197027,
+   "same": false
+  },
+  {
+   "column": "train_total_last",
+   "stage2": "0.000483121315483",
+   "now": 0.00048091207281686366,
+   "diff": -2.20924266613635e-06,
+   "same": false
+  },
+  {
+   "column": "train_pde_last",
+   "stage2": "2.585445145086851e-05",
+   "now": 2.5516183086438105e-05,
+   "diff": -3.382683644304052e-07,
+   "same": false
+  },
+  {
+   "column": "train_data_last",
+   "stage2": "0.0002245767973363",
+   "now": 0.000225750234676525,
+   "diff": 1.173437340224999e-06,
+   "same": false
+  }
+ ],
+ "timestamp": "2026-12-22T02:25:27"
+}
