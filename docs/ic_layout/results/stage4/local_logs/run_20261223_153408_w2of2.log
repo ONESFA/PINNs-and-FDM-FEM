@@ -1,0 +1,220 @@
+[시작] [프로세스 2/2] 2026-12-23T15:34:08 | 로그 C:\PINNS\pinn_ic_layout\local_logs\run_20261223_153408_w2of2.log | pid 14492
+[환경] {"python": "3.13.17", "platform": "Windows-10-10.0.19045-SP0", "torch": "2.14.1+cu130", "cuda_available": true, "torch_cuda": "13.0", "gpu": "NVIDIA GeForce RTX 2080", "gpu_memory_GB": 8.6, "numpy": "2.4.6", "pandas": "3.1.2", "scipy": "1.18.1", "matplotlib": "3.11.2"}
+[Cell 1 에서 바꾼 줄]
+  USE_DRIVE = True  ->  USE_DRIVE = False
+  LOCAL_DIR = "pinn_ic_layout"  ->  LOCAL_DIR = 'C:\\PINNS\\pinn_ic_layout'
+  STAGE4_RUN_UNTIL = "conv_s0"  ->  STAGE4_RUN_UNTIL = "ind_s1"
+  ALLOW_ENV_CHANGE = False  ->  ALLOW_ENV_CHANGE = True
+[프로세스 2/2] 실행 목록을 2몫으로 나눠 2번째 몫만 돕니다. Cell 12 ~ 14 (분석과 저장)는 건너뜁니다.
+[프로세스 2/2] 준비(Cell 1 ~ 10)는 한 번에 한 프로세스씩 합니다. 차례를 기다립니다 ...
+[프로세스 2/2] 준비 시작 2026-12-23T15:34:18
+device: cuda (NVIDIA GeForce RTX 2080) | torch 2.14.1+cu130 | numpy 2.4.6 | python 3.13.17
+저장 폴더: C:\PINNS\pinn_ic_layout | STAGE = 4
+
+===== Cell 2 =====
+정답 FDM: nx=201, nt=400, c dt/h=0.400, 0.10s, 최대 진폭 1.0000
+초기 속도 정규화 분모 c_true * RMS|grad u0| = 2.0880
+
+===== Cell 3 =====
+배치 291개 생성 (7.6s). 2 ~ 3단계 고정 배치: grid16 = (0.10, 0.10), (0.37, 0.10), (0.63, 0.10), (0.90, 0.10) ...
+<Cell 3>:195: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+
+===== Cell 4 =====
+4단계 묶음 (학습 길이 full_lr1e-4: Adam 15000회, 학습률 0.001 -> 0.0001). 이번에는 'ind_s1' 까지 돌린다
+     first        24회  T4 약   5.6시간 (누적    5.6시간)
+     conv_s0      36회  T4 약  11.1시간 (누적   16.7시간)
+     ind_s0      108회  T4 약  17.3시간 (누적   34.0시간)
+  -> ind_s1      120회  T4 약  19.2시간 (누적   53.3시간)
+     ind_s2      120회  T4 약  19.2시간 (누적   72.5시간)
+     ind_s3      120회  T4 약  19.2시간 (누적   91.7시간)
+     ind_s4      120회  T4 약  19.2시간 (누적  111.0시간)
+     nested_s0   100회  T4 약  16.0시간 (누적  127.0시간)
+     nested_s1   100회  T4 약  16.0시간 (누적  143.0시간)
+     nested_s2   100회  T4 약  16.0시간 (누적  159.1시간)
+     nested_s3   100회  T4 약  16.0시간 (누적  175.1시간)
+     nested_s4   100회  T4 약  16.0시간 (누적  191.1시간)
+4단계 실행 목록: 이번 288개 / 전체 1148개, 이번 것 T4 예상 약 3195분 (53.3시간, 이미 끝난 실행 포함) | 설정 해시 1daae0a005
+저장: config.json, layouts.json (291개 배치)
+
+===== Cell 5 =====
+PINN 파라미터 수: 24961
+
+===== Cell 6 =====
+
+===== Cell 7 =====
+
+===== Cell 8 =====
+
+===== Cell 9 =====
+results.csv: C:\PINNS\pinn_ic_layout\results.csv (있음)
+
+===== Cell 10 =====
+고정 평가점: PDE 10000개, 초기조건 2000개, 경계 8484개 (seed 12345)
+[기준 실행] 결과 파일 있음: C:\PINNS\pinn_ic_layout\ref_check\ref_check_NVIDIA_GeForce_RTX_2080_2.14.1+cu130.json
+[프로세스 2/2] 준비 끝 2026-12-23T15:34:29
+<Cell 9>:109: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+[프로세스 2/2] 실행 목록 288개 중 이 프로세스의 몫 144개, 그중 남은 것 60개 (이 컴퓨터에서 프로세스 1개로 돌릴 때 예상 약 9.0시간)
+  ind_s1     S4-independent  random4_L0_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random8_L0_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random12_L0_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random16_L0_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random24_L0_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random36_L0_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random4_L1_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random8_L1_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random12_L1_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random16_L1_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random24_L1_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random36_L1_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random4_L2_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random8_L2_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random12_L2_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random16_L2_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random24_L2_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random36_L2_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random4_L3_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random8_L3_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random12_L3_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random16_L3_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random24_L3_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random36_L3_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random4_L4_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random8_L4_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random12_L4_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random16_L4_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random24_L4_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random36_L4_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random4_L5_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random8_L5_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random12_L5_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random16_L5_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random24_L5_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random36_L5_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random4_L6_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random8_L6_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random12_L6_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random16_L6_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random24_L6_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random36_L6_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random4_L7_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random8_L7_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random12_L7_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random16_L7_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random24_L7_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random36_L7_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random4_L8_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random8_L8_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random12_L8_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random16_L8_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random24_L8_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random36_L8_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random4_L9_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random8_L9_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random12_L9_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random16_L9_nz0.01_ds0_s1_A_exp_full_lr1e-4
+  ind_s1     S4-independent  random24_L9_nz0.01_ds0_s1_B_exp_full_lr1e-4
+  ind_s1     S4-independent  random36_L9_nz0.01_ds0_s1_A_exp_full_lr1e-4
+
+===== Cell 11 =====
+[환경] 이번 NVIDIA GeForce RTX 2080, torch 2.14.1+cu130 | 3단계 Tesla T4, torch 2.14.1+cu130 -> 다름
+[경고] GPU 나 torch 가 3단계와 다릅니다. 같은 설정에서도 결과가 달라질 수 있어 기준 실행으로 확인합니다.
+[기준 실행] 이 환경(NVIDIA GeForce RTX 2080 | torch 2.14.1+cu130)에서 이미 했습니다 (2026-12-22T02:25:27): 다름 (24개 열 중 18개)
+[경고] 기준 실행이 2단계 값과 다릅니다: 다름 (24개 열 중 18개) (NVIDIA GeForce RTX 2080 | torch 2.14.1+cu130).
+이 환경에서는 2 ~ 3단계, 준비 시험과 같은 결과가 나오지 않습니다. 4단계 실행을 시작하지 않았습니다.
+할 수 있는 것: (1) 런타임 -> 런타임 유형 변경 -> T4 GPU 로 바꾸고 다시 실행, 또는 (2) 이 출력을 보내고 상의.
+환경이 바뀐 채로 계속하려면 Cell 1 에서 ALLOW_ENV_CHANGE = True 로 바꾸세요 (실행마다 GPU 와 torch 버전이 기록됩니다).
+       ALLOW_ENV_CHANGE = True 라서 계속합니다.
+
+<Cell 9>:109: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+실행 144개 중 84개는 이미 끝남 -> 60개 실행 (T4 예상 약 577분)
+
+===== S4-independent  | random4_L0_nz0.01_ds0_s1_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 4개 (random4_L0) | 잡음 0.01 | 학습 seed 1 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 2.591e-02 | PDE 1.039e-03 | Data 1.552e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 2.706e-03 | PDE 1.863e-04 | Data 8.432e-04 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.5분
+  Adam  1000/15000 | Total 1.325e-03 | PDE 9.480e-05 | Data 3.773e-04 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.4분
+  Adam  1500/15000 | Total 8.466e-04 | PDE 5.795e-05 | Data 2.670e-04 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.1분
+  Adam  2000/15000 | Total 7.014e-04 | PDE 4.785e-05 | Data 2.229e-04 | v0 0.00e+00 | c +1.2952 | 81s, 남은 약 8.8분
+  Adam  2500/15000 | Total 5.382e-04 | PDE 3.421e-05 | Data 1.961e-04 | v0 0.00e+00 | c +1.2758 | 101s, 남은 약 8.4분
+  Adam  3000/15000 | Total 4.796e-04 | PDE 2.897e-05 | Data 1.899e-04 | v0 0.00e+00 | c +1.2729 | 122s, 남은 약 8.1분
+  Adam  3500/15000 | Total 4.743e-04 | PDE 2.801e-05 | Data 1.942e-04 | v0 0.00e+00 | c +1.2699 | 143s, 남은 약 7.8분
+  Adam  4000/15000 | Total 3.956e-04 | PDE 2.260e-05 | Data 1.695e-04 | v0 0.00e+00 | c +1.2684 | 163s, 남은 약 7.5분
+  Adam  4500/15000 | Total 3.866e-04 | PDE 2.100e-05 | Data 1.766e-04 | v0 0.00e+00 | c +1.2668 | 184s, 남은 약 7.1분
+  Adam  5000/15000 | Total 3.541e-04 | PDE 1.910e-05 | Data 1.631e-04 | v0 0.00e+00 | c +1.2662 | 204s, 남은 약 6.8분
+  Adam  5500/15000 | Total 3.342e-04 | PDE 1.717e-05 | Data 1.624e-04 | v0 0.00e+00 | c +1.2636 | 225s, 남은 약 6.5분
+  Adam  6000/15000 | Total 3.259e-04 | PDE 1.724e-05 | Data 1.534e-04 | v0 0.00e+00 | c +1.2628 | 245s, 남은 약 6.1분
+  Adam  6500/15000 | Total 3.166e-04 | PDE 1.615e-05 | Data 1.551e-04 | v0 0.00e+00 | c +1.2608 | 266s, 남은 약 5.8분
+  Adam  7000/15000 | Total 2.974e-04 | PDE 1.457e-05 | Data 1.516e-04 | v0 0.00e+00 | c +1.2589 | 286s, 남은 약 5.5분
+  Adam  7500/15000 | Total 2.927e-04 | PDE 1.422e-05 | Data 1.505e-04 | v0 0.00e+00 | c +1.2581 | 307s, 남은 약 5.1분
+  Adam  8000/15000 | Total 2.822e-04 | PDE 1.347e-05 | Data 1.474e-04 | v0 0.00e+00 | c +1.2557 | 327s, 남은 약 4.8분
+  Adam  8500/15000 | Total 2.690e-04 | PDE 1.225e-05 | Data 1.466e-04 | v0 0.00e+00 | c +1.2543 | 348s, 남은 약 4.4분
+  Adam  9000/15000 | Total 2.712e-04 | PDE 1.285e-05 | Data 1.427e-04 | v0 0.00e+00 | c +1.2526 | 369s, 남은 약 4.1분
+  Adam  9500/15000 | Total 2.700e-04 | PDE 1.245e-05 | Data 1.455e-04 | v0 0.00e+00 | c +1.2523 | 389s, 남은 약 3.8분
+  Adam 10000/15000 | Total 2.619e-04 | PDE 1.171e-05 | Data 1.448e-04 | v0 0.00e+00 | c +1.2502 | 410s, 남은 약 3.4분
+  Adam 10500/15000 | Total 2.578e-04 | PDE 1.192e-05 | Data 1.386e-04 | v0 0.00e+00 | c +1.2495 | 432s, 남은 약 3.1분
+  Adam 11000/15000 | Total 2.540e-04 | PDE 1.172e-05 | Data 1.368e-04 | v0 0.00e+00 | c +1.2478 | 454s, 남은 약 2.7분
+  Adam 11500/15000 | Total 2.479e-04 | PDE 1.140e-05 | Data 1.339e-04 | v0 0.00e+00 | c +1.2466 | 475s, 남은 약 2.4분
+  Adam 12000/15000 | Total 2.470e-04 | PDE 1.126e-05 | Data 1.343e-04 | v0 0.00e+00 | c +1.2459 | 496s, 남은 약 2.1분
+  Adam 12500/15000 | Total 2.411e-04 | PDE 1.079e-05 | Data 1.332e-04 | v0 0.00e+00 | c +1.2447 | 516s, 남은 약 1.7분
+  Adam 13000/15000 | Total 2.372e-04 | PDE 1.063e-05 | Data 1.309e-04 | v0 0.00e+00 | c +1.2435 | 538s, 남은 약 1.4분
+  Adam 13500/15000 | Total 2.368e-04 | PDE 1.045e-05 | Data 1.323e-04 | v0 0.00e+00 | c +1.2426 | 559s, 남은 약 1.0분
+  Adam 14000/15000 | Total 2.354e-04 | PDE 1.026e-05 | Data 1.329e-04 | v0 0.00e+00 | c +1.2414 | 580s, 남은 약 0.7분
+  Adam 14500/15000 | Total 2.308e-04 | PDE 1.013e-05 | Data 1.295e-04 | v0 0.00e+00 | c +1.2409 | 600s, 남은 약 0.3분
+  Adam 14999/15000 | Total 2.300e-04 | PDE 1.001e-05 | Data 1.299e-04 | v0 0.00e+00 | c +1.2399 | 621s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.657e-04 | Data 1.016e-04 | c +1.2399 | 19.6s
+  L-BFGS 10/20 | Total 1.453e-04 | Data 9.406e-05 | c +1.2399 | 40.4s
+  L-BFGS 15/20 | Total 1.313e-04 | Data 8.989e-05 | c +1.2399 | 61.0s
+  L-BFGS 20/20 | Total 1.212e-04 | Data 8.681e-05 | c +1.2399 | 79.6s
+  -> c_raw +1.2399 (E_c 54.99%) | 파동장 1.210 | 초기 변위 1.000 | E_v 0.507 | 센서 손실/잡음 분산 0.87 | ok  | 학습 700s
+
+[1/60] 누적 11.8분, 남은 약 696분
+
+===== S4-independent  | random8_L0_nz0.01_ds0_s1_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 8개 (random8_L0) | 잡음 0.01 | 학습 seed 1 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.587e-02 | PDE 1.039e-03 | Data 2.541e-02 | v0 1.73e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 6.519e-03 | PDE 2.937e-04 | Data 3.424e-03 | v0 4.37e-02 | c +1.3000 | 21s, 남은 약 10.1분
+  Adam  1000/15000 | Total 5.256e-03 | PDE 2.569e-04 | Data 2.548e-03 | v0 3.85e-02 | c +1.3000 | 42s, 남은 약 9.8분
+  Adam  1500/15000 | Total 4.733e-03 | PDE 2.298e-04 | Data 2.270e-03 | v0 4.57e-02 | c +1.3000 | 63s, 남은 약 9.5분
+  Adam  2000/15000 | Total 4.449e-03 | PDE 2.269e-04 | Data 2.039e-03 | v0 3.89e-02 | c +1.2952 | 85s, 남은 약 9.2분
+  Adam  2500/15000 | Total 3.590e-03 | PDE 2.072e-04 | Data 1.401e-03 | v0 3.24e-02 | c +1.1426 | 109s, 남은 약 9.1분
+  Adam  3000/15000 | Total 2.964e-03 | PDE 1.946e-04 | Data 9.403e-04 | v0 2.18e-02 | c +1.0310 | 133s, 남은 약 8.9분
+  Adam  3500/15000 | Total 1.615e-03 | PDE 1.042e-04 | Data 5.276e-04 | v0 1.26e-02 | c +0.8383 | 157s, 남은 약 8.6분
+  Adam  4000/15000 | Total 9.547e-04 | PDE 6.453e-05 | Data 2.712e-04 | v0 1.06e-02 | c +0.8000 | 181s, 남은 약 8.3분
+  Adam  4500/15000 | Total 9.284e-04 | PDE 5.136e-05 | Data 3.888e-04 | v0 7.22e-03 | c +0.7938 | 204s, 남은 약 7.9분
+  Adam  5000/15000 | Total 6.380e-04 | PDE 4.253e-05 | Data 1.872e-04 | v0 7.08e-03 | c +0.7920 | 229s, 남은 약 7.6분
+  Adam  5500/15000 | Total 5.290e-04 | PDE 3.436e-05 | Data 1.627e-04 | v0 6.32e-03 | c +0.7932 | 248s, 남은 약 7.1분
+  Adam  6000/15000 | Total 4.767e-04 | PDE 3.049e-05 | Data 1.510e-04 | v0 5.76e-03 | c +0.7936 | 266s, 남은 약 6.6분
+  Adam  6500/15000 | Total 4.393e-04 | PDE 2.796e-05 | Data 1.427e-04 | v0 4.70e-03 | c +0.7925 | 283s, 남은 약 6.2분
+  Adam  7000/15000 | Total 4.053e-04 | PDE 2.539e-05 | Data 1.367e-04 | v0 4.07e-03 | c +0.7924 | 302s, 남은 약 5.7분
+  Adam  7500/15000 | Total 3.791e-04 | PDE 2.329e-05 | Data 1.305e-04 | v0 4.34e-03 | c +0.7926 | 320s, 남은 약 5.3분
+  Adam  8000/15000 | Total 3.505e-04 | PDE 2.095e-05 | Data 1.256e-04 | v0 4.26e-03 | c +0.7923 | 338s, 남은 약 4.9분
+  Adam  8500/15000 | Total 3.481e-04 | PDE 2.104e-05 | Data 1.259e-04 | v0 3.27e-03 | c +0.7920 | 357s, 남은 약 4.5분
+  Adam  9000/15000 | Total 3.520e-04 | PDE 1.938e-05 | Data 1.460e-04 | v0 3.39e-03 | c +0.7920 | 375s, 남은 약 4.2분
+  Adam  9500/15000 | Total 3.158e-04 | PDE 1.844e-05 | Data 1.207e-04 | v0 2.96e-03 | c +0.7914 | 392s, 남은 약 3.8분
+  Adam 10000/15000 | Total 3.000e-04 | PDE 1.730e-05 | Data 1.167e-04 | v0 2.86e-03 | c +0.7919 | 410s, 남은 약 3.4분
+  Adam 10500/15000 | Total 3.004e-04 | PDE 1.759e-05 | Data 1.136e-04 | v0 3.02e-03 | c +0.7912 | 427s, 남은 약 3.0분
+  Adam 11000/15000 | Total 2.790e-04 | PDE 1.555e-05 | Data 1.128e-04 | v0 2.97e-03 | c +0.7917 | 445s, 남은 약 2.7분
+  Adam 11500/15000 | Total 3.103e-04 | PDE 1.571e-05 | Data 1.439e-04 | v0 2.58e-03 | c +0.7917 | 463s, 남은 약 2.3분
+  Adam 12000/15000 | Total 2.727e-04 | PDE 1.542e-05 | Data 1.093e-04 | v0 2.54e-03 | c +0.7912 | 481s, 남은 약 2.0분
+  Adam 12500/15000 | Total 2.666e-04 | PDE 1.449e-05 | Data 1.125e-04 | v0 2.54e-03 | c +0.7909 | 500s, 남은 약 1.7분
+  Adam 13000/15000 | Total 2.554e-04 | PDE 1.388e-05 | Data 1.079e-04 | v0 2.42e-03 | c +0.7911 | 518s, 남은 약 1.3분
+  Adam 13500/15000 | Total 2.504e-04 | PDE 1.342e-05 | Data 1.074e-04 | v0 2.45e-03 | c +0.7915 | 537s, 남은 약 1.0분
+  Adam 14000/15000 | Total 2.508e-04 | PDE 1.345e-05 | Data 1.078e-04 | v0 2.39e-03 | c +0.7910 | 556s, 남은 약 0.7분
+  Adam 14500/15000 | Total 2.428e-04 | PDE 1.295e-05 | Data 1.052e-04 | v0 2.25e-03 | c +0.7910 | 574s, 남은 약 0.3분
+  Adam 14999/15000 | Total 2.391e-04 | PDE 1.264e-05 | Data 1.055e-04 | v0 2.00e-03 | c +0.7910 | 593s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.534e-04 | Data 8.727e-05 | c +0.7910 | 13.2s
+  L-BFGS 10/20 | Total 1.262e-04 | Data 8.315e-05 | c +0.7910 | 26.9s
+  L-BFGS 15/20 | Total 1.125e-04 | Data 8.149e-05 | c +0.7910 | 40.6s
+  L-BFGS 20/20 | Total 1.043e-04 | Data 8.047e-05 | c +0.7910 | 54.3s
+  -> c_raw +0.7910 (E_c 1.13%) | 파동장 0.472 | 초기 변위 0.465 | E_v 0.010 | 센서 손실/잡음 분산 0.80 | ok  | 학습 647s
+
+[2/60] 누적 22.7분, 남은 약 658분
+
+===== S4-independent  | random12_L0_nz0.01_ds0_s1_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 12개 (random12_L0) | 잡음 0.01 | 학습 seed 1 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 2.621e-02 | PDE 1.039e-03 | Data 1.582e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 5.968e-03 | PDE 2.381e-04 | Data 3.587e-03 | v0 0.00e+00 | c +1.3000 | 16s, 남은 약 7.5분
+  Adam  1000/15000 | Total 4.684e-03 | PDE 2.031e-04 | Data 2.653e-03 | v0 0.00e+00 | c +1.3000 | 31s, 남은 약 7.3분
+  Adam  1500/15000 | Total 4.321e-03 | PDE 1.904e-04 | Data 2.417e-03 | v0 0.00e+00 | c +1.3000 | 48s, 남은 약 7.1분
+
+[중단] [프로세스 2/2] Ctrl+C. 끝난 실행은 results.csv 에 있습니다. 같은 명령으로 다시 시작하면 이어서 돕니다.
