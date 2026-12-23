@@ -3,7 +3,8 @@
 #   저장소의 파일만으로 돈다. 로컬 결과 폴더(기본 C:\PINNS\pinn_ic_layout)에 학습 기록(histories/*.npz)이 있으면
 #   [2] 에서 S2 와 30k 실행의 Adam 앞 15,000걸음 c 경로 전체가 같은지도 본다. 없으면 500걸음 기록점으로만 본다.
 # 입력 (저장소)
-#   ../results/stage4/stage4_runs_1daae0a005.csv : 로컬 4단계 결과 (Cell 14 저장. 첫 묶음 24행 + conv_s0 36행)
+#   ../results/stage4/stage4_runs_1daae0a005.csv : 로컬 4단계 결과 (Cell 14 저장). 묶음이 끝날 때마다 행이 늘어난다 (ind_s0 뒤 168행).
+#     여기서는 첫 묶음 24행과 conv_s0 36행, 모두 60행만 읽는다 (2026-12-23 에 고르는 줄을 더했다. 출력은 그 전과 같다)
 #   ../results/stage4/stage4_first_c_log500_1daae0a005_rtx2080.csv : 로컬 첫 묶음 c 경로 (Adam 1걸음과 500걸음마다)
 #   ../results/stage4/local_logs/run_*.log : Cell 4 가 출력한 묶음별 실행 수 (남은 시간 계산에 쓴다)
 #   ../results/stage4/stage4_first_runs_1daae0a005.csv : T4 첫 묶음 24행 (Cell 14 출력)
@@ -58,7 +59,8 @@ def load_log(path):
 T4 = load_csv(os.path.join(S4, f"stage4_first_runs_{HASH}.csv"))
 t4 = {key(r): r for r in T4}
 first_ids = {r["experiment_id"] for r in T4}
-ALL = load_csv(os.path.join(S4, f"stage4_runs_{HASH}.csv"))
+ALL = [r for r in load_csv(os.path.join(S4, f"stage4_runs_{HASH}.csv"))         # 첫 묶음과 conv_s0 의 60행만
+       if r["budget"] == L30 or (r["design"] == "independent" and r["layout_key"].endswith("_L0") and r["training_seed"] == "0")]
 LOC = [r for r in ALL if r["experiment_id"] in first_ids]
 loc = {key(r): r for r in LOC}
 T4L = load_log(os.path.join(S4, f"stage4_first_c_log500_{HASH}.csv"))

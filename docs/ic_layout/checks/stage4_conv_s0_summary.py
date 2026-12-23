@@ -3,7 +3,8 @@
 #   로컬 결과 폴더(기본 C:\PINNS\pinn_ic_layout)가 있으면 [0] 에서 저장소 파일이 원본과 같은지,
 #   [2] 에서 conv_s0 표가 학습 기록 전체(npz, 걸음마다의 c)와 같은지도 본다. 폴더가 없으면 그 부분만 건너뛴다.
 # 입력 (저장소, 모두 로컬 PC 의 RTX 2080 실행. 2026-12-22)
-#   ../results/stage4/stage4_runs_1daae0a005.csv : Cell 14 가 저장한 4단계 결과 60행 (첫 묶음 24 + conv_s0 36)
+#   ../results/stage4/stage4_runs_1daae0a005.csv : Cell 14 가 저장한 4단계 결과. 묶음이 끝날 때마다 행이 늘어난다 (ind_s0 뒤 168행).
+#     여기서는 첫 묶음 24행과 conv_s0 36행, 모두 60행만 쓴다 (2026-12-23 에 고르는 줄을 더했다. 출력은 그 전과 같다)
 #   ../results/stage4/stage4_conv_s0_table_1daae0a005.csv : Cell 13 의 conv_s0 표 40행 (개수 2 x 배치 10 x A/B. L0 은 첫 묶음)
 #   ../results/stage4/stage4_conv_s0_c_log500_1daae0a005.csv : conv_s0 36회의 c (Adam 1걸음과 500걸음마다, 실행마다 한 줄)
 #   ../results/stage4/stage4_first_c_log500_1daae0a005_rtx2080.csv : 로컬 첫 묶음 24회의 c (같은 간격, 한 줄에 한 걸음)
@@ -63,7 +64,8 @@ def spearman(x, y):
     return float(np.corrcoef(rank(x), rank(y))[0, 1])
 
 
-RUNS = load_csv(os.path.join(S4, f"stage4_runs_{HASH}.csv"))
+RUNS = [r for r in load_csv(os.path.join(S4, f"stage4_runs_{HASH}.csv"))        # 첫 묶음과 conv_s0 의 60행만
+        if r["budget"] == L30 or (r["design"] == "independent" and r["layout_key"].endswith("_L0") and r["training_seed"] == "0")]
 TAB = load_csv(os.path.join(S4, f"stage4_conv_s0_table_{HASH}.csv"))
 CLOG = load_csv(os.path.join(S4, f"stage4_conv_s0_c_log500_{HASH}.csv"))
 FLOG = load_csv(os.path.join(S4, f"stage4_first_c_log500_{HASH}_rtx2080.csv"))
