@@ -1,15 +1,16 @@
 # 4단계 본 실험(독립 무작위 배치, S2) 묶음 검토. 보고서(4단계_본실험_묶음검토.md)에 쓴 수치를 저장소의 파일에서 다시 계산한다.
 # 실행 (CPU, 몇 초. 학습은 하지 않는다. numpy 만 쓴다)
 #   python stage4_main_review.py [로컬 결과 폴더]           > stage4_main_review_out.txt          (ind_s0)
-#   python stage4_main_review.py [로컬 결과 폴더] --seed 1  > stage4_main_review_ind_s1_out.txt   (ind_s1, [8] 에서 seed 0 과 비교)
-#   --seed K 는 ind_sK 를 본다. 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
+#   python stage4_main_review.py [로컬 결과 폴더] --seed K  > stage4_main_review_ind_sK_out.txt   (ind_sK, [8] 에서 seed 0 ~ K 를 비교)
+#   지금 K 는 1, 2 까지다. 새 묶음은 아래 INFO 에 항목을 더한다. 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
 #   로컬 결과 폴더(기본 C:\PINNS\pinn_ic_layout)가 있으면 [0] 에서 저장소 파일이 원본과 같은지, [2] 에서 학습 기록 전체(npz)도 본다.
 #   폴더가 없으면 그 부분만 건너뛴다.
 # c 경로 CSV 만들기: python stage4_main_review.py [로컬 결과 폴더] [--seed K] --export-c-log
 #   학습 기록(npz)에서 ind_sK 의 c (Adam 1걸음과 500걸음마다)를 꺼내 ../results/stage4/stage4_ind_sK_c_log500_1daae0a005.csv 로 쓴다.
 #   노트북 Cell 14 가 conv_s0 에 대해 쓰는 파일과 같은 모양이고, training_seed 열만 더했다 (Cell 14 는 본 실험의 것을 쓰지 않는다).
 # 그림 만들기: python stage4_main_review.py [--seed K] --fig  (matplotlib 필요)
-#   ../figures/stage4/stage4_ind_sK_Ec_vs_count.png, K 가 1 이상이면 stage4_ind_s0_sK_c_error.png (seed 0 과 seed K 의 c 오차) 도
+#   ../figures/stage4/stage4_ind_sK_Ec_vs_count.png, K 가 1 이면 stage4_ind_s0_s1_c_error.png (seed 0 과 1 의 c 오차) 도,
+#   K 가 2 이상이면 stage4_ind_s0_sK_c_by_layout.png (배치마다 seed 0 ~ K 의 c 오차) 도
 # 입력 (저장소, 모두 로컬 PC 의 RTX 2080 실행)
 #   ../results/stage4/stage4_runs_1daae0a005.csv : Cell 14 가 저장한 4단계 결과. 묶음이 끝날 때마다 행이 늘어난다
 #   ../results/stage4/stage4_ind_sK_c_log500_1daae0a005.csv : 위에서 만든 c 경로
@@ -46,15 +47,24 @@ STEPS = [1] + list(range(500, K15 + 1, 500))
 CLOG = f"stage4_ind_s{SEED}_c_log500_{HASH}.csv"
 ONE_PROC = {"A": 9.64, "B": 8.40}       # 프로세스 1개일 때의 S2 1회 [분] (4단계_conv_s0.md 표 1.2, 첫 묶음 12회)
 T = datetime.datetime
-# 묶음마다 다른 것: 프로세스 로그의 시작 시각 (멈췄다가 다시 시작할 때마다 하나), 그 차례를 나누는 때, 분석 로그, GPU 기록
+# 묶음마다 다른 것: 프로세스 로그의 시작 시각 (멈췄다가 다시 시작할 때마다 하나. 두 프로세스가 다르면 (1/2 의 것, 2/2 의 것)),
+# 그 차례를 나누는 때, 분석 로그, GPU 기록
 INFO = {
     0: dict(stamps=["20261222_204059", "20261223_052207"], cuts=[T(2026, 12, 23)],
             analysis="run_20261223_151748.log", gpu=["gpu_ind_s0.csv", "gpu_ind_s0_resume.csv"]),
     1: dict(stamps=["20261223_153408", "20261223_164135", "20261224_033005"], cuts=[T(2026, 12, 23, 16, 20), T(2026, 12, 24, 3)],
             analysis="run_20261224_063338.log", gpu=["gpu_ind_s1.csv"]),
+    2: dict(stamps=["20261224_135748", "20261224_212216", "20261225_030014"], cuts=[T(2026, 12, 24, 21), T(2026, 12, 25, 2)],
+            analysis="run_20261225_050513.log", gpu=["gpu_ind_s2.csv"]),
 }[SEED]
 ANALYSIS_LOG = INFO["analysis"]
-WORKER_LOGS = [f"run_{s}_w{k}of2.log" for s in INFO["stamps"] for k in (1, 2)]
+
+
+def worker_log(stamp, k):
+    return f"run_{stamp if isinstance(stamp, str) else stamp[k - 1]}_w{k}of2.log"
+
+
+WORKER_LOGS = [worker_log(s, k) for s in INFO["stamps"] for k in (1, 2)]
 
 
 def load_csv(path):
@@ -198,7 +208,54 @@ if "--fig" in ARGV:                     # 색은 layout_math_figures.py 와 같�
     fig.savefig(out, dpi=150)
     print("저장:", os.path.normpath(out))
 
-    if SEED >= 1:                       # 같은 배치의 seed 0 과 seed K. 축 밖의 점은 삼각형으로 끝에 놓고 글로 적는다
+    if SEED >= 2:                       # 개수마다 한 칸: 배치마다 seed 0 ~ K 의 c 오차. 축 밖의 점은 글로 적는다
+        err = lambda s, n, l, m: (f(ALL[(s, n, l, m)]["c_raw"]) - C_TRUE) / C_TRUE * 100
+        SHAPE = "osD^v"                 # seed 마다의 점 모양
+        TOP12 = 3.6                     # 12개 칸의 위 끝 [%]. 12개 B 의 L7, L9 가 그 위에 있다
+        fig, axes = plt.subplots(2, 3, figsize=(12.6, 8.4))
+        fig.subplots_adjust(left=0.055, right=0.99, bottom=0.135, top=0.88, wspace=0.17, hspace=0.3)
+        for ax, n in zip(axes.flat, COUNTS):
+            notes = []
+            for m, dx in (("A", -0.17), ("B", 0.17)):
+                for j, l in enumerate(LAYOUTS):
+                    y = [err(s, n, l, m) for s in range(SEED + 1)]
+                    top_ = TOP12 if n == 12 else math.inf
+                    if min(y) < top_:
+                        ax.plot([j + dx] * 2, [min(y), min(max(y), top_)], color=COL[m], lw=1.6, alpha=0.45, zorder=2, solid_capstyle="round")
+                    for s, v in enumerate(y):
+                        if v <= top_:
+                            o = moving(ALL[(s, n, l, m)])
+                            ax.scatter(j + dx, v, s=30, marker=SHAPE[s], zorder=3, linewidth=1.2 if o else 0.7,
+                                       facecolor="white" if o else COL[m], edgecolor=COL[m] if o else "white")
+                    if max(y) > top_:
+                        ax.scatter(j + dx, TOP12 - 0.12, s=42, marker="^", color=COL[m], zorder=4)
+                        notes.append(f"{l}, {m}: " + ", ".join(f"{v:+.1f}" for v in y))
+            if notes:
+                ax.set_ylim(top=TOP12)
+                ax.annotate("Triangles: values above the axis\n(seeds " + ", ".join(str(s) for s in range(SEED + 1)) + ")\n" + "\n".join(notes), (0, 1),
+                            xycoords="axes fraction", xytext=(8, -4), textcoords="offset points", ha="left", va="top", fontsize=9, color=INK2)
+            ax.axhline(0, color=INK2, lw=0.8, zorder=1)
+            ax.set_xticks(range(len(LAYOUTS)), LAYOUTS)
+            ax.set_xlim(-0.6, len(LAYOUTS) - 0.4)
+            ax.grid(True, axis="y", color=GRID, lw=0.8)
+            ax.set_axisbelow(True)
+            ax.set_title(f"{n} sensors", fontsize=10.5, loc="left", color=INK)
+            for s in ("top", "right"):
+                ax.spines[s].set_visible(False)
+        for ax in axes[:, 0]:
+            ax.set_ylabel("error of c, (c - 0.8) / 0.8 [%]")
+        key = lambda s: plt.Line2D([], [], ls="", marker=SHAPE[s], ms=6, mfc=INK2, mec="white", label=f"training seed {s}")
+        fig.legend(handles=[dot(mfc=COL["A"], mec="white", label="Model A (v0 = 0 known)"), dot(mfc=COL["B"], mec="white", label="Model B (v0 unknown)")]
+                   + [key(s) for s in range(SEED + 1)] + [dot(mfc="white", mec=INK2, mew=1.2, label="open: c still moving (last third of Adam > 0.0029)")],
+                   loc="lower center", bbox_to_anchor=(0.52, 0.045), ncol=SEED + 4, frameon=False, fontsize=9, columnspacing=1.5, handletextpad=0.4)
+        fig.suptitle(f"Stage 4: signed error of c for each layout with training seeds 0 to {SEED} (descriptive; the y scales differ)", fontsize=11.5, y=0.95, color=INK)
+        fig.text(0.52, 0.022, "A line joins the seeds of one layout and one model. The same layout number at different counts is a different layout. S2 budget, noise 1 %, one noise field.",
+                 ha="center", fontsize=8.5, color=INK2)
+        out = os.path.join(HERE, "..", "figures", "stage4", f"stage4_ind_s0_s{SEED}_c_by_layout.png")
+        fig.savefig(out, dpi=150)
+        print("저장:", os.path.normpath(out))
+
+    if SEED == 1:                       # 같은 배치의 seed 0 과 seed 1. 축 밖의 점은 삼각형으로 끝에 놓고 글로 적는다
         err = lambda s, n, l, m: (f(ALL[(s, n, l, m)]["c_raw"]) - C_TRUE) / C_TRUE * 100
         fig, axes = plt.subplots(1, 2, figsize=(11, 6.1))
         fig.subplots_adjust(left=0.07, right=0.985, bottom=0.19, top=0.86, wspace=0.17)
@@ -292,10 +349,10 @@ if SEED == 0:
 else:
     for k in (1, 2):
         for a, b in zip(INFO["stamps"], INFO["stamps"][1:]):
-            name, old, done = worker_runs(f"run_{a}_w{k}of2.log")[-1]
-            again = {x[0]: x for x in worker_runs(f"run_{b}_w{k}of2.log")}
+            name, old, done = worker_runs(worker_log(a, k))[-1]
+            again = {x[0]: x for x in worker_runs(worker_log(b, k))}
             if done or name not in again:
-                print(f"  프로세스 {k}, {a}: 도중에 멈춘 실행이 없음")
+                print(f"  프로세스 {k}, {worker_log(a, k)[4:19]}: 도중에 멈춘 실행이 없음")
                 continue
             new = again[name][1]
             print(f"  프로세스 {k}, {name}: {max(old)}걸음까지 찍히고 멈춤. 다시 돌린 실행과 같은 점 {sum(new.get(s) == v for s, v in old.items())}/{len(old)}")
@@ -512,3 +569,33 @@ if SEED >= 1:
           + " | 끝이 그보다 위인 실행 " + ", ".join(f"seed {s} {above[s]}" for s in SS))
     q = [(n, m, *[(path[(L30, 0, n, "L0", m)][t] - C_TRUE) / C_TRUE * 100 for t in (K15, 30000)]) for n, m in hi]
     print("  seed 0 L0 의 30,000회 실행, 15,000걸음 -> 30,000걸음의 오차: " + ", ".join(f"{n}{m} {a:+.2f} -> {b:+.2f}" for n, m, a, b in q))
+
+if SEED >= 2:
+    pairs = [(a, b) for a in SS for b in SS if a < b]
+    ph = " ".join(f"{f'{a}->{b}':>6s}" for a, b in pairs)
+    print("  (g) seed 짝마다 (a->b): 뒤의 seed b 에서 값이 더 큰 배치의 수, 부호 있는 오차 (c - 0.8)/0.8 의 변화의 중앙값 [%p], 배치별 c 의 상관")
+    print(f"  개수 모델 | c 가 더 큰 배치 {ph} | E_c 가 더 큰 배치 {ph} | 변화의 중앙값 {ph} | 상관 {ph}")
+    more = {}
+    for k in cells:
+        c, e = [sgn(s, *k) for s in SS], [val(s, *k, "E_c") for s in SS]
+        more[k] = [[int((x[b] > x[a]).sum()) for a, b in pairs] for x in (c, e)]
+        print(f"  {k[0]:4d}  {k[1]}   |                 " + " ".join(f"{x:3d}/10" for x in more[k][0]) + " |                   " + " ".join(f"{x:3d}/10" for x in more[k][1])
+              + " |               " + " ".join(f"{np.median(c[b] - c[a]):+6.2f}" for a, b in pairs) + " |      " + " ".join(f"{np.corrcoef(c[a], c[b])[0, 1]:+6.2f}" for a, b in pairs))
+    for ns in ((4, 8), (12, 16), (24, 36)):
+        ks = [k for k in cells if k[0] in ns]
+        print(f"  {ns[0]}, {ns[1]}개 {10 * len(ks)}쌍: " + " | ".join(f"{name} " + ", ".join(f"{a}->{b} {sum(more[k][i][j] for k in ks)}" for j, (a, b) in enumerate(pairs))
+                                                                    for i, name in enumerate(("c 가 더 큰 배치", "E_c 가 더 큰 배치"))))
+    print("  (h) c 가 멈춘 (표시가 없는) seed 끼리만 견줘도 E_c 가 5%p 넘게 다른 배치: c, E_c, 전체 손실, 센서 손실/잡음 분산, 마지막 3분의 1 의 변화")
+    for n, m in cells:
+        for j, l in enumerate(LAYOUTS):
+            q = [val(s, n, m, "E_c")[j] for s in SS if not fl[(s, n, m)][j]]
+            if len(q) > 1 and np.ptp(q) > 5:
+                r = [ALL[(s, n, l, m)] for s in SS]
+                print(f"    {n}개 {l} {m}: " + " | ".join(f"seed {s} {f(x['c_raw']):.4f} {f(x['E_c']):5.2f}%{'*' if fl[(s, n, m)][j] else ' '} {f(x['total_loss']):.2e} "
+                                                         f"{f(x['data_misfit_ratio']):.3f} {f(x['c_change_last_third']):+.4f}" for s, x in zip(SS, r)))
+    print("  (i) 칸마다 부호 있는 오차의 흩어짐 (배치 10개 x seed, 평균과의 차이의 제곱합) 을 나눈 몫 [%]: 배치 평균끼리의 차이, 모든 배치에 함께 걸린 seed 의 차이, 나머지")
+    for k in cells:
+        x = np.array([sgn(s, *k) for s in SS])
+        t = ((x - x.mean()) ** 2).sum()
+        a, b = len(SS) * ((x.mean(0) - x.mean()) ** 2).sum() / t * 100, len(LAYOUTS) * ((x.mean(1) - x.mean()) ** 2).sum() / t * 100
+        print(f"  {k[0]:4d}  {k[1]}   | 배치 {a:5.1f}  seed {b:5.1f}  나머지 {100 - a - b:5.1f}")
