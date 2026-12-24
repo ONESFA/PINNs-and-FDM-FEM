@@ -1,0 +1,352 @@
+python 3.13.18 | torch 2.15.0+cu132 | CPU 점검
+1) 공통 코드(ic_prep_core.py)와 본 노트북 Cell 1 ~ 11 의 차이 (- 본 노트북, + 준비 시험)
+  [통과] %%writefile 셀: ['ic_prep_core.py', 'ic_prep_worker.py']
+    --- 본 노트북 Cell 1 ~ 11
+    +++ ic_prep_core.py
+    @@ -1 +1,11 @@
+    +# ============================================
+    +# ic_prep_core.py: 4단계 준비 시험의 공통 코드
+    +#   본 노트북 PINNS_inverse_ic_layout.ipynb 의 Cell 1 ~ 11 정의를 그대로 옮기고 아래만 바꿨다 (결과에 영향을 주는 값과 함수는 같다)
+    +#   1. Cell 1: Drive 연결과 STAGE 를 뺐다. 저장 폴더는 작업자마다 정한다 (IC_OUT_DIR). shutil 을 불러온다
+    +#      학습 길이 long30k (Adam 30,000회) 는 IC_EXTRA_BUDGET 이 있을 때만 BUDGETS 에 더한다 (그때는 설정 해시가 바뀐다)
+    +#      SAVE_MODELS 는 IC_SAVE_MODELS 로 정한다. IC_SMOKE=1 이면 CPU 점검용으로 아주 짧게 돌린다
+    +#   2. Cell 3: 이 시험에 쓰는 배치 3개만 만든다. 배치마다 난수 생성기가 따로라 본 노트북의 같은 이름 배치와 같다. 그림을 뺐다
+    +#   3. Cell 4: 실행 목록과 config.json, layouts.json 저장을 뺐다 (본 실험 폴더를 건드리지 않는다)
+    +#   4. Cell 11: 끝의 자동 실행을 뺐다
+    +# ============================================
+     # ============================================
+    @@ -22,2 +32,3 @@
+     import traceback
+    +import shutil                    # (준비 시험) 본 노트북 Cell 9 의 prepare_csv 가 쓰지만 불러오지 않았다
+     import numpy as np
+    @@ -39,11 +50,4 @@
+     
+    -# --- 단계 ---
+    -STAGE = 3                   # 2: 최소 검증 (끝남) | 3: seed 5개 A/B 비교 + c 매개변수화 비교 | 4: 센서 개수 실험 | 5: 배치 유형 실험
+    -RUN_EXPERIMENTS = True      # False: 학습 없이 저장된 results.csv 로 분석(Cell 13)만 한다
+    -
+    -# --- 저장 위치 ---
+    -USE_DRIVE = True                                    # Colab: Google Drive 에 저장 (세션이 끊겨도 결과가 남는다)
+    -DRIVE_DIR = "/content/drive/MyDrive/pinn_ic_layout"
+    -LOCAL_DIR = "pinn_ic_layout"                        # Drive 를 못 쓸 때 (Colab 런타임이 끝나면 사라진다)
+    -ALLOW_LOCAL_RESULTS = False                         # 3단계부터는 Drive 에 연결되지 않으면 멈춘다. True: 로컬 폴더에 저장하고 계속
+    +# --- 저장 위치: (준비 시험) 작업자마다 노트북이 정한다. Drive 연결은 노트북(Cell P1)이 한다 ---
+    +OUT_DIR = os.environ.get("IC_OUT_DIR", "pinn_ic_layout_prep_local")
+     
+    @@ -84,2 +88,12 @@
+     }
+    +PREP_BUDGETS = {                  # (준비 시험) 학습 길이 점검. IC_EXTRA_BUDGET 이 있을 때만 BUDGETS 에 더한다
+    +    "long30k": dict(epochs_adam=30000, c_warmup=2000, lbfgs_chunks=20, n_f=10000),   # full 에서 Adam 만 2배 (학습률 처음과 끝은 같음)
+    +}
+    +if os.environ.get("IC_SMOKE") == "1":   # (준비 시험) CPU 점검용. 값은 의미 없음
+    +    BUDGETS = {"short": dict(epochs_adam=30, c_warmup=10, lbfgs_chunks=1, n_f=256),
+    +               "full": dict(epochs_adam=40, c_warmup=10, lbfgs_chunks=1, n_f=256)}
+    +    PREP_BUDGETS = {"long30k": dict(epochs_adam=60, c_warmup=10, lbfgs_chunks=1, n_f=256)}
+    +    LBFGS_ITERS_PER_CHUNK = 5
+    +if os.environ.get("IC_EXTRA_BUDGET"):
+    +    BUDGETS[os.environ["IC_EXTRA_BUDGET"]] = PREP_BUDGETS[os.environ["IC_EXTRA_BUDGET"]]
+     MAIN_BUDGET = "full"              # 3단계부터. 2단계에서 짧은 학습으로는 c 가 수렴하지 않았다 (docs/ic_layout/2단계_최소검증.md)
+    @@ -87,2 +101,4 @@
+     PRINT_EVERY = 500                 # 학습 로그 간격 (epoch)
+    +if os.environ.get("IC_SMOKE") == "1":
+    +    PRINT_EVERY = 10
+     
+    @@ -104,3 +120,3 @@
+     FLAG_MISFIT = 10.0                # 센서 손실 / 잡음 분산이 이보다 크면 data_misfit_high
+    -SAVE_MODELS = STAGE <= 3          # 모델 가중치와 평가 파동장 저장 (그림용). 4단계부터는 용량 때문에 끈다
+    +SAVE_MODELS = os.environ.get("IC_SAVE_MODELS") == "1"   # (준비 시험) 작업자가 정한다. 학습 길이 점검만 저장
+     OLD_T4 = {"S2-01": 0.2073, "S2-02": 0.0419}   # 기존 노트북 7번 실험(T4), 센서 16개, 잡음 0 의 c 상대오차 (PINN-B, PINN-A)
+    @@ -108,2 +124,3 @@
+     EST_MIN = {"short": 1.7, "full": 9.4}         # T4 에서 실행 한 번의 예상 시간 [분] (2단계 측정 평균. 짧은 98~118초, 전체 529~595초)
+    +EST_MIN["long30k"] = 18.5         # (준비 시험) Adam 30,000회의 예상 [분] (3단계 시간에서 추정)
+     STAGE2_REF = dict(                # 2단계 Colab 실행(T4)의 전체 학습 2회. 3단계에서 같은 실행을 다시 돌리면 세션 간 재현을 본다
+    @@ -114,17 +131,2 @@
+     # --- 저장 폴더 ---
+    -OUT_DIR = LOCAL_DIR
+    -if USE_DRIVE:
+    -    try:
+    -        from google.colab import drive
+    -        drive.mount("/content/drive")
+    -        OUT_DIR = DRIVE_DIR
+    -    except Exception as e:      # Colab 이 아니거나 연결을 거부한 경우
+    -        if STAGE >= 3 and not ALLOW_LOCAL_RESULTS:
+    -            raise RuntimeError(
+    -                f"Google Drive 에 연결하지 못했습니다 ({type(e).__name__}: {e}).\n"
+    -                "3단계부터는 실행이 몇 시간 걸립니다. Drive 없이 돌리면 런타임이 끊길 때 결과가 모두 사라지고, 이어 하기도 안 됩니다.\n"
+    -                "이 셀을 다시 실행하고, 'Google Drive에 연결' 창에서 계정을 고른 뒤 요청한 권한을 모두 허용하세요.\n"
+    -                "그래도 로컬 폴더에 저장하려면 ALLOW_LOCAL_RESULTS = True 로 바꾸세요 (끝난 뒤 Cell 14 의 zip 을 꼭 내려받기).") from e
+    -        print(f"[경고] Google Drive 를 쓸 수 없어 로컬 폴더에 저장합니다 ({type(e).__name__}: {e}).\n"
+    -              "       Colab 런타임이 끝나면 결과가 사라지니, 끝난 뒤 Cell 14 의 zip 파일을 내려받으세요.")
+     HIST_DIR, MODEL_DIR, FIELD_DIR, FIG_DIR = (os.path.join(OUT_DIR, d) for d in ("histories", "models", "fields", "figures"))
+    @@ -133,3 +135,3 @@
+     RESULTS_CSV = os.path.join(OUT_DIR, "results.csv")
+    -print(f"저장 폴더: {os.path.abspath(OUT_DIR)} | STAGE = {STAGE}")
+    +print(f"저장 폴더: {os.path.abspath(OUT_DIR)}")
+     
+    @@ -146,2 +148,3 @@
+         return path
+    +
+     
+    @@ -244,2 +247,3 @@
+     del _U_cp, _U_cm
+    +
+     
+    @@ -381,16 +385,8 @@
+     LAYOUTS = {}
+    -for _lay in [make_layout("grid", 16)]:                                   # 2 ~ 3단계의 고정 배치 (기존 4 x 4 격자)
+    +PREP_LAYOUTS = [("grid", 16, 0), ("random", 4, 0), ("random", 36, 0)]    # (준비 시험) 쓰는 배치만 만든다
+    +for _kind, _n, _j in PREP_LAYOUTS:                                       # 배치마다 난수 생성기가 따로라 본 노트북의 같은 이름 배치와 같다
+    +    _lay = make_layout(_kind, _n, _j)
+         LAYOUTS[_lay["key"]] = _lay
+    -for _n in SENSOR_COUNTS:
+    -    for _kind in MAKERS:
+    -        for _j in range(N_LAYOUTS):
+    -            _lay = make_layout(_kind, _n, _j)
+    -            LAYOUTS[_lay["key"]] = _lay
+    -for _j in range(N_NESTED):
+    -    for _n in SENSOR_COUNTS:
+    -        _lay = make_layout("nested", _n, _j)
+    -        LAYOUTS[_lay["key"]] = _lay
+    -print(f"배치 {len(LAYOUTS)}개 생성 ({time.time() - t0:.1f}s). 2 ~ 3단계 고정 배치: grid16 = "
+    -      + ", ".join(f"({x / 100:.2f}, {y / 100:.2f})" for x, y in zip(LAYOUTS["grid16"]["ix"][:4], LAYOUTS["grid16"]["iy"][:4]))
+    -      + " ...")
+    +print(f"배치 {len(LAYOUTS)}개 생성 ({time.time() - t0:.1f}s): "
+    +      + ", ".join(f"{k} (해시 {v['layout_hash']})" for k, v in LAYOUTS.items()))
+     
+    @@ -410,35 +406,5 @@
+     
+    -# --- 그래프 9: 센서 위치 분포 (2 ~ 3단계 고정 배치, 네 유형과 nested 의 예, 센서 16개) ---
+    -fig, axes = plt.subplots(2, 3, figsize=(15, 10))
+    -_show = [("grid16", "Fixed layout for stages 2-3 (4x4 grid)"), ("uniform16_L0", "Uniform (example)"),
+    -         ("random16_L0", "Random (example)"), ("clustered16_L0", "Clustered (example)"),
+    -         ("boundary16_L0", "Boundary-focused (example)"), (None, f"Nested sequence 0 (first n of {NESTED_MAX})")]
+    -for ax, (key, title) in zip(axes.ravel(), _show):
+    -    ax.contourf(Xi, Yi, U_ref[0], levels=30, cmap="RdBu_r", alpha=0.35)
+    -    ax.add_patch(plt.Rectangle((0.1, 0.1), 0.8, 0.8, fill=False, ls="--", lw=0.8, color="gray"))
+    -    ax.scatter([s[0] for s in STONES], [s[1] for s in STONES], s=[300 * s[2] for s in STONES],
+    -               facecolors="none", edgecolors="tab:green", lw=1.5)
+    -    if key is not None:
+    -        lay = LAYOUTS[key]
+    -        ax.scatter(np.array(lay["ix"]) / 100, np.array(lay["iy"]) / 100, s=30, c="k", marker="^")
+    -        title += f"\nfill {lay['fill_dist']:.2f}, Voronoi CV {lay['voronoi_cv']:.2f}, nn {lay['nn_mean']:.3f}"
+    -    else:
+    -        nix, niy = nested_sequence(0)
+    -        cuts = [0] + SENSOR_COUNTS
+    -        cols = plt.cm.viridis(np.linspace(0, 0.9, len(SENSOR_COUNTS)))
+    -        for k in range(len(SENSOR_COUNTS)):
+    -            ax.scatter(nix[cuts[k]:cuts[k + 1]] / 100, niy[cuts[k]:cuts[k + 1]] / 100, s=30, color=cols[k], marker="^",
+    -                       label=f"added at n = {SENSOR_COUNTS[k]}")
+    -        ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=3)
+    -    ax.set_xlim(0, 1)
+    -    ax.set_ylim(0, 1)
+    -    ax.set_aspect("equal")
+    -    ax.set_title(title, fontsize=10)
+    -fig.suptitle("Sensor layouts (background: true initial displacement, green circles: stones, dashed: allowed region)")
+    -plt.tight_layout()
+    -save_fig(fig, "graph09_sensor_layouts.png")
+    -plt.show()
+    -
+     # ============================================
+     # Cell 4. 실험 설정 저장 (config.json, layouts.json), seed 함수, 단계별 실행 목록 (experiment_id)
+    +#   (준비 시험) 2단계 실행 목록까지만 두고, 3 ~ 5단계 목록과 JSON 저장은 뺐다
+     # ============================================
+    @@ -498,94 +464,4 @@
+     
+    -def stage3_specs():
+    -    """3단계: 같은 배치(grid16)에서 seed 5개로 A/B 비교. 매개변수화(raw, softplus) 비교도 같은 조건.
+    -    학습 길이는 MAIN_BUDGET (전체 학습). seed 0 의 exp A/B 는 2단계 S2-08, S2-09 와 같은 실행이다."""
+    -    specs = []
+    -    for param in ("exp", "raw", "softplus"):
+    -        for seed in TRAINING_SEEDS:
+    -            for model in ("A", "B"):
+    -                specs.append(run_spec(3, f"S3-{param}", "grid16", model, seed, param=param))
+    -    if STAGE3_REFERENCE_U0:
+    -        for seed in TRAINING_SEEDS:
+    -            for model in ("A_u0", "B_u0"):
+    -                specs.append(run_spec(3, "S3-ref-u0", "grid16", model, seed, note="참고: u0 를 앎"))
+    -    return specs
+    -
+    -
+    -def stage4_specs():
+    -    """4단계: 센서 개수 실험. 배치 번호를 가장 바깥에 두어, 중간까지만 돌려도 모든 개수가 같은 수의 배치를 갖게 한다."""
+    -    specs = []
+    -    for j in range(N_LAYOUTS):                         # 독립 무작위 배치
+    -        for n in SENSOR_COUNTS:
+    -            for seed in TRAINING_SEEDS:
+    -                for model in ("A", "B"):
+    -                    specs.append(run_spec(4, "S4-independent", f"random{n}_L{j}", model, seed, design="independent"))
+    -    for j in range(N_NESTED):                          # nested (가장 큰 개수는 독립 배치와 공유)
+    -        for n in SENSOR_COUNTS:
+    -            key = f"random{n}_L{j}" if (n == NESTED_MAX and j < N_LAYOUTS) else f"nested{n}_S{j}"
+    -            for seed in TRAINING_SEEDS:
+    -                for model in ("A", "B"):
+    -                    specs.append(run_spec(4, "S4-nested", key, model, seed, design="nested"))
+    -    return specs
+    -
+    -
+    -def stage5_specs():
+    -    """5단계: 개수를 고정하고 배치 유형만 바꾼다. Random 은 4단계 독립 배치와 같은 실행을 쓴다."""
+    -    if not STAGE5_COUNTS:
+    -        raise ValueError("STAGE5_COUNTS 를 정하세요 (4단계 오차 곡선을 본 뒤, Cell 1)")
+    -    specs = []
+    -    for j in range(N_LAYOUTS):
+    -        for n in STAGE5_COUNTS:
+    -            for kind in ("uniform", "clustered", "boundary", "random"):
+    -                for seed in TRAINING_SEEDS:
+    -                    for model in ("A", "B"):
+    -                        specs.append(run_spec(5, f"S5-{kind}", f"{kind}{n}_L{j}", model, seed, design="type"))
+    -    return specs
+    -
+    -
+    -def build_specs(stage):
+    -    specs = {2: stage2_specs, 3: stage3_specs, 4: stage4_specs, 5: stage5_specs}[stage]()
+    -    seen, out = set(), []
+    -    for s in specs:                                    # 같은 experiment_id 는 한 번만 (공유 실행)
+    -        if s["experiment_id"] not in seen:
+    -            seen.add(s["experiment_id"])
+    -            out.append(s)
+    -    return out
+    -
+    -
+    -SPECS = build_specs(STAGE)
+    -_est = sum(EST_MIN[s["budget"]] for s in SPECS)
+    -print(f"{STAGE}단계 실행 목록: {len(SPECS)}개, T4 예상 약 {_est:.0f}분 ({_est / 60:.1f}시간, 이미 끝난 실행 포함) | "
+    -      f"설정 해시 {CONFIG_HASH}")
+    -if len(SPECS) <= 40:
+    -    for s in SPECS:
+    -        print(f"  {s['run_label']:<10} {s['experiment_id']:<44} {s['note']}")
+    -
+    -# --- 설정 JSON 과 배치 JSON 저장 ---
+    -CONFIG = dict(TRAIN_CONFIG, CONFIG_HASH=CONFIG_HASH, STAGE=STAGE, NOISE=NOISE, MAIN_BUDGET=MAIN_BUDGET,
+    -              MAIN_PARAM=MAIN_PARAM, TRAINING_SEEDS=TRAINING_SEEDS, LAYOUT_SEED=LAYOUT_SEED,
+    -              SENSOR_COUNTS=SENSOR_COUNTS, N_LAYOUTS=N_LAYOUTS, N_NESTED=N_NESTED, STAGE5_COUNTS=STAGE5_COUNTS,
+    -              STAGE3_REFERENCE_U0=STAGE3_REFERENCE_U0, LAYOUT_RULES=dict(LO=LO, HI=HI, GRID_SHAPE=GRID_SHAPE,
+    -              CLUSTER_R=CLUSTER_R, BAND=BAND), MODELS=MODELS, C_SENS_DELTA=C_SENS_DELTA, FLAG_C_DRIFT=FLAG_C_DRIFT,
+    -              FLAG_C_NEAR_ZERO=FLAG_C_NEAR_ZERO, FLAG_MISFIT=FLAG_MISFIT, OLD_T4=OLD_T4, REGRESSION_TOL=REGRESSION_TOL,
+    -              AMP=AMP, V_SCALE=V_SCALE, experiment_ids=[s["experiment_id"] for s in SPECS],
+    -              environment=dict(device=str(device), gpu=GPU_NAME, torch=torch.__version__, numpy=np.__version__,
+    -                               python=platform.python_version(),
+    -                               cublas_workspace=os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+    -                               deterministic=torch.are_deterministic_algorithms_enabled()),
+    -              created=datetime.datetime.now().isoformat(timespec="seconds"))
+    -for _name in (f"config_stage{STAGE}_{CONFIG_HASH}.json", "config.json"):
+    -    with open(os.path.join(OUT_DIR, _name), "w") as f:
+    -        json.dump(CONFIG, f, indent=1, ensure_ascii=False, default=str)
+    -
+    -_lay_path = os.path.join(OUT_DIR, "layouts.json")
+    -if os.path.exists(_lay_path):                          # 배치 정의가 바뀌었으면 이전 파일을 남겨 둔다
+    -    with open(_lay_path) as f:
+    -        _old = json.load(f)
+    -    if {k: v["layout_hash"] for k, v in _old.items()} != {k: v["layout_hash"] for k, v in LAYOUTS.items()}:
+    -        _bak = _lay_path.replace(".json", f"_{datetime.datetime.now():%Y%m%d_%H%M%S}.json")
+    -        os.replace(_lay_path, _bak)
+    -        print(f"[참고] 배치 정의가 바뀌어 이전 layouts.json 을 {os.path.basename(_bak)} 로 옮겼습니다.")
+    -with open(_lay_path, "w") as f:
+    -    json.dump(LAYOUTS, f, indent=0)
+    -print(f"저장: config.json, {os.path.basename(_lay_path)} ({len(LAYOUTS)}개 배치)")
+    +print(f"설정 해시 {CONFIG_HASH} | 학습 길이: " + ", ".join(f"{k} (Adam {v['epochs_adam']})" for k, v in BUDGETS.items()))
+    +
+     
+    @@ -630,2 +506,3 @@
+     print("PINN 파라미터 수:", sum(p.numel() for p in PINN().parameters()))
+    +
+     
+    @@ -744,2 +621,3 @@
+         return L, {"pde": L_pde, "data": L_data, "u0": L_u0, "v0": L_v0}
+    +
+     
+    @@ -805,2 +683,3 @@
+     
+    +
+     # ============================================
+    @@ -854,2 +733,3 @@
+     
+    +
+     # ============================================
+    @@ -968,2 +848,3 @@
+     
+    +
+     # ============================================
+    @@ -1038,2 +919,3 @@
+     print(f"고정 평가점: PDE {N_EVAL_F}개, 초기조건 {N_EVAL_IC}개, 경계 {EV_BC[0].shape[0]}개 (seed {EVAL_SEED})")
+    +
+     
+    @@ -1120,9 +1002 @@
+             print(f"[{i + 1}/{len(todo)}] 누적 {el:.1f}분, 남은 약 {left:.0f}분\n", flush=True)
+    -
+    -
+    -if not RUN_EXPERIMENTS:
+    -    print("RUN_EXPERIMENTS = False: 학습을 건너뜁니다.")
+    -elif STAGE in (2, 3, 4):
+    -    run_list(SPECS)
+    -else:
+    -    print(f"STAGE = {STAGE}: 이 셀에서는 실행하지 않습니다 (5단계는 Cell 12).")
+  차이: 본 노트북에서 뺀 줄 170, 더한 줄 44 (공통 코드 1002줄)
+  [통과] 글자 하나 다르지 않고 들어 있는 본 노트북 셀: [2, 5, 6, 7, 8, 9, 10] (기대: 2, 5 ~ 10)
+  [통과] 공통 코드에 'drive.mount' 가 없음
+  [통과] 공통 코드에 'RUN_EXPERIMENTS' 가 없음
+  [통과] 공통 코드에 'STAGE = ' 가 없음
+  [통과] 공통 코드에 'stage3_specs' 가 없음
+  [통과] 공통 코드에 'stage4_specs' 가 없음
+  [통과] 공통 코드에 'plt.show' 가 없음
+
+2) 설정 해시와 실행 id (공통 코드를 실제 설정 그대로 실행, 학습 없음)
+  학습 길이를 더하지 않음: 해시 8d941f680f | 학습 길이 {'short': {'epochs_adam': 3000, 'c_warmup': 1000, 'lbfgs_chunks': 6, 'n_f': 4000}, 'full': {'epochs_adam': 15000, 'c_warmup': 2000, 'lbfgs_chunks': 20, 'n_f': 10000}}
+  long30k 를 더함:        해시 7be2cfa7c5 | long30k {'epochs_adam': 30000, 'c_warmup': 2000, 'lbfgs_chunks': 20, 'n_f': 10000}
+  배치: {'grid16': ['0a3ecf582d', 16], 'random4_L0': ['2eb278a123', 4], 'random36_L0': ['07df4247a4', 36]}
+  SAVE_MODELS (IC_SAVE_MODELS 없음): False
+  [통과] 본 실험 해시와 같음 (8d941f680f = 8d941f680f)
+  [통과] 학습 길이를 더하지 않으면 short, full 두 개뿐
+  [통과] long30k 를 더하면 해시가 다름 (7be2cfa7c5)
+  [통과] long30k 는 full 과 Adam 걸음 수(2배)만 다름
+  [통과] long30k 를 더해도 short, full 값은 같음
+  [통과] S2-03: id grid16_nz0.01_ds0_s0_A_exp_short, 배치 해시 0a3ecf582d 가 2단계 CSV 와 같음
+  [통과] S2-04: id grid16_nz0.01_ds0_s0_B_exp_short, 배치 해시 0a3ecf582d 가 2단계 CSV 와 같음
+  [통과] 학습 길이 점검의 id 가 3단계 id 와 학습 길이만 다름: ['grid16_nz0.01_ds0_s0_B_exp_long30k', 'grid16_nz0.01_ds0_s1_B_exp_long30k', 'grid16_nz0.01_ds0_s0_A_exp_long30k']
+  [통과] grid16 배치 해시가 3단계 CSV 와 같음 (0a3ecf582d)
+
+3) 스모크 (SMOKE = True, CPU)
+    | [경고] Drive 를 쓰지 않고 로컬 폴더에 저장합니다 (ModuleNotFoundError: No module named 'google.colab')
+    | 2단계 기준: S2-03 c_raw 0.9663268802113374, S2-04 c_raw 0.9674905292261002
+    | [seq] ===== P-seq-S2-03 Model A (v0 앎) | grid16_nz0.01_ds0_s0_A_exp_short =====
+    | [seq] ===== P-seq-S2-04 Model B (모름) | grid16_nz0.01_ds0_s0_B_exp_short =====
+    | [parB] ===== P-par-S2-04 Model B (모름) | grid16_nz0.01_ds0_s0_B_exp_short =====
+    | [parA] ===== P-par-S2-03 Model A (v0 앎) | grid16_nz0.01_ds0_s0_A_exp_short =====
+    | S2-03 grid16_nz0.01_ds0_s0_A_exp_short ok / ok         같음 (SMOKE: 비교 안 함) 0.9663268802113374 1.2910172710025158 1.2910172710025158  165c1ef150
+    | S2-04 grid16_nz0.01_ds0_s0_B_exp_short ok / ok         같음 (SMOKE: 비교 안 함) 0.9674905292261002  1.291017501854414  1.291017501854414  165c1ef150
+    | (가) 차례로, 프로세스 1개 P-seq-S2-03         97.23    2.92     0.19   4.32
+    | (가) 차례로, 프로세스 1개 P-seq-S2-04         17.98    0.54     0.12   1.18
+    | (나) 동시에, 프로세스 2개 P-par-S2-03         27.49    0.82     0.16   1.50
+    | (나) 동시에, 프로세스 2개 P-par-S2-04         18.72    0.56     0.10   1.28
+    | [batched]   같은 값 확인 (4걸음): 같은 점 True | A: |c 차이| 최대 0.0e+00, 손실 상대 차이 최대 9.4e-08 | B: |c 차이| 최대 0.0e+00, 손실 상대 차이 최대 1.7e-07
+    | [같은 값 확인] 4걸음, N_f 256 | 모델마다 같은 콜로케이션 점: True
+    | [long] 실행 3개 중 0개는 이미 끝남 -> 3개 실행 | 설정 해시 f8e1ba68f2
+    | [판단, 실행 전에 정한 기준] (SMOKE: 판단하지 않음)
+    | 저장: pinn_ic_layout_prep (CSV 10개, prep_summary.json, figures/)
+    | S2-03,grid16_nz0.01_ds0_s0_A_exp_short,ok / ok,같음,(SMOKE: 비교 안 함),0.9663268802113374,1.2910172710025158,1.2910172710025158,165c1ef150
+    | S2-04,grid16_nz0.01_ds0_s0_B_exp_short,ok / ok,같음,(SMOKE: 비교 안 함),0.9674905292261002,1.291017501854414,1.291017501854414,165c1ef150
+    | "(가) 차례로, 프로세스 1개",P-seq-S2-03,97.23185698191324,2.916955709457397,0.1896977424621582,4.319069147109985
+    | "(가) 차례로, 프로세스 1개",P-seq-S2-04,17.975616455078125,0.5392684936523438,0.1199102401733398,1.1834816932678225
+    | "(나) 동시에, 프로세스 2개",P-par-S2-03,27.488096555074055,0.8246428966522217,0.1601946353912353,1.496251344680786
+    | "(나) 동시에, 프로세스 2개",P-par-S2-04,18.722065289815266,0.561661958694458,0.1026499271392822,1.2842772006988523
+  [통과] 첫 실행: 종료 코드 0, 오류 없음
+  [통과] 속도 시험 1: S2-03 의 동시 실행 결과가 차례 실행과 같음 (CPU)
+  [통과] 속도 시험 1: S2-04 의 동시 실행 결과가 차례 실행과 같음 (CPU)
+  [통과] 묶음 학습: 같은 콜로케이션 점, c 차이 0 (CPU)
+  [통과] 학습 길이 점검 3개 실행
+  [통과] CSV 10개: prep_long30k_c_checkpoints.csv, prep_long30k_compare.csv, prep_long30k_runs.csv, prep_projection.csv, prep_speed1_identity.csv, prep_speed1_times.csv, prep_speed2_processes.csv, prep_speed2_sensors.csv, prep_speed3_batched.csv, prep_speed3_single.csv
+  [통과] 그림: ['prep_long30k_c.png', 'prep_speed.png']
+  [통과] prep_summary.json, pinn_ic_layout_prep.zip
+  [통과] 학습 길이 점검 결과 3줄, 별도 폴더(long30k/results.csv), 본 실험과 다른 해시 (f8e1ba68f2)
+  [통과] c 중간값 표: 15k (본 실험 폴더의 기록) 3줄, 30k (이번 실행) 3줄
+  [통과] 본 실험 폴더(pinn_ic_layout)의 파일이 그대로 (추가, 변경 없음)
+    | [경고] Drive 를 쓰지 않고 로컬 폴더에 저장합니다 (ModuleNotFoundError: No module named 'google.colab')
+    | 속도 시험: 이미 끝난 결과를 씁니다 (pinn_ic_layout_prep/speed_20261215_142304). 새로 하려면 RERUN_SPEED = True
+    | [long] 실행 3개 중 3개는 이미 끝남 -> 0개 실행 | 설정 해시 f8e1ba68f2
+  [통과] 다시 실행: 종료 코드 0, 오류 없음
+  [통과] 다시 실행: 속도 시험은 끝난 결과를 쓰고 새로 하지 않음
+  [통과] 다시 실행: 학습 길이 점검은 모두 건너뜀
+  [통과] 다시 실행 뒤에도 본 실험 폴더가 그대로
+
+long30k 설정 해시: 7be2cfa7c5
+모든 점검 통과

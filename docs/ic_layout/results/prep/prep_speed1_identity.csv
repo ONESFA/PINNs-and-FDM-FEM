@@ -1,0 +1,3 @@
+run,experiment_id,status,par_vs_seq,seq_vs_stage2,c_raw_stage2,c_raw_seq,c_raw_par,config_hash
+S2-03,grid16_nz0.01_ds0_s0_A_exp_short,ok / ok,같음,다름: train_pde_last,0.9663268802113374,0.9663268802113374,0.9663268802113374,8d941f680f
+S2-04,grid16_nz0.01_ds0_s0_B_exp_short,ok / ok,같음,같음,0.9674905292261002,0.9674905292261002,0.9674905292261002,8d941f680f

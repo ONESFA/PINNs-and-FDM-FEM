@@ -1,0 +1,7 @@
+# 4단계 노트북을 로컬에서 돌릴 때 필요한 패키지 (설명: docs/ic_layout/로컬실행.md)
+# Colab 환경(4단계 첫 묶음, 2026-12-19): python 3.13.18, torch 2.14.1+cu130, numpy 2.4.6, GPU Tesla T4
+# torch 는 이 파일로 설치하지 않는다. GPU(CUDA) 판을 먼저 따로 설치한다 (로컬실행.md 2장).
+numpy==2.4.6
+pandas
+scipy
+matplotlib

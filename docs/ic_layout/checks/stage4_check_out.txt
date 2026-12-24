@@ -1,0 +1,127 @@
+# stage4_check.py 의 표준 출력 (CPU, python 3.13.18, torch 2.15.0+cu132, numpy 2.5.3, pandas 3.0.5, 2026-12-21, 4단계 노트북 = 같은 커밋의 notebooks/PINNS_inverse_ic_layout.ipynb). 종료 코드 0.
+# 학습 길이를 아주 줄였거나(Adam 30~80회) 아주 작은 신경망이라 값 자체는 의미가 없다. 코드 경로와 계산이 같은지만 본다.
+새 노트북: /home/user/pinns-and-fdm-fem/notebooks/PINNS_inverse_ic_layout.ipynb
+이전 노트북: 커밋 01f65f2
+작업 폴더: /tmp/claude-0/s/344125869783/scratchpad/tmp/stage4_check_zi9yxn9l
+
+--- 0) 실제 설정 (학습하지 않음)
+[PASS] Cell 1 기본값: STAGE = 4 , STAGE4_RUN_UNTIL = "conv_s0", ALLOW_LOCAL_RESULTS = False, USE_DRIVE = True, ALLOW_ENV_CHANGE = False, REF_CHECK = "auto", LAG_TOL = 0.0058, CONV_S0_COUNTS = [4, 8], CONV_S0_LAYOUTS = list(range(1, N_LAYOUTS)), BUDGET_SENS_TOL = 0.0029, import shutil
+[PASS] STAGE = 2, 3 의 설정 해시가 2, 3단계 Colab 실행과 같음 (8d941f680f) | 8d941f680f, 8d941f680f
+[PASS] STAGE = 2, 3 의 학습 길이는 short, full 두 개뿐이고 MAIN_BUDGET = full
+[PASS] 2단계 실행 목록(id, 학습 길이, 배치 해시)이 2단계 CSV 와 같음
+[PASS] 3단계 실행 목록(id, 학습 길이, 배치 해시)이 3단계 CSV 와 같음 (순서 포함)
+[PASS] 4단계: 학습 길이 4개, MAIN_BUDGET = full_lr1e-4, 설정 해시가 2, 3단계와 다름 | 4단계 해시 1daae0a005
+[PASS] S2 = full_lr1e-4: Adam 15000, c 고정 2000, L-BFGS 20, N_f 10000, lr_end 1e-4 (나머지는 full 과 같음)
+[PASS] long30k: Adam 30000, c 고정 2000, L-BFGS 20, N_f 10000, lr_end 없음 (LR_END = 1e-5)
+[PASS] S2 와 long30k 의 한 걸음 감쇠율 gamma 가 비트 단위로 같음 (Cell 7 과 같은 식) | 0.9998465061085267
+[PASS] conv_s0 를 넣어도 4단계 설정 해시가 첫 묶음 Colab 실행과 같음 (1daae0a005, 커밋 8c4f0f8 노트북과 같음) | 1daae0a005
+[PASS] conv_s0 를 뺀 1,112회가 커밋 8c4f0f8 노트북의 실행 목록과 같음 (id, 설정, 묶음, 순서 모두) | 1112회 / 이전 1112회
+[PASS] 4단계 전체 1,148회 = 첫 묶음 24 + conv_s0 36 + 독립 600 - 공유 12 + nested 500, 묶음 순서 | {'first': 24, 'conv_s0': 36, 'ind_s0': 108, 'ind_s1': 120, 'ind_s2': 120, 'ind_s3': 120, 'ind_s4': 120, 'nested_s0': 100, 'nested_s1': 100, 'nested_s2': 100, 'nested_s3': 100, 'nested_s4': 100}
+[PASS] 실행 순서가 묶음 순서와 같음 (첫 묶음 -> conv_s0 -> 독립 seed 0 ~ 4 -> nested seed 0 ~ 4)
+[PASS] STAGE4_RUN_UNTIL = conv_s0: 이번 실행 60회 = 첫 묶음 24 (개수마다 S2 A, S2 B, 30k A, 30k B) + conv_s0 36 (배치 L1 ~ L9 -> 개수 4, 8 -> 모델 A, B)
+[PASS] 첫 묶음 24회가 저장소 첫 묶음 CSV 의 실행 (id, 배치 해시) 과 같음
+[PASS] 첫 묶음과 conv_s0: seed 0, 잡음 1%, exp, u0 모름, v0 는 A 만 앎
+[PASS] 이름: 첫 묶음 S2 는 S4-independent (본 실험), 첫 묶음 30k 와 conv_s0 는 S4-conv30k (design convergence)
+[PASS] conv_s0 실행의 설정은 같은 개수, 같은 모델의 첫 묶음 30k 실행과 배치(와 id, 설명, 묶음)만 다름 | block, experiment_id, layout_hash, layout_key, note
+[PASS] ind_s0 108회 = seed 0 독립 배치 120 - 첫 묶음 S2 12 (L1 ~ L9), 배치 번호가 가장 바깥
+[PASS] nested 500회: 가장 큰 개수(36)는 독립 배치와 공유해 목록에 없음
+[PASS] EST_MIN 의 S2, 30k 값 = 첫 묶음 CSV 의 실행 시간(wall_time) 평균을 소수 둘째 자리로 반올림 (각 12회) | full_lr1e-4 9.6170분, long30k 18.4721분
+[PASS] T4 예상: 첫 묶음 12 x 9.62 + 12 x 18.47 = 337.1분, conv_s0 36 x 18.47 = 664.9분 (11.1시간) | 첫 묶음 337.1분, conv_s0 11.08시간, ind_s0 17.3시간, 4단계 전체 191.1시간
+[PASS] REF_RUN(Cell 1)의 id 와 값 24개가 2단계 CSV 의 S2-04 글자와 같음
+[PASS] STAGE3_ENV 가 2, 3단계 CSV 의 환경과 같음 (Tesla T4, torch 2.14.1+cu130) | {('Tesla T4', '2.14.1+cu130')}
+[PASS] LAG_TOL = 2 x (3단계 B 의 seed 간 표준편차를 소수 넷째 자리로 반올림한 값) | 표준편차 0.002924
+[PASS] BUDGET_SENS_TOL = 3단계 B 의 seed 간 표준편차를 소수 넷째 자리로 반올림한 값 (0.0029)
+[PASS] STAGE4_RUN_UNTIL 이 묶음 이름이 아니면 멈춤 (ValueError) | STAGE4_RUN_UNTIL = 'ind_s9': ['first', 'conv_s0', 'ind_s0', 
+[PASS] STAGE4_RUN_UNTIL = first: 이번 실행은 첫 묶음 24회 (커밋 8c4f0f8 노트북의 목록과 같음)
+[PASS] STAGE4_RUN_UNTIL = ind_s1: 이번 실행 24 + 36 + 108 + 120 = 288회
+[PASS] MAIN_BUDGET 을 long30k 로 바꿔도 설정 해시가 같고, 첫 묶음의 30k 12회가 본 실험(seed 0)의 L0, conv_s0 36회가 4, 8개의 L1 ~ L9 실행이 됨 (conv_s0 묶음과 design convergence 로 남음, 전체 1,100회) | 해시 1daae0a005, L0 12개, 4, 8개 L1 ~ L9 36개, seed 0 본 실험 120회
+[PASS] pandas 3.0.5 기본 읽기는 숫자 17개에서 자름 (-0.00010716122252489993 -> -0.0001071612225248), round_trip 은 정확 | 절대 차이 1.0e-16
+[PASS] 저장소 2, 3단계 CSV 의 위치 표기 숫자는 모두 17자리 이하 (Cell 14 가 pandas 기본 읽기 뒤에 출력한 값) | 1264개, 최대 17자리
+
+--- 1) 이전 노트북(3단계)과 새 노트북의 계산이 같음 (STAGE = 3, 짧은 학습 길이, 실제 신경망)
+[PASS] 같은 설정에서 이전과 새 노트북의 설정 해시가 같음 | afc5bde630
+    E1 grid16_nz0.01_ds0_s0_B_exp_short: c_raw 1.2910336231140638 / 1.2910336231140638 | 다른 열 없음 | 학습 기록 같음
+    E2 grid16_nz0.01_ds0_s0_A_exp_short: c_raw 1.2910337000656666 / 1.2910337000656666 | 다른 열 없음 | 학습 기록 같음
+    E3 grid16_nz0.01_ds0_s0_A_raw_full: c_raw 1.2873343229293823 / 1.2873343229293823 | 다른 열 없음 | 학습 기록 같음
+[PASS] 실행 3개(짧은 B, 짧은 A, 전체 A raw)의 CSV 값 62개 열이 글자 그대로 같음 (시간 열 제외)
+[PASS] 실행 3개의 학습 기록(손실, c, Adam 걸음 수)이 비트 단위로 같음
+[PASS] 새 열: lr_end = 1e-5 (기본값), c_change_last_third = c(끝) - c(2/3 지점) | lr_end 1e-05, c_change_last_third -0.0011148452758789062
+
+--- 2) S2 의 c = 30,000회 실행의 15,000걸음 c (실제 걸음 수, 아주 작은 신경망, CPU 수 분)
+[PASS] 두 실행 모두 끝까지 학습 (Adam 15000 / 30000걸음, 상태 ok) | ok, ok
+[PASS] S2 의 c_raw = 30,000회 실행의 c(15000) (비트 단위) | 0.2552119187471791 / 0.2552119187471791
+[PASS] Adam 15000걸음의 c 와 손실 경로 전체가 같음
+[PASS] 30,000회 실행에서 15000걸음 뒤에도 c 가 움직임 (학습률이 1e-4 아래로 계속 줄며 학습) | c(30000) - c(15000) = +2.432e-03
+    (181s)
+
+--- 3) 4단계 첫 묶음 전체 (짧은 학습 길이, 실제 신경망, STAGE4_RUN_UNTIL = first) 와 이어서 conv_s0
+[PASS] 열이 다른 results.csv 를 백업 (백업 파일이 원본과 바이트 단위로 같음) | results_backup_20261221_001208.csv
+[PASS] 새 열 순서로 다시 씀 (lr_end, c_change_last_third 추가)
+[PASS] 이전 30줄의 모든 칸이 글자 그대로 남고 새 열은 빈칸
+[PASS] 첫 묶음 24회가 results.csv 에 기록됨 (상태 ok) | 24줄
+[PASS] lr_end: S2 는 0.0001, 30k 는 1e-05
+[PASS] c_change_last_third = c(Adam 끝) - c(round(2/3 x 걸음 수)) (학습 기록으로 다시 계산)
+[PASS] 3단계 줄의 설정 해시는 그대로, 새 줄은 4단계 해시
+[PASS] 판정 표 12줄 (개수 6 x 모델 2), S2 와 30k 의 상태 ok
+[PASS] S2 의 c = 30k 의 c(40) (12짝 모두 비트 단위), Adam 40걸음 경로 전체도 같음 | 12/12, 12/12
+[PASS] 지연 = c_S2 - c_30k, 기준 0.0058 과 비교
+[PASS] 판정 문장이 세 가지 중 하나 (짧은 학습이라 값은 의미 없음) | 기준 초과: 10개 칸이 0.0058 보다 큼 [4개 A +0.0088, 4개 B +0.0088, 8개 A +0.0115, 8
+[PASS] 첫 묶음 그림 3개 | stage4_first_Ec_vs_count.png, stage4_first_c_history.png, stage4_first_lag.png
+[PASS] 표, 요약, 판정 표, c 경로 표, zip 파일
+[PASS] zip 에 첫 묶음 학습 기록 24개와 그림 3개
+[PASS] c 경로 표: S2 12회 x 5점 + 30k 12회 x 9점 = 168줄 | 168줄
+[PASS] Cell 14 출력에 첫 묶음 결과 CSV 와 c 경로 CSV (conv_s0 의 분석과 출력은 없음)
+[PASS] Cell 11 출력: 환경이 같다고 보고 기준 실행 안 함, 묶음 안내
+[PASS] 기준 실행 폴더를 만들지 않음
+[PASS] [진행] 첫 묶음 24/24, conv_s0 남은 36, ind_s0 남은 108
+[PASS] STAGE4_RUN_UNTIL = first 에서도 [예산 민감 표시] 는 첫 묶음 S2 12회를 셈 (conv_s0 분석은 없음) | 12/12
+[PASS] 다시 실행하면 24회 모두 건너뜀 (줄 수 그대로)
+[PASS] 지운 2회만 다시 실행됨 (같은 값)
+[PASS] conv_s0: 첫 묶음 24회는 건너뛰고 36회만 실행 (results.csv 에 배치 -> 개수 -> 모델 순서, 상태 ok, long30k) | 90줄
+[PASS] Cell 11 출력: conv_s0 묶음 안내
+[PASS] conv_s0 표 40줄 = 개수 4, 8 x 배치 L0 (첫 묶음) ~ L9 (conv_s0) x 모델 A, B, 상태 ok
+[PASS] conv_s0 표의 c(40), c(80), 지연, c(40) - c(27), E_c, 두 기준을 학습 기록과 results.csv 로 다시 계산한 값과 같음 (비트 단위)
+[PASS] 보고 항목 1: 개수 x 모델 4줄, 배치 10/10, 지연의 중앙값, 범위, 기준을 넘은 수, 두 학습 길이 E_c 의 중앙값, 범위가 표로 다시 계산한 값과 같음
+[PASS] 보고 항목 2: 배치별 A - B 20줄 (개수 2 x 배치 10) 과 개수별 중앙값, 범위가 표로 다시 계산한 값과 같음
+[PASS] 교차표: 예산 민감 표시 x |지연| > 0.0058, 40칸, 표로 다시 센 값과 같음 | {'|lag| > 0.0058': {'flag (|c15 - c10| > 0.0029)': 39, 'no flag': 0}, '|lag| <= 0.0058': {'flag (|c15 - c10| > 0.0029)': 1, 'no flag': 0}}
+[PASS] 같은 계산 확인: S2 실행이 있는 칸은 L0 의 4칸 (첫 묶음), 4/4 비트 단위로 같고 Adam 경로도 같음 | 4/4, 4/4
+[PASS] 예산 민감 표시: 분석 대상 S2 실행 12회 (첫 묶음) 중 |c_change_last_third| > 0.0029 인 실행이 results.csv 로 고른 것과 같음 | 12/12
+[PASS] Cell 13 출력: conv_s0 표, 보고 항목 1, 2, 교차표, 같은 계산 확인, 판정 없음, 예산 민감 표시
+[PASS] conv_s0 를 돌린 뒤에도 첫 묶음 분석 (판정, 12짝의 지연, 같은 계산 확인) 은 그대로 | 기준 초과: 10개 칸이 0.0058 보다 큼 [4개 A +0.0088,
+[PASS] conv_s0 그림 3개 (첫 묶음 그림 3개도 있음) | stage4_conv_s0_Ec.png, stage4_conv_s0_c_history.png, stage4_conv_s0_lag.png
+[PASS] conv_s0 표와 c 경로 표 파일
+[PASS] conv_s0 c 경로 표: 실행마다 한 줄 (36줄, 실행 순서), 1걸음과 10걸음마다의 c 가 학습 기록과 같음
+[PASS] zip 에 학습 기록 60개 (첫 묶음 24 + conv_s0 36), conv_s0 그림 3개, 표 파일 2개
+[PASS] Cell 14 출력: conv_s0 결과 36줄이 results.csv 와 같은 값, c 경로 CSV 가 파일과 글자 그대로 같음, 첫 묶음 출력도 있음 | 출력 36줄
+[PASS] [진행] 첫 묶음 24/24, conv_s0 36/36, ind_s0 남은 108
+[PASS] conv_s0 에서 지운 2회만 다시 실행됨 (같은 값)
+[PASS] Adam 중 NaN 인 실행도 기록되고 판정 표에 남음 (nan_adam) | nan_adam
+[PASS] 실패한 짝이 있으면 판정 보류 (그 짝을 적음) | 판정 보류: 끝나지 않았거나 실패한 짝 1/12개 [8개 B (ok / nan_adam)]
+[PASS] [진행] 실패를 끝난 실행으로 세고 묶음마다 failed 1 (첫 묶음, conv_s0)
+[PASS] conv_s0: 실패한 30k 실행 2개 (L0 8개 B, L3 4개 B) 가 표 40줄에 nan_adam 으로 남고, 요약에서는 '9/10' 과 not_used 에 적힘 (나머지 칸은 10/10), 교차표는 38칸 | 9/10 L3 (nan_adam) / 9/10 L0 (nan_adam)
+[PASS] A - B 요약은 두 실행을 모두 쓸 수 있는 배치만 (4개 9/10, 8개 9/10), 빠진 배치는 표에 both_usable False 로 남음
+[PASS] 판정 함수: |지연| <= 0.0058 이면 충족 (경계 포함), 0.0059 면 초과, 안 돈 실행/NaN 이면 보류, lbfgs_restored 는 판정에 씀 | 기준 충족: 모든 개수에서 Model A, B 의 |c | 기준 초과: 1개 칸이 0.0058 보다 큼 [36개 B -0.0059] | 판정 보류: 끝나지 않았거나 실패한 
+[PASS] STAGE4_RUN_UNTIL = ind_s0: 이번 목록 168회, 분석은 첫 묶음, conv_s0 (L1 ~ L9 의 S2 는 '아직 안 돌림'), 진행 표
+
+--- 4) 환경 점검과 기준 실행 (짧은 학습 길이, STAGE4_RUN_UNTIL = first)
+[PASS] 환경이 3단계와 다르고 기준 실행이 2단계 값과 다르면 4단계 실행 전에 멈춤 (RuntimeError) | 기준 실행이 2단계 값과 다릅니다: 다름 (24개 열 중 21개) (cpu | torch 2.15.0+cu132).
+[PASS] 기준 실행은 ref_check/ 에만 1줄 (본 results.csv 는 3단계 30줄 그대로, 4단계 줄 없음) | ref 1줄, 본 30줄
+[PASS] 기준 실행 결과 JSON: 환경, 판정 '다름', 열 24개 비교 | 다름 (24개 열 중 21개)
+[PASS] 같은 환경이면 기준 실행 = 2단계 계산: 이전 노트북(STAGE 2)의 S2-04 와 모든 열(시간, 설정 해시 제외)과 학습 기록이 비트 단위로 같음 | 다른 열: config_hash, 학습 기록 같음
+[PASS] 같은 환경에서 다시 실행하면 저장된 결과를 쓰고 (다시 돌리지 않음) 다시 멈춤
+[PASS] ALLOW_ENV_CHANGE = True: 경고 뒤 첫 묶음 24회 실행
+[PASS] [기준 실행] 결과가 4단계 분석 요약에 들어감
+[PASS] 기준 실행이 기준값과 같으면 '같음' 으로 기록하고 첫 묶음을 실행 | 같음
+[PASS] 비교: 17자리에서 잘린 값과 정확한 값은 같음, 2e-15 차이는 다름, 문자열과 정수는 글자/값 그대로, 빈 값은 다름
+[PASS] REF_CHECK = True: 환경이 같아도 기준 실행을 함 ('같음') | 같음
+[PASS] REF_CHECK = False: 환경이 달라도 기준 실행을 하지 않음
+
+--- 5) Drive 연결 실패 (여기에는 google.colab 이 없음)
+[PASS] 4단계: Drive 연결 실패 시 Cell 1 에서 멈춤 (RuntimeError) | Google Drive 에 연결하지 못했습니다 (ModuleNotFoundError: No module named 'googl
+[PASS] 4단계 + ALLOW_LOCAL_RESULTS = True: 경고 뒤 로컬 폴더로 계속
+
+--- 6) 새 코드로 3단계를 다시 분석 (STAGE = 3, 실제 설정, 학습 없음)
+[PASS] 열 맞춤 뒤에도 3단계 30회가 모두 끝난 것으로 보임 (설정 해시 8d941f680f) | 실행 30개 중 30개는 이미 끝남 -> 0개 실행 (T4 예상 약 0분)
+[PASS] 3단계 분석이 돌고 A - B (exp, E_c) 짝 비교가 저장소 3단계 CSV 로 계산한 값과 같음 | 차이 평균 -2.7013
+
+결과: 102/102 통과 (621s)

@@ -1,0 +1,82 @@
+# stage2_equivalence.py 의 표준 출력 (CPU, 2026-12-14, 3단계 노트북). 종료 코드 0.
+# 맨 위 '센서 36개 x 시각 101개 ..., 노이즈 표준편차 0.0100' 줄은 기존 노트북 셀 [1] 이 기본 설정으로 내는 안내 문구다.
+# 비교에 쓴 관측은 양쪽 모두 센서 16개(4x4 격자), 잡음 0, seed 0 이다 (스크립트의 make_observations(4, 0.0, 0) 과 grid16).
+# 학습 길이를 줄인 설정이므로 c 값 자체는 의미가 없다. 같은 계산인지만 본다.
+# 새 노트북의 기본값이 STAGE = 3 이라 Cell 4 가 3단계 실행 목록(30개)을 찍는다. 설정 해시는 줄인 설정의 것이다.
+
+device: cpu
+[경고] GPU 가 꺼져 있습니다. Colab: 런타임 -> 런타임 유형 변경 -> T4 GPU 후 처음부터 다시 실행.
+       TPU 런타임도 이 코드(PyTorch CUDA)에서는 CPU 로 돌아갑니다. 반드시 GPU 를 고르세요.
+       CPU 에서는 기본 설정 학습이 경우(A, B)마다 30~40분 걸립니다. 빨리 보려면 아래 QUICK = True.
+돌 배치 (fixed) (x, y, 진폭): [(0.3, 0.35, 1.0), (0.68, 0.3, 0.7), (0.55, 0.72, 0.85)]
+정답 FDM: nx=201, nt=400, c dt/h=0.400, 0.10s
+센서 36개 x 시각 101개 = 관측값 3636개, 노이즈 표준편차 0.0100
+[old] B: c = 1.210788, 기록 312개
+[old] A_u0: c = 1.216348, 기록 312개
+device: cpu (cpu) | torch 2.15.0+cu132 | numpy 2.5.3 | python 3.13.18
+[경고] GPU 가 꺼져 있습니다. Colab: 런타임 -> 런타임 유형 변경 -> T4 GPU 후 처음부터 다시 실행하세요.
+       CPU 에서는 전체 학습 한 번에 30분 이상 걸립니다.
+저장 폴더: /tmp/stage2_eq_wry88h18/nb_out | STAGE = 3
+정답 FDM: nx=201, nt=400, c dt/h=0.400, 0.10s, 최대 진폭 1.0000
+초기 속도 정규화 분모 c_true * RMS|grad u0| = 2.0880
+배치 291개 생성 (7.8s). 2 ~ 3단계 고정 배치: grid16 = (0.10, 0.10), (0.37, 0.10), (0.63, 0.10), (0.90, 0.10) ...
+3단계 실행 목록: 30개, T4 예상 약 282분 (4.7시간, 이미 끝난 실행 포함) | 설정 해시 4b37d3b6c3
+  S3-exp     grid16_nz0.01_ds0_s0_A_exp_full              
+  S3-exp     grid16_nz0.01_ds0_s0_B_exp_full              
+  S3-exp     grid16_nz0.01_ds0_s1_A_exp_full              
+  S3-exp     grid16_nz0.01_ds0_s1_B_exp_full              
+  S3-exp     grid16_nz0.01_ds0_s2_A_exp_full              
+  S3-exp     grid16_nz0.01_ds0_s2_B_exp_full              
+  S3-exp     grid16_nz0.01_ds0_s3_A_exp_full              
+  S3-exp     grid16_nz0.01_ds0_s3_B_exp_full              
+  S3-exp     grid16_nz0.01_ds0_s4_A_exp_full              
+  S3-exp     grid16_nz0.01_ds0_s4_B_exp_full              
+  S3-raw     grid16_nz0.01_ds0_s0_A_raw_full              
+  S3-raw     grid16_nz0.01_ds0_s0_B_raw_full              
+  S3-raw     grid16_nz0.01_ds0_s1_A_raw_full              
+  S3-raw     grid16_nz0.01_ds0_s1_B_raw_full              
+  S3-raw     grid16_nz0.01_ds0_s2_A_raw_full              
+  S3-raw     grid16_nz0.01_ds0_s2_B_raw_full              
+  S3-raw     grid16_nz0.01_ds0_s3_A_raw_full              
+  S3-raw     grid16_nz0.01_ds0_s3_B_raw_full              
+  S3-raw     grid16_nz0.01_ds0_s4_A_raw_full              
+  S3-raw     grid16_nz0.01_ds0_s4_B_raw_full              
+  S3-softplus grid16_nz0.01_ds0_s0_A_softplus_full         
+  S3-softplus grid16_nz0.01_ds0_s0_B_softplus_full         
+  S3-softplus grid16_nz0.01_ds0_s1_A_softplus_full         
+  S3-softplus grid16_nz0.01_ds0_s1_B_softplus_full         
+  S3-softplus grid16_nz0.01_ds0_s2_A_softplus_full         
+  S3-softplus grid16_nz0.01_ds0_s2_B_softplus_full         
+  S3-softplus grid16_nz0.01_ds0_s3_A_softplus_full         
+  S3-softplus grid16_nz0.01_ds0_s3_B_softplus_full         
+  S3-softplus grid16_nz0.01_ds0_s4_A_softplus_full         
+  S3-softplus grid16_nz0.01_ds0_s4_B_softplus_full         
+저장: config.json, layouts.json (291개 배치)
+PINN 파라미터 수: 24961
+results.csv: /tmp/stage2_eq_wry88h18/nb_out/results.csv (아직 없음)
+고정 평가점: PDE 10000개, 초기조건 2000개, 경계 8484개 (seed 12345)
+[new] B: c = 1.210788, 기록 312개, 상태 ok/ok
+[new] A_u0: c = 1.216348, 기록 312개, 상태 ok/ok
+[new] 짝 맞춤 (seed 0, 잡음 1%): 초기 가중치 같음 True, 콜로케이션 점 같음 True (52번 뽑음), 관측 자료 같음 True, c (Model A) 1.275794, c (Model B) 1.275794
+[비교] 기존 경우 B <-> 새 B: c 1.2107884417 / 1.2107884417
+        관측 x_d 같음
+        관측 y_d 같음
+        관측 t_d 같음
+        관측 u_d 같음
+        기록 total (312개) 같음
+        기록 pde (312개) 같음
+        기록 data (312개) 같음
+        기록 c (312개) 같음
+        학습 뒤 가중치 13개 텐서 모두 같음
+[비교] 기존 경우 A <-> 새 A_u0: c 1.2163476478 / 1.2163476478
+        관측 x_d 같음
+        관측 y_d 같음
+        관측 t_d 같음
+        관측 u_d 같음
+        기록 total (312개) 같음
+        기록 pde (312개) 같음
+        기록 data (312개) 같음
+        기록 c (312개) 같음
+        학습 뒤 가중치 13개 텐서 모두 같음
+[비교] Model A/B 짝 맞춤: {'same_init': True, 'same_draws': True, 'same_obs': True}
+결과: 통과 (비트 단위로 같음) | torch 2.15.0+cu132, CPU 스레드 4, 설정 {'epochs_adam': 300, 'c_warmup': 100, 'lbfgs_chunks': 2, 'lbfgs_iters': 5, 'n_f': 500}
