@@ -2,7 +2,7 @@
 # 실행 (CPU, 몇 초. 학습은 하지 않는다. numpy 만 쓴다)
 #   python stage4_main_review.py [로컬 결과 폴더]           > stage4_main_review_out.txt          (ind_s0)
 #   python stage4_main_review.py [로컬 결과 폴더] --seed K  > stage4_main_review_ind_sK_out.txt   (ind_sK, [8] 에서 seed 0 ~ K 를 비교)
-#   지금 K 는 1 ~ 3 이다. 새 묶음은 아래 INFO 에 항목을 더한다. 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
+#   지금 K 는 1 ~ 4 이다. 새 묶음은 아래 INFO 에 항목을 더한다. 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
 #   로컬 결과 폴더(기본 C:\PINNS\pinn_ic_layout)가 있으면 [0] 에서 저장소 파일이 원본과 같은지, [2] 에서 학습 기록 전체(npz)도 본다.
 #   폴더가 없으면 그 부분만 건너뛴다.
 # c 경로 CSV 만들기: python stage4_main_review.py [로컬 결과 폴더] [--seed K] --export-c-log
@@ -58,6 +58,8 @@ INFO = {
             analysis="run_20261225_050513.log", gpu=["gpu_ind_s2.csv"]),
     3: dict(stamps=[("20261225_050243", "20261225_050331"), ("20261225_140024", "20261225_140034")], cuts=[T(2026, 12, 25, 13)],
             analysis="run_20261225_190400.log", gpu=["gpu_ind_s3.csv"]),
+    4: dict(stamps=[("20261225_185948", "20261225_185814")], cuts=[],
+            analysis="run_20261226_072627.log", gpu=["gpu_ind_s4.csv"]),
 }[SEED]
 ANALYSIS_LOG = INFO["analysis"]
 
@@ -213,7 +215,8 @@ if "--fig" in ARGV:                     # 색은 layout_math_figures.py 와 같�
     if SEED >= 2:                       # 개수마다 한 칸: 배치마다 seed 0 ~ K 의 c 오차. 축 밖의 점은 글로 적는다
         err = lambda s, n, l, m: (f(ALL[(s, n, l, m)]["c_raw"]) - C_TRUE) / C_TRUE * 100
         SHAPE = "osD^v"                 # seed 마다의 점 모양
-        TOP12 = 3.6 if SEED == 2 else 4.8               # 12개 칸의 위 끝 [%]. 12개 B 의 L7, L9 가 그 위에 있다. 글이 점과 겹치지 않을 만큼 둔다
+        TOP12 = {2: 3.6, 3: 4.8}.get(SEED, 6.0)         # 12개 칸의 위 끝 [%]. 12개 B 의 L7, L9 가 그 위에 있다. 글이 점과 겹치지 않을 만큼 둔다
+        ARROW = SEED >= 4               # 축 밖의 점: seed 2, 3 의 그림은 삼각형, seed 4 부터는 seed 3 의 점 모양과 헷갈리지 않게 화살표
         fig, axes = plt.subplots(2, 3, figsize=(12.6, 8.4))
         fig.subplots_adjust(left=0.055, right=0.99, bottom=0.135 if SEED == 2 else 0.15, top=0.88, wspace=0.17, hspace=0.3)
         for ax, n in zip(axes.flat, COUNTS):
@@ -230,12 +233,13 @@ if "--fig" in ARGV:                     # 색은 layout_math_figures.py 와 같�
                             ax.scatter(j + dx, v, s=30, marker=SHAPE[s], zorder=3, linewidth=1.2 if o else 0.7,
                                        facecolor="white" if o else COL[m], edgecolor=COL[m] if o else "white")
                     if max(y) > top_:
-                        ax.scatter(j + dx, TOP12 - 0.12, s=42, marker="^", color=COL[m], zorder=4)
+                        ax.scatter(j + dx, TOP12 - (0.25 if ARROW else 0.12), s=130 if ARROW else 42, marker=r"$\uparrow$" if ARROW else "^", color=COL[m], zorder=4)
                         notes.append(f"{l}, {m}: " + ", ".join(f"{v:+.1f}" for v in y))
             if notes:
                 ax.set_ylim(top=TOP12)
-                ax.annotate("Triangles: values above the axis\n(seeds " + ", ".join(str(s) for s in range(SEED + 1)) + ")\n" + "\n".join(notes), (0, 1),
-                            xycoords="axes fraction", xytext=(8, -4), textcoords="offset points", ha="left", va="top", fontsize=9, color=INK2)
+                ax.annotate(("Arrows" if ARROW else "Triangles") + ": values above the axis\n(seeds " + ", ".join(str(s) for s in range(SEED + 1)) + ")\n" + "\n".join(notes), (0, 1),
+                            xycoords="axes fraction", xytext=(8, -4), textcoords="offset points", ha="left", va="top", fontsize=8.5 if ARROW else 9, color=INK2,
+                            bbox=dict(fc="white", ec="none", pad=1.5) if ARROW else None)
             ax.axhline(0, color=INK2, lw=0.8, zorder=1)
             ax.set_xticks(range(len(LAYOUTS)), LAYOUTS)
             ax.set_xlim(-0.6, len(LAYOUTS) - 0.4)
@@ -349,6 +353,8 @@ if SEED == 0:
     print(f"  500걸음 기록점 {len(STEPS)}개가 conv_s0 와 모두 같은 실행 (CSV 글자 그대로) "
           f"{sum(all(clog[k][f'c{s}'] == conv[k][f'c{s}'] for s in STEPS) for k in conv)}/{len(conv)}")
 else:
+    if len(INFO["stamps"]) == 1:
+        print("  이 묶음은 도중에 멈춘 적이 없어 다시 돌린 실행이 없음")
     for k in (1, 2):
         for a, b in zip(INFO["stamps"], INFO["stamps"][1:]):
             name, old, done = worker_runs(worker_log(a, k))[-1]
@@ -626,3 +632,33 @@ if SEED >= 3:
         agree = sum(int(((q[a] < q[b]) == (e[a] < e[b])).sum()) for a, b in pairs)
         print(f"  {k[0]:4d}  {k[1]}   | {agree:2d}/{10 * len(pairs)}   {int((q.argmin(0) == e.argmin(0)).sum()):2d}/10  | {np.median(q.max(0) / q.min(0)):5.2f}"
               f"                                 | {np.median(e[q.argmin(0), np.arange(10)]):6.2f}, {np.median(e.mean(0)):6.2f}")
+
+if SEED >= 4:
+    print(f"  (l) 새로 더해진 seed {SEED} 의 c 가 앞의 seed 0 ~ {SEED - 1} 사이에 드는지 (모델 A, B x 개수 2 x 배치 10 = 40가지)")
+    tot = Counter()
+    for ns in groups:
+        c = np.array([[sgn(s, n, m) for n in ns for m in MODELS] for s in SS]).reshape(len(SS), -1)
+        where = Counter(np.where(c[-1] > c[:-1].max(0), "위", np.where(c[-1] < c[:-1].min(0), "아래", "사이")).tolist())
+        tot += where
+        print(f"  {ns[0]:2d}, {ns[1]:2d}개: 사이 {where['사이']}, 모두보다 위 {where['위']}, 모두보다 아래 {where['아래']}")
+    print(f"  120가지 모두: 사이 {tot['사이']}, 모두보다 위 {tot['위']}, 모두보다 아래 {tot['아래']}")
+    print("  (m) E_c 의 중앙값(배치 10개)이 작은 seed 부터 늘어놓은 차례, 그리고 4개의 중앙값이 36개의 몇 배인지")
+    med = {(s, *k): float(np.median(val(s, *k, "E_c"))) for s in SS for k in cells}
+    for m in MODELS:
+        print(f"  Model {m}: " + " | ".join(f"{n}개 " + " ".join(str(s) for s in sorted(SS, key=lambda s: med[(s, n, m)])) for n in COUNTS)
+              + " || " + ", ".join(f"seed {s} {med[(s, 4, m)] / med[(s, 36, m)]:.0f}배" for s in SS))
+    print(f"  (n) (k) 의 짝 가운데 새 seed {SEED} 가 든 것만 (배치 10개 x 앞의 seed {SEED} 개 = {10 * SEED}짝). 이것을 보기로 한 것은 ind_s{SEED} 의 결과가 나오기 전이다")
+    for m in MODELS:
+        out = []
+        for n in COUNTS:
+            e, q = (np.array([val(s, n, m, x) for s in SS]) for x in ("E_c", "total_loss"))
+            out.append(f"{n}개 {sum(int(((q[a] < q[-1]) == (e[a] < e[-1])).sum()) for a in range(SEED))}")
+        print(f"  Model {m}: " + ", ".join(out))
+    print(f"  (o) (k) 의 짝을 seed 하나씩 빼고 다시 센 수 (남은 seed {SEED} 개의 {5 * SEED * (SEED - 1)}짝에서), 그리고 배치 10개에서 손실이, 오차가 가장 작은 seed. ind_s{SEED} 의 결과를 본 뒤에 더했다")
+    print(f"  개수 모델 | 뺀 {head(6)} | 손실이 가장 작은 {head(6)} | 오차가 가장 작은 {head(6)}")
+    for k in cells:
+        e, q = (np.array([val(s, *k, x) for s in SS]) for x in ("E_c", "total_loss"))
+        same = {(a, b): int(((q[a] < q[b]) == (e[a] < e[b])).sum()) for a, b in pairs}
+        print(f"  {k[0]:4d}  {k[1]}   |    " + " ".join(f"{sum(x for p, x in same.items() if s not in p):3d}/{5 * SEED * (SEED - 1)}" for s in SS)
+              + " |                  " + " ".join(f"{x:6d}" for x in np.bincount(q.argmin(0), minlength=len(SS))) + " |                  "
+              + " ".join(f"{x:6d}" for x in np.bincount(e.argmin(0), minlength=len(SS))))
