@@ -45,6 +45,8 @@
 |---|---|
 | 표 1.1, 표 3.3, 표 6.5, 6.4절 (1) \~ (4) | `notebooks/PINNS_inverse_pond.ipynb`의 저장된 출력과 설명. 날짜는 이 파일의 git 기록(`1bdc043`, `ead8333`, `6bb33d7`), CPU 실행의 값은 커밋 `f05209a`의 출력 |
 | 2.3절의 참 해 오차와 격자 점검 | 지난 보고서 부록 C.3, 표 7.2 |
+| 3.6절의 학습 전 파속 0.3 \~ 0.5 | 새 노트북 Cell 1 \~ 7의 코드로 만든 초기 신경망. `report/checks/check_initial_c.py` |
+| 3.6절의 손실과 첫 걸음의 파속 | 2단계 노트북(커밋 `3291be2`)의 출력 |
 | 표 3.6, 그림 3.1 | 새 노트북 Cell 3의 배치 생성 코드. 그림은 `docs/ic_layout/figures/stage2/graph09_sensor_layouts.png` |
 | 표 4.1, 표 4.3, $\Lambda$ | `docs/ic_layout/results/math/stage4_layout_math.csv`의 격자 배치 행(`grid16`, `grid36`)과 `checks/layout_math_indicators_out.txt` |
 | 표 4.2 | `docs/ic_layout/checks/single_mode_example_out.txt` |
@@ -52,4 +54,4 @@
 | 표 6.2, 표 6.6, 그림 6.1, 6.2절 | `docs/ic_layout/results/stage2_runs_8d941f680f.csv`, 2단계 노트북(커밋 `3291be2`)의 출력 |
 | 표 6.3, 표 6.4, 그림 6.2 \~ 6.4, 6.3절 | `docs/ic_layout/results/stage3_runs_8d941f680f.csv`, `checks/stage3_summary_out.txt`, 3단계 노트북(커밋 `1b5a06a`)의 출력과 그림(`docs/ic_layout/figures/stage3/`) |
 
-: 표 B.1 주요 수치의 출처. 본문의 수치는 `report/checks/check_numbers.py`로, 4장의 식은 `report/checks/check_formulas.py`로 다시 확인했다. 두 스크립트 모두 PINN을 학습하지 않는다.
+: 표 B.1 주요 수치의 출처. 본문의 수치는 `report/checks/check_numbers.py`로, 4장의 식은 `report/checks/check_formulas.py`로 다시 확인했다. 점검 스크립트는 모두 PINN을 학습하지 않는다.

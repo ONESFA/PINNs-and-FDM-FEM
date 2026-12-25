@@ -294,6 +294,8 @@ utt2 = 0.7 * lapu + 0.3 * utt
 c2 = np.sum(utt2 * lapu) / np.sum(lapu ** 2)
 best = optimize.minimize_scalar(lambda q_: np.mean((utt2 - q_ * lapu) ** 2), bounds=(0, 3), method="bounded", options=dict(xatol=1e-12)).x
 near("(4.18) 고정한 파동장에서 가장 잘 맞는 c^2", c2, best, 1e-6)
+sg = [(cc, np.sum((utt2 - cc * lapu) * lapu), np.sum(lapu ** 2) * (c2 - cc)) for cc in (0.2, 0.5, 0.9, 1.69)]
+check("(4.17)의 합 = ((4.18)의 값 - c^2) * sum (lap u)^2, 부호도 같음", all(abs(a_ - b_) < 1e-9 and (a_ > 0) == (cc < c2) for cc, a_, b_ in sg), f"(4.18)의 값 {c2:.3f}")
 near("시간에 따라 변하지 않는 오차의 PDE 계수, 모드 (1, 1)", (W ** 2 * C ** 2 * 2 * PI ** 2) ** 2, 0.0021, 5e-5)
 near("시간에 따라 변하지 않는 오차의 PDE 계수, 모드 (20, 20)", (W ** 2 * C ** 2 * 800 * PI ** 2) ** 2, 331, 0.5)
 G = np.diag([2.0, 0.5])
