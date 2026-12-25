@@ -2,7 +2,7 @@
 # 실행 (CPU, 몇 초. 학습은 하지 않는다. numpy 만 쓴다)
 #   python stage4_main_review.py [로컬 결과 폴더]           > stage4_main_review_out.txt          (ind_s0)
 #   python stage4_main_review.py [로컬 결과 폴더] --seed K  > stage4_main_review_ind_sK_out.txt   (ind_sK, [8] 에서 seed 0 ~ K 를 비교)
-#   지금 K 는 1, 2 까지다. 새 묶음은 아래 INFO 에 항목을 더한다. 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
+#   지금 K 는 1 ~ 3 이다. 새 묶음은 아래 INFO 에 항목을 더한다. 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
 #   로컬 결과 폴더(기본 C:\PINNS\pinn_ic_layout)가 있으면 [0] 에서 저장소 파일이 원본과 같은지, [2] 에서 학습 기록 전체(npz)도 본다.
 #   폴더가 없으면 그 부분만 건너뛴다.
 # c 경로 CSV 만들기: python stage4_main_review.py [로컬 결과 폴더] [--seed K] --export-c-log
@@ -56,6 +56,8 @@ INFO = {
             analysis="run_20261224_063338.log", gpu=["gpu_ind_s1.csv"]),
     2: dict(stamps=["20261224_135748", "20261224_212216", "20261225_030014"], cuts=[T(2026, 12, 24, 21), T(2026, 12, 25, 2)],
             analysis="run_20261225_050513.log", gpu=["gpu_ind_s2.csv"]),
+    3: dict(stamps=[("20261225_050243", "20261225_050331"), ("20261225_140024", "20261225_140034")], cuts=[T(2026, 12, 25, 13)],
+            analysis="run_20261225_190400.log", gpu=["gpu_ind_s3.csv"]),
 }[SEED]
 ANALYSIS_LOG = INFO["analysis"]
 
@@ -162,7 +164,7 @@ if "--fig" in ARGV:                     # 색은 layout_math_figures.py 와 같�
         top.annotate(f"Model {m}: {med[-1]:.2f}%", (len(COUNTS) - 1 + 0.2, med[-1]), xytext=(20, 0), textcoords="offset points",
                      va="center", color=INK, fontsize=9)
     top.set_yscale("log")
-    top.set_ylim(0.008, 110)
+    top.set_ylim(0.008 if min(f(r["E_c"]) for r in MAIN.values()) > 0.01 else 0.005, 110)
     top.set_yticks([0.01, 0.1, 1, 10, 100], ["0.01", "0.1", "1", "10", "100"])
     top.minorticks_off()
     top.set_xlim(-0.5, len(COUNTS) + 0.05)
@@ -211,9 +213,9 @@ if "--fig" in ARGV:                     # 색은 layout_math_figures.py 와 같�
     if SEED >= 2:                       # 개수마다 한 칸: 배치마다 seed 0 ~ K 의 c 오차. 축 밖의 점은 글로 적는다
         err = lambda s, n, l, m: (f(ALL[(s, n, l, m)]["c_raw"]) - C_TRUE) / C_TRUE * 100
         SHAPE = "osD^v"                 # seed 마다의 점 모양
-        TOP12 = 3.6                     # 12개 칸의 위 끝 [%]. 12개 B 의 L7, L9 가 그 위에 있다
+        TOP12 = 3.6 if SEED == 2 else 4.8               # 12개 칸의 위 끝 [%]. 12개 B 의 L7, L9 가 그 위에 있다. 글이 점과 겹치지 않을 만큼 둔다
         fig, axes = plt.subplots(2, 3, figsize=(12.6, 8.4))
-        fig.subplots_adjust(left=0.055, right=0.99, bottom=0.135, top=0.88, wspace=0.17, hspace=0.3)
+        fig.subplots_adjust(left=0.055, right=0.99, bottom=0.135 if SEED == 2 else 0.15, top=0.88, wspace=0.17, hspace=0.3)
         for ax, n in zip(axes.flat, COUNTS):
             notes = []
             for m, dx in (("A", -0.17), ("B", 0.17)):
@@ -247,7 +249,7 @@ if "--fig" in ARGV:                     # 색은 layout_math_figures.py 와 같�
         key = lambda s: plt.Line2D([], [], ls="", marker=SHAPE[s], ms=6, mfc=INK2, mec="white", label=f"training seed {s}")
         fig.legend(handles=[dot(mfc=COL["A"], mec="white", label="Model A (v0 = 0 known)"), dot(mfc=COL["B"], mec="white", label="Model B (v0 unknown)")]
                    + [key(s) for s in range(SEED + 1)] + [dot(mfc="white", mec=INK2, mew=1.2, label="open: c still moving (last third of Adam > 0.0029)")],
-                   loc="lower center", bbox_to_anchor=(0.52, 0.045), ncol=SEED + 4, frameon=False, fontsize=9, columnspacing=1.5, handletextpad=0.4)
+                   loc="lower center", bbox_to_anchor=(0.52, 0.045), ncol=6 if SEED == 2 else 4, frameon=False, fontsize=9, columnspacing=1.5, handletextpad=0.4)
         fig.suptitle(f"Stage 4: signed error of c for each layout with training seeds 0 to {SEED} (descriptive; the y scales differ)", fontsize=11.5, y=0.95, color=INK)
         fig.text(0.52, 0.022, "A line joins the seeds of one layout and one model. The same layout number at different counts is a different layout. S2 budget, noise 1 %, one noise field.",
                  ha="center", fontsize=8.5, color=INK2)
@@ -599,3 +601,28 @@ if SEED >= 2:
         t = ((x - x.mean()) ** 2).sum()
         a, b = len(SS) * ((x.mean(0) - x.mean()) ** 2).sum() / t * 100, len(LAYOUTS) * ((x.mean(1) - x.mean()) ** 2).sum() / t * 100
         print(f"  {k[0]:4d}  {k[1]}   | 배치 {a:5.1f}  seed {b:5.1f}  나머지 {100 - a - b:5.1f}")
+
+if SEED >= 3:
+    groups = ((4, 8), (12, 16), (24, 36))
+    print(f"  (j) seed 0 ~ {SEED} 가운데 c 가 가장 큰 seed 와 가장 작은 seed (모델 A, B x 개수 2 x 배치 10 = 40가지에서 센 수). c 는 2,000걸음까지 1.3 에 고정된다")
+    print(f"  개수     걸음 | 가장 큰 {head(6)} | 가장 작은 {head(6)} | c 의 중앙값 {head(7)}")
+    total = Counter()
+    for ns in groups:
+        for t in (2500, 5000, K10, K15):
+            c = np.array([[path[(S2, s, n, l, m)][t] for s in SS] for n in ns for m in MODELS for l in LAYOUTS])
+            big, small = np.bincount(c.argmax(1), minlength=len(SS)), np.bincount(c.argmin(1), minlength=len(SS))
+            for s in SS:
+                total[(t, "큰", s)] += int(big[s])
+                total[(t, "작은", s)] += int(small[s])
+            print(f"  {ns[0]:2d}, {ns[1]:2d} {t:6d} |         " + " ".join(f"{x:6d}" for x in big) + " |           " + " ".join(f"{x:6d}" for x in small)
+                  + " |            " + " ".join(f"{x:7.4f}" for x in np.median(c, 0)))
+    for t in (2500, 5000, K10, K15):
+        print(f"  {t}걸음, 120가지 모두: " + " | ".join(f"가장 {w} " + ", ".join(f"seed {s} {total[(t, w, s)]}" for s in SS) for w in ("큰", "작은")))
+    print("  (k) 같은 배치의 seed 끼리 전체 손실과 E_c. 손실은 학습이 끝난 뒤 seed 와 무관한 고정 평가점에서 잰 값이다 (노트북 Cell 10)")
+    print(f"      짝 = 두 seed 씩 견줘 손실이 작은 쪽이 오차도 작은 수 (손실과 오차가 상관없으면 반쯤). 최소 = 손실이 가장 작은 seed 가 오차도 가장 작은 배치 (상관없으면 {10 / len(SS):.1f} 쯤)")
+    print("  개수 모델 | 짝      최소    | 손실의 최대/최소 (배치 10개의 중앙값) | E_c 의 중앙값: 손실이 가장 작은 seed 를 고를 때, seed 평균")
+    for k in cells:
+        e, q = (np.array([val(s, *k, x) for s in SS]) for x in ("E_c", "total_loss"))
+        agree = sum(int(((q[a] < q[b]) == (e[a] < e[b])).sum()) for a, b in pairs)
+        print(f"  {k[0]:4d}  {k[1]}   | {agree:2d}/{10 * len(pairs)}   {int((q.argmin(0) == e.argmin(0)).sum()):2d}/10  | {np.median(q.max(0) / q.min(0)):5.2f}"
+              f"                                 | {np.median(e[q.argmin(0), np.arange(10)]):6.2f}, {np.median(e.mean(0)):6.2f}")
