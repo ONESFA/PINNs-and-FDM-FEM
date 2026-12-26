@@ -2,13 +2,13 @@
 # 보고서(4단계_본실험_묶음검토.md 10장부터)에 쓴 수치를 저장소의 파일에서 다시 계산한다. 독립 무작위 배치의 묶음은 stage4_main_review.py 가 본다.
 # 실행 (CPU, 몇 초. 학습은 하지 않는다. numpy 만 쓴다)
 #   python stage4_nested_review.py [로컬 결과 폴더] [--seed K]  > stage4_nested_review_sK_out.txt   (nested_sK. 적지 않으면 K = 0)
-#   지금 K 는 0 이다. 새 묶음은 아래 INFO 에 항목을 더한다. nested 는 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
+#   지금 K 는 0, 1 이다. 새 묶음은 아래 INFO 에 항목을 더한다. K 가 1 이상이면 seed 0 ~ K 를 견주는 [11] 도 나온다. nested 는 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
 #   로컬 결과 폴더(기본 C:\PINNS\pinn_ic_layout)가 있으면 [0] 에서 저장소 파일이 원본과 같은지, [1] 에서 배치(layouts.json)의 구조, [2] 에서 학습 기록(npz)도 본다.
 #   폴더가 없으면 그 부분만 건너뛴다.
 # c 경로 CSV 만들기: python stage4_nested_review.py [로컬 결과 폴더] [--seed K] --export-c-log
 #   학습 기록(npz)에서 nested_sK 의 c (Adam 1걸음과 500걸음마다)를 꺼내 ../results/stage4/stage4_nested_sK_c_log500_1daae0a005.csv 로 쓴다 (독립 배치의 것과 같은 모양).
 # 그림 만들기: python stage4_nested_review.py [--seed K] --fig  (matplotlib 필요)
-#   ../figures/stage4/stage4_nested_sK_Ec_vs_count.png
+#   ../figures/stage4/stage4_nested_sK_Ec_vs_count.png, K 가 1 이상이면 계열마다 seed 를 잇는 stage4_nested_s0_sK_c_by_series.png 도
 # 입력 (저장소, 모두 로컬 PC 의 RTX 2080 실행)
 #   ../results/stage4/stage4_runs_1daae0a005.csv : Cell 14 가 저장한 4단계 결과
 #   ../results/stage4/stage4_nested_sK_c_log500_1daae0a005.csv : 위에서 만든 c 경로
@@ -47,6 +47,7 @@ T = datetime.datetime
 # 묶음마다 다른 것: 프로세스 로그의 시작 시각 (멈췄다가 다시 시작할 때마다 하나. (1/2 의 것, 2/2 의 것)), 그 차례를 나누는 때, 분석 로그, GPU 기록
 INFO = {
     0: dict(stamps=[("20261226_072521", "20261226_072417")], cuts=[], analysis="run_20261226_174745.log", gpu=["gpu_nested_s0.csv"]),
+    1: dict(stamps=[("20261226_174628", "20261226_174718")], cuts=[], analysis="run_20261227_040803.log", gpu=["gpu_nested_s1.csv"]),
 }[SEED]
 ANALYSIS_LOG = INFO["analysis"]
 
@@ -148,7 +149,8 @@ if "--fig" in ARGV:                     # 색은 앞의 그림들과 같다 (Mod
     fig, axes = plt.subplots(2, 2, figsize=(11.6, 9.4), height_ratios=[1.15, 1])
     fig.subplots_adjust(left=0.07, right=0.985, bottom=0.135, top=0.905, wspace=0.13, hspace=0.27)
     x = np.arange(len(COUNTS))
-    LOW, TOP = -4.6, 4.6                                                  # 아래 두 칸의 축 [%]
+    LOW, TOP = -4.6, 4.6                                                  # 아래 두 칸의 축 [%]. 12개 이상의 값은 모두 축 안에 둔다
+    TOP = max(TOP, np.ceil(max(signed(val(n, m, "c_raw")).max() for n in COUNTS[2:] for m in MODELS) * 2 + 0.6) / 2)
     for col, m in enumerate(MODELS):
         e = np.array([val(n, m, "E_c") for n in COUNTS])
         q = np.array([ind(n, m, "E_c") for n in COUNTS])
@@ -168,13 +170,14 @@ if "--fig" in ARGV:                     # 색은 앞의 그림들과 같다 (Mod
         low3 = sorted(IDS, key=lambda j: e[0, j])[:3]                     # 4개에서 오차가 가장 작은 세 계열의 이름. 가까우면 한데 적는다
         names = [[low3[0]]]
         for j in low3[1:]:
-            names.append([j]) if e[0, j] > 1.15 * e[0, names[-1][-1]] else names[-1].append(j)
+            names.append([j]) if e[0, j] > 1.3 * e[0, names[-1][-1]] else names[-1].append(j)
         for js in names:
             up.annotate(", ".join(f"S{j}" for j in js), (0, np.mean([e[0, j] for j in js])), xytext=(-6, 0), textcoords="offset points", ha="right", va="center",
                         fontsize=9, color=INK2)
         up.annotate(f"{np.median(e[-1]):.2f}%", (x[-1], np.median(e[-1])), xytext=(9, 0), textcoords="offset points", va="center", fontsize=9)
         up.set_yscale("log")
-        up.set_ylim(0.008 if min(e.min(), q.min()) > 0.01 else 0.005, 110)
+        low = min(e.min(), q.min())
+        up.set_ylim(0.008 if low > 0.01 else 0.005 if low > 0.006 else 0.7 * low, 110)
         up.set_yticks([0.01, 0.1, 1, 10, 100], ["0.01", "0.1", "1", "10", "100"])
         up.minorticks_off()
         up.set_title(f"({'ab'[col]}) Model {m} ({'v0 = 0 known' if m == 'A' else 'v0 unknown'}): error of c, log scale", fontsize=10.5, loc="left", color=INK)
@@ -186,7 +189,7 @@ if "--fig" in ARGV:                     # 색은 앞의 그림들과 같다 (Mod
             down.annotate(f"8 sensors: {high.size} of 10 lie above the axis\n({high[0]:+.1f} to {high[-1]:+.1f} %)", (0.47, 0.965), xycoords="axes fraction",
                           va="top", fontsize=9, color=INK2, bbox=dict(fc="white", ec="none", pad=1.5))
         down.annotate("below 0: c is smaller than the true value", (0.015, 0.03), xycoords="axes fraction", fontsize=9, color=INK2)
-        for ax, a, lo, hi_ in ((up, 0, -0.62, 5.75), (down, 1, 0.75, 5.35)):
+        for ax, a, lo, hi_ in ((up, 0, -0.62 if SEED == 0 else -0.76, 5.75), (down, 1, 0.75, 5.35)):
             ax.set_xticks(x[a:], [str(n) for n in COUNTS[a:]])
             ax.set_xlim(lo, hi_)
             ax.grid(True, axis="y", color=GRID, lw=0.8)
@@ -208,6 +211,40 @@ if "--fig" in ARGV:                     # 색은 앞의 그림들과 같다 (Mod
     out = os.path.join(HERE, "..", "figures", "stage4", f"stage4_nested_s{SEED}_Ec_vs_count.png")
     fig.savefig(out, dpi=150)
     print("저장:", os.path.normpath(out))
+
+    if SEED >= 1:                       # 개수마다 한 칸: 계열마다 seed 0 ~ K 의 c 오차 (독립 배치의 stage4_ind_s0_sK_c_by_layout.png 와 같은 모양)
+        SHAPE = "osD^v"                 # seed 마다의 점 모양
+        fig, axes = plt.subplots(2, 3, figsize=(12.6, 8.4))
+        fig.subplots_adjust(left=0.055, right=0.99, bottom=0.15, top=0.88, wspace=0.17, hspace=0.3)
+        for ax, n in zip(axes.flat, COUNTS):
+            for m, dx in (("A", -0.17), ("B", 0.17)):
+                for j in IDS:
+                    y = [signed(f(run(s, n, j, m)["c_raw"])) for s in range(SEED + 1)]
+                    ax.plot([j + dx] * 2, [min(y), max(y)], color=COL[m], lw=1.6, alpha=0.45, zorder=2, solid_capstyle="round")
+                    for s, v in enumerate(y):
+                        o = moving(run(s, n, j, m))
+                        ax.scatter(j + dx, v, s=30, marker=SHAPE[s], zorder=3, linewidth=1.2 if o else 0.7,
+                                   facecolor="white" if o else COL[m], edgecolor=COL[m] if o else "white")
+            ax.axhline(0, color=INK2, lw=0.8, zorder=1)
+            ax.set_xticks(range(len(IDS)), [f"S{j}" for j in IDS])
+            ax.set_xlim(-0.6, len(IDS) - 0.4)
+            ax.grid(True, axis="y", color=GRID, lw=0.8)
+            ax.set_axisbelow(True)
+            ax.set_title(f"{n} sensors" + (" (same runs as layouts L0 to L9)" if n == COUNTS[-1] else ""), fontsize=10.5, loc="left", color=INK)
+            for s in ("top", "right"):
+                ax.spines[s].set_visible(False)
+        for ax in axes[:, 0]:
+            ax.set_ylabel("error of c, (c - 0.8) / 0.8 [%]")
+        fig.legend(handles=[dot(mfc=COL["A"], mec="white", label="Model A (v0 = 0 known)"), dot(mfc=COL["B"], mec="white", label="Model B (v0 unknown)")]
+                   + [plt.Line2D([], [], ls="", marker=SHAPE[s], ms=6, mfc=INK2, mec="white", label=f"training seed {s}") for s in range(SEED + 1)]
+                   + [dot(mfc="white", mec=INK2, mew=1.2, label="open: c still moving (last third of Adam > 0.0029)")],
+                   loc="lower center", bbox_to_anchor=(0.52, 0.045), ncol=5 if SEED == 1 else 4, frameon=False, fontsize=9, columnspacing=1.5, handletextpad=0.4)
+        fig.suptitle(f"Stage 4, nested layouts: signed error of c for each series with training seeds 0 to {SEED} (descriptive; the y scales differ)", fontsize=11.5, y=0.95, color=INK)
+        fig.text(0.52, 0.022, "A line joins the seeds of one series and one model. From panel to panel the same series keeps its sensors and gets more. S2 budget, noise 1 %, one noise field.",
+                 ha="center", fontsize=8.5, color=INK2)
+        out = os.path.join(HERE, "..", "figures", "stage4", f"stage4_nested_s0_s{SEED}_c_by_series.png")
+        fig.savefig(out, dpi=150)
+        print("저장:", os.path.normpath(out))
     sys.exit(0)
 
 print("=" * 100)
@@ -449,3 +486,108 @@ if HAVE_LOCAL:
             q = [r for r in csv.DictReader(fh)]
         u, mem = [f(r["gpu_util_pct"]) for r in q], [f(r["mem_used_MiB"]) for r in q]
         print(f"  GPU 기록 {name} (저장소에 넣지 않음): {len(q)}번, 사용률 평균 {np.mean(u):.1f}%, 메모리 최대 {max(mem):.0f} MiB")
+
+if SEED >= 1:                           # 앞 묶음(nested_s0)의 출력이 바뀌지 않게 맨 뒤에 둔다. 36개는 독립 배치의 실행이라 (a), (c), (f), (g), (i) 에서 세지 않거나 따로 적는다
+    SS = range(SEED + 1)
+    join = lambda v, spec: " / ".join(format(x, spec) for x in v)
+    cells = [(n, m) for n in COUNTS for m in MODELS]
+    own = [(n, m) for n in OWN for m in MODELS]
+    ES = {k: np.array([val(*k, "E_c", s) for s in SS]) for k in cells}                       # seed x 계열
+    CS = {k: np.array([val(*k, "c_raw", s) for s in SS]) for k in cells}
+    FS = {k: np.array([np.abs(val(*k, "c_change_last_third", s)) > FLAG_TOL for s in SS]) for k in cells}
+    LS = {k: np.array([val(*k, "total_loss", s) for s in SS]) for k in cells}
+    names = lambda js: " ".join(f"S{j}" for j in js) or "없음"
+    pairs = [(a, b) for a in SS for b in SS if a < b]
+    print("=" * 100)
+    print(f"[11] seed 비교 (nested, 학습 seed {' / '.join(map(str, SS))}. 같은 계열, 같은 개수끼리. 배치, 자료, 잡음은 같고 초기 가중치, Fourier 행렬, 콜로케이션 점이 다르다. 기술 통계)")
+    same = ("layout_hash", "config_hash", "budget", "adam_steps", "lr_end", "c_warmup", "n_f", "data_seed", "noise", "gpu_name", "torch_version")
+    print("  배치, 설정, 자료, 환경이 seed 0 의 같은 실행과 같은 실행: " + ", ".join(f"seed {s} {sum(all(NEST[(s, *k)][c] == NEST[(0, *k)][c] for c in same) for k in BLOCK)}/{len(BLOCK)}" for s in SS if s))
+    print("  (a) E_c [%] 의 중앙값과, 같은 계열에서 seed 에 따른 폭 (최대 - 최소, %p). IQR 은 계열 사이의 사분위 폭 (seed 마다 구해 평균)")
+    print("  개수 모델 | 중앙값 | IQR | 폭의 중앙값, 최대 (계열) | 5%p 넘게 다른 계열")
+    for k in cells:
+        w = ES[k].max(0) - ES[k].min(0)
+        iqr = np.mean([np.subtract(*np.percentile(x, [75, 25])) for x in ES[k]])
+        print(f"  {k[0]:4d}  {k[1]}   | {join(np.median(ES[k], 1), '.2f')} | {iqr:.2f} | {np.median(w):.2f}, {w.max():.2f} (S{int(w.argmax())}) | {names(np.flatnonzero(w > 5))}")
+    print("  (b) c 가 0.8 아래인 계열의 수와 부호 있는 오차 (c - 0.8)/0.8 의 중앙값 [%]")
+    print("  개수 모델 | c < 0.8 | 모든 seed 에서 0.8 아래 | 부호 있는 오차의 중앙값")
+    for k in cells:
+        print(f"  {k[0]:4d}  {k[1]}   | {join((CS[k] < C_TRUE).sum(1), 'd')} | {int((CS[k] < C_TRUE).all(0).sum())}/10 | {join(np.median(signed(CS[k]), 1), '+.2f')}")
+    for m in MODELS:
+        c = np.array([np.median(signed(CS[(n, m)]), 1) for n in COUNTS[2:]])                 # 12개부터
+        print(f"  Model {m}: 12개부터 센서가 많을수록 중앙값이 0 에 가까워지기만 하는 seed {names([]) if not any((np.diff(np.abs(c), axis=0) < 0).all(0)) else ', '.join(str(s) for s in SS if (np.diff(np.abs(c), axis=0) < 0).all(0)[s])}"
+              f" | 12 -> 36개에서 c 가 커진 계열 {join((CS[(36, m)] > CS[(12, m)]).sum(1), 'd')}, E_c 가 준 계열 {join((ES[(36, m)] < ES[(12, m)]).sum(1), 'd')} (10개 중)")
+    print("  (c) 뒤의 seed 에서 c 가 더 큰 계열의 수 (10개 중. a -> b 는 seed a 와 b)")
+    print("  개수 모델 | " + ", ".join(f"{a} -> {b}" for a, b in pairs) + " | 부호 있는 오차의 변화의 중앙값 [%p] | 계열별 c 의 상관")
+    more = {k: [int((CS[k][b] > CS[k][a]).sum()) for a, b in pairs] for k in cells}
+    for k in cells:
+        print(f"  {k[0]:4d}  {k[1]}   | " + ", ".join(f"{x:2d}" for x in more[k]) + " | " + ", ".join(f"{np.median(signed(CS[k][b]) - signed(CS[k][a])):+.2f}" for a, b in pairs)
+              + " | " + ", ".join(f"{np.corrcoef(CS[k][a], CS[k][b])[0, 1]:+.2f}" for a, b in pairs))
+    for i, (a, b) in enumerate(pairs):
+        k = min(cells, key=lambda k: np.corrcoef(CS[k][a], CS[k][b])[0, 1])
+        j = int(np.abs(CS[k][a] - CS[k][b]).argmax())
+        print(f"  {a} -> {b} 의 상관이 가장 낮은 칸 {k[0]}{k[1]} {np.corrcoef(CS[k][a], CS[k][b])[0, 1]:+.2f}: 가장 크게 달라진 S{j} 를 빼면 {np.corrcoef(np.delete(CS[k][a], j), np.delete(CS[k][b], j))[0, 1]:+.2f}")
+    for ns in ((4, 8), (12, 16), (24,), tuple(OWN)):
+        ks = [k for k in own if k[0] in ns]
+        print(f"  {', '.join(map(str, ns))}개 {10 * len(ks)}쌍: " + ", ".join(f"{a} -> {b} {sum(more[k][i] for k in ks)}" for i, (a, b) in enumerate(pairs)))
+    print("  (d) 이웃한 개수 사이에서 E_c 가 커진 계열 (10개 중). 겹칠 수 = seed 마다의 수만 맞고 계열은 제멋대로일 때 모든 seed 에서 커질 계열의 기대값")
+    print("  모델   개수    | seed 마다 | 모든 seed 에서 커진 계열 (겹칠 수) | 모든 seed 에서 준 계열의 수 | 변화의 중앙값 [%p]")
+    RISE = {(m, a, b): ES[(b, m)] > ES[(a, m)] for m in MODELS for a, b in STEP}
+    for (m, a, b), r in RISE.items():
+        print(f"  {m}    {a:2d} -> {b:2d}  | {join(r.sum(1), 'd')} | {int(r.all(0).sum())}: {names(np.flatnonzero(r.all(0)))} ({10 * np.prod(r.mean(1)):.1f}) | {int((~r).all(0).sum())} | "
+              f"{join(np.median(ES[(b, m)] - ES[(a, m)], 1), '+.2f')}")
+    allup = [(m, a, b, j) for (m, a, b), r in RISE.items() for j in np.flatnonzero(r.all(0))]
+    print(f"  모두 (100곳): 커진 곳 {join([sum(int(r[s].sum()) for r in RISE.values()) for s in SS], 'd')} | 모든 seed 에서 커진 곳 {len(allup)} (겹칠 수 {sum(10 * np.prod(r.mean(1)) for r in RISE.values()):.1f}),"
+          f" 모든 seed 에서 준 곳 {sum(int((~r).all(0).sum()) for r in RISE.values())}, seed 에 따라 갈린 곳 {sum(int((r.any(0) & ~r.all(0)).sum()) for r in RISE.values())}")
+    big = [[(m, a, b, j) for (m, a, b), r in RISE.items() for j in IDS if (ES[(b, m)] - ES[(a, m)])[s, j] > 1] for s in SS]
+    print("  1%p 넘게 커진 곳 가운데 모든 seed 에서 커진 곳: " + ", ".join(f"seed {s} {sum(x in allup for x in big[s])}/{len(big[s])}" for s in SS)
+          + " | 아닌 곳 " + (", ".join(f"seed {s} {m} S{j} {a} -> {b}개 ({join((ES[(b, m)] - ES[(a, m)])[:, j], '+.2f')})" for s in SS for m, a, b, j in big[s] if (m, a, b, j) not in allup) or "없음"))
+    print(f"  모든 seed 에서 커진 {len(allup)}곳 가운데 더한 쪽의 c 가 모든 seed 에서 0.8 아래인 곳 {sum(bool((CS[(b, m)][:, j] < C_TRUE).all()) for m, a, b, j in allup)},"
+          f" 더한 쪽에 예산 민감 표시가 있는 곳 {sum(bool(FS[(b, m)][:, j].any()) for m, a, b, j in allup)}")
+    print("  모든 seed 에서 커진 곳의 증가 [%p] 와 더한 쪽의 c")
+    for m, a, b, j in allup:
+        print(f"    {m} S{j} {a:2d} -> {b:2d}: {join(ES[(b, m)][:, j] - ES[(a, m)][:, j], '+.2f')} | c {join(CS[(b, m)][:, j], '.4f')}")
+    US = {k: np.array([val(*k, "relative_L2_error", s) for s in SS]) for k in cells}
+    IS = {k: np.array([val(*k, "initial_displacement_error", s) for s in SS]) for k in cells}
+    for name, X in (("파동장 오차", US), ("초기 변위 오차", IS)):
+        bad = [(s, m, a, b, j) for s in SS for m in MODELS for a, b in STEP for j in IDS if X[(b, m)][s, j] >= X[(a, m)][s, j]]
+        print(f"  {name}가 커진 곳 (100곳 중): {join([sum(x[0] == s for x in bad) for s in SS], 'd')} | " + (", ".join(f"seed {s} {m} S{j} {a} -> {b}개 ({X[(a, m)][s, j]:.3f} -> {X[(b, m)][s, j]:.3f})" for s, m, a, b, j in bad) or "없음"))
+    print("  (e) 센서 4개: c > 1.2 인 계열, 오차가 가장 작은 세 계열 (작은 것부터)")
+    for m in MODELS:
+        print(f"  Model {m}: c > 1.2 " + " | ".join(f"seed {s} {names(np.flatnonzero(CS[(4, m)][s] > 1.2))}" for s in SS) + " || 가장 작은 셋 " + " | ".join(f"seed {s} {names(np.argsort(ES[(4, m)][s])[:3])}" for s in SS))
+    logs = [{int(r["layout_key"].split("_S")[1]): r for r in load_csv(os.path.join(S4, f"stage4_nested_s{s}_c_log500_{HASH}.csv")) if r["sensor_count"] == "4" and r["model"] == "A"} for s in SS]
+    for j in np.flatnonzero((CS[(4, "A")] > 1.2).any(0)):
+        print(f"    S{j} A: c 2,500걸음 {join([f(q[j]['c2500']) for q in logs], '.4f')} -> 끝 {join(CS[(4, 'A')][:, j], '.4f')} | 마지막 3분의 1 의 변화 {join([f(run(s, 4, j, 'A')['c_change_last_third']) for s in SS], '+.4f')} | 전체 손실 {join(LS[(4, 'A')][:, j], '.2e')}")
+    rest = [j for j in IDS if not (CS[(4, "A")][:, j] > 1.2).any()]
+    print(f"    나머지 {len(rest)}개 계열의 c: 2,500걸음 -> 끝까지 내려온 폭 " + ", ".join(f"seed {s} {span([f(logs[s][j]['c2500']) - CS[(4, 'A')][s, j] for j in rest], 3)}" for s in SS))
+    print("  (f) A - B (E_c, %p)")
+    print("  개수 | 중앙값 | A 가 작은 계열 | 모든 seed 에서 A 가 작은 계열 | 부호가 모든 seed 에서 같은 계열 | 독립 배치의 중앙값 (같은 seed)")
+    for n in COUNTS:
+        d = ES[(n, "A")] - ES[(n, "B")]
+        q = [np.median(ind(n, "A", "E_c", s) - ind(n, "B", "E_c", s)) for s in SS]
+        print(f"  {n:4d} | {join(np.median(d, 1), '+.2f')} | {join((d < 0).sum(1), 'd')} | {int((d < 0).all(0).sum())}/10 | {int((np.sign(d) == np.sign(d[0])).all(0).sum())}/10 | {join(q, '+.2f')}")
+    print("  A 의 파동장 / 초기 변위 오차가 작은 계열: " + ", ".join(f"{n}개 {join((US[(n, 'A')] < US[(n, 'B')]).sum(1), 'd')} ; {join((IS[(n, 'A')] < IS[(n, 'B')]).sum(1), 'd')}" for n in COUNTS))
+    print("  (g) 예산 민감 표시")
+    for k in own:
+        print(f"  {k[0]:4d}  {k[1]}   | {join(FS[k].sum(1), 'd')} | 모든 seed 에서 {names(np.flatnonzero(FS[k].all(0)))}")
+    print(f"  모두 (100회 중): {join([sum(int(FS[k][s].sum()) for k in own) for s in SS], 'd')} | 모든 seed 에서 {sum(int(FS[k].all(0).sum()) for k in own)}"
+          f" | c_not_settled {join([sum('c_not_settled' in r['flags'] for k, r in NEST.items() if k[0] == s) for s in SS], 'd')}")
+    print("  (h) 같은 계열의 seed 끼리: 전체 손실이 작은 쪽이 E_c 도 작은 짝 (손실은 seed 와 무관한 고정 평가점에서 잰 값. 상관없으면 반쯤)")
+    for m in MODELS:
+        print(f"  Model {m}: " + ", ".join(f"{n}개 {sum(int(((LS[(n, m)][a] < LS[(n, m)][b]) == (ES[(n, m)][a] < ES[(n, m)][b])).sum()) for a, b in pairs)}/{10 * len(pairs)}" for n in COUNTS)
+              + " | 손실의 최대/최소의 중앙값 " + ", ".join(f"{n}개 {np.median(LS[(n, m)].max(0) / LS[(n, m)].min(0)):.2f}" for n in COUNTS))
+    for s in SS:
+        q = sorted((r for k, r in NEST.items() if k[0] == s), key=lambda r: -f(r["total_loss"]))
+        tag = lambda r: f"{r['sensor_count']}개 S{r['layout_id']} {r['model']}"
+        print(f"  seed {s}: 전체 손실이 가장 큰 셋 " + ", ".join(f"{tag(r)} {f(r['total_loss']):.2e}" for r in q[:3])
+              + " | 센서 손실이 잡음 분산보다 큰 실행 " + (", ".join(f"{tag(r)} {f(r['data_misfit_ratio']):.3f}" for r in q if f(r["data_misfit_ratio"]) > 1) or "없음"))
+    print("  손실이 가장 작은 seed (계열 10개에서 센 수): " + " | ".join(f"{n}{m} {join(np.bincount(LS[(n, m)].argmin(0), minlength=len(SS)), 'd')}" for n, m in cells))
+    print("  (i) E_c 가 seed 에 따라 크게 다른 계열 (4, 8개는 5%p, 12개 이상은 1%p 넘게): c, E_c, 전체 손실, 센서 손실/잡음 분산, 마지막 3분의 1 의 변화 (* 는 예산 민감 표시)")
+    for k in cells:
+        for j in np.flatnonzero(np.ptp(ES[k], axis=0) > (5 if k[0] < 12 else 1)):
+            print(f"    {k[0]}개 S{j} {k[1]}: " + " | ".join(f"seed {s} {CS[k][s, j]:.4f} {ES[k][s, j]:5.2f}%{'*' if FS[k][s, j] else ' '} {LS[k][s, j]:.2e} {f(run(s, k[0], j, k[1])['data_misfit_ratio']):.3f} "
+                                                              f"{f(run(s, k[0], j, k[1])['c_change_last_third']):+.4f}" for s in SS)
+                  + f" | 전체 손실의 최대/최소 {LS[k][:, j].max() / LS[k][:, j].min():.1f}")
+    print("  (j) 같은 seed 의 독립 배치 10개와 E_c 의 중앙값을 견줄 때 어느 쪽이 큰지 (nested - 독립, %p)")
+    way = {k: np.array([np.median(ES[k][s]) - np.median(ind(*k, "E_c", s)) for s in SS]) for k in own}
+    print("  " + " | ".join(f"{n}{m} {join(v, '+.2f')}" for (n, m), v in way.items()))
+    print(f"  모든 seed 에서 방향이 같은 칸 {sum(bool((np.sign(v) == np.sign(v[0])).all()) for v in way.values())}/{len(way)}")
