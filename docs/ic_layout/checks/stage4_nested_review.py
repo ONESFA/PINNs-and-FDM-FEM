@@ -1,0 +1,451 @@
+# 4단계 본 실험의 nested 묶음 (같은 배치에 센서를 더해 간 계열 S0 ~ S9, S2) 검토.
+# 보고서(4단계_본실험_묶음검토.md 10장부터)에 쓴 수치를 저장소의 파일에서 다시 계산한다. 독립 무작위 배치의 묶음은 stage4_main_review.py 가 본다.
+# 실행 (CPU, 몇 초. 학습은 하지 않는다. numpy 만 쓴다)
+#   python stage4_nested_review.py [로컬 결과 폴더] [--seed K]  > stage4_nested_review_sK_out.txt   (nested_sK. 적지 않으면 K = 0)
+#   지금 K 는 0 이다. 새 묶음은 아래 INFO 에 항목을 더한다. nested 는 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
+#   로컬 결과 폴더(기본 C:\PINNS\pinn_ic_layout)가 있으면 [0] 에서 저장소 파일이 원본과 같은지, [1] 에서 배치(layouts.json)의 구조, [2] 에서 학습 기록(npz)도 본다.
+#   폴더가 없으면 그 부분만 건너뛴다.
+# c 경로 CSV 만들기: python stage4_nested_review.py [로컬 결과 폴더] [--seed K] --export-c-log
+#   학습 기록(npz)에서 nested_sK 의 c (Adam 1걸음과 500걸음마다)를 꺼내 ../results/stage4/stage4_nested_sK_c_log500_1daae0a005.csv 로 쓴다 (독립 배치의 것과 같은 모양).
+# 그림 만들기: python stage4_nested_review.py [--seed K] --fig  (matplotlib 필요)
+#   ../figures/stage4/stage4_nested_sK_Ec_vs_count.png
+# 입력 (저장소, 모두 로컬 PC 의 RTX 2080 실행)
+#   ../results/stage4/stage4_runs_1daae0a005.csv : Cell 14 가 저장한 4단계 결과
+#   ../results/stage4/stage4_nested_sK_c_log500_1daae0a005.csv : 위에서 만든 c 경로
+#   ../results/stage4/stage4_ind_sK_c_log500_1daae0a005.csv, stage4_first_c_log500_1daae0a005_rtx2080.csv : 36개의 c 경로 (독립 배치. seed 0 의 L0 은 첫 묶음)
+#   ../results/stage4/local_logs/ : 프로세스마다의 로그와 --analysis-only 의 로그 (Cell 4 의 묶음, Cell 13 의 예산 민감 표시와 비교)
+# 36개는 따로 돌리지 않았다. 계열 Sj 의 36개 배치는 독립 배치 random36_Lj 와 같은 배치라 그 실행(같은 학습 seed)을 함께 쓴다 (노트북 Cell 3).
+# 기술 통계만 낸다. 사전 등록한 예측 P1 ~ P6 (4단계_배치수학지표.md 8장)은 nested 의 seed 5개가 모두 끝난 뒤에 확인하므로 여기서 판정하지 않는다.
+# CSV 는 csv 모듈과 float() 로 읽는다 (README "CSV를 읽는 방식"). timestamp 는 이 PC 의 시각이고 실행이 끝난 때다.
+import csv, datetime, json, math, os, re, sys
+from collections import Counter
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+S4 = os.path.join(HERE, "..", "results", "stage4")
+ARGV, SEED = sys.argv[1:], 0
+if "--seed" in ARGV:
+    i = ARGV.index("--seed")
+    SEED = int(ARGV[i + 1])
+    del ARGV[i:i + 2]
+ARGS = [a for a in ARGV if not a.startswith("--")]
+LOCAL = ARGS[0] if ARGS else r"C:\PINNS\pinn_ic_layout"
+HAVE_LOCAL = os.path.isdir(LOCAL)
+HASH = "1daae0a005"
+C_TRUE = 0.8
+FLAG_TOL = 0.0029                       # 노트북 Cell 1 의 BUDGET_SENS_TOL (실행 전에 정함)
+COUNTS = [4, 8, 12, 16, 24, 36]
+OWN = COUNTS[:-1]                       # 이 묶음에서 돈 개수
+IDS = range(10)                         # 계열 S0 ~ S9 = 독립 배치 L0 ~ L9 의 번호
+MODELS = ("A", "B")
+S2 = "full_lr1e-4"
+K10, K15 = 10000, 15000
+STEPS = [1] + list(range(500, K15 + 1, 500))
+CLOG = f"stage4_nested_s{SEED}_c_log500_{HASH}.csv"
+ONE_PROC = {"A": 9.64, "B": 8.40}       # 프로세스 1개일 때의 S2 1회 [분] (4단계_conv_s0.md 표 1.2, 첫 묶음 12회)
+T = datetime.datetime
+# 묶음마다 다른 것: 프로세스 로그의 시작 시각 (멈췄다가 다시 시작할 때마다 하나. (1/2 의 것, 2/2 의 것)), 그 차례를 나누는 때, 분석 로그, GPU 기록
+INFO = {
+    0: dict(stamps=[("20261226_072521", "20261226_072417")], cuts=[], analysis="run_20261226_174745.log", gpu=["gpu_nested_s0.csv"]),
+}[SEED]
+ANALYSIS_LOG = INFO["analysis"]
+
+
+def worker_log(stamp, k):
+    return f"run_{stamp[k - 1]}_w{k}of2.log"
+
+
+WORKER_LOGS = [worker_log(s, k) for s in INFO["stamps"] for k in (1, 2)]
+
+
+def load_csv(path):
+    with open(path, encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def f(x):
+    return float(x) if x not in ("", None) else math.nan
+
+
+def ec(c):
+    return abs(abs(c) - C_TRUE) / C_TRUE * 100
+
+
+def moving(r):
+    return abs(f(r["c_change_last_third"])) > FLAG_TOL
+
+
+def npz(r):
+    return np.load(os.path.join(LOCAL, "histories", f"{r['experiment_id']}__{HASH}.npz"))
+
+
+def span(v, d=2):
+    return f"{min(v):.{d}f} ~ {max(v):.{d}f}"
+
+
+def worker_runs(name):
+    """프로세스 로그에 있는 실행마다 [실행 id, {Adam 걸음: 그 줄의 손실과 c}, 끝까지 돌았는지]."""
+    out = []
+    with open(os.path.join(S4, "local_logs", name), encoding="utf-8") as fh:
+        for line in fh:
+            h = re.match(r"===== S4-\w+\s*\| (\S+) =====", line)
+            a = re.match(r"\s+Adam\s+(\d+)/\d+ \| (.*?\| c [+-]\S+) \|", line)
+            if h:
+                out.append([h.group(1), {}, False])
+            elif a:
+                out[-1][1][int(a.group(1))] = a.group(2)
+            elif line.startswith("  -> c_raw"):
+                out[-1][2] = True
+    return out
+
+
+ROWS = load_csv(os.path.join(S4, f"stage4_runs_{HASH}.csv"))
+key = lambda r: (int(r["training_seed"]), int(r["sensor_count"]), int(r["layout_id"]), r["model"])
+NEST = {key(r): r for r in ROWS if r["design"] == "nested" and int(r["training_seed"]) <= SEED}
+IND = {key(r): r for r in ROWS if r["design"] == "independent" and r["budget"] == S2}          # 독립 배치 600회 (seed 0 ~ 4 가 모두 끝남)
+BLOCK = {k[1:]: r for k, r in NEST.items() if k[0] == SEED}
+
+
+def run(s, n, j, m):
+    """계열 j 의 n개 실행. 36개는 독립 배치의 실행을 함께 쓴다."""
+    return NEST[(s, n, j, m)] if n < COUNTS[-1] else IND[(s, n, j, m)]
+
+
+def val(n, m, col, s=SEED):
+    """계열 S0 ~ S9 순서."""
+    return np.array([f(run(s, n, j, m)[col]) for j in IDS])
+
+
+def ind(n, m, col, s=SEED):
+    """같은 개수, 같은 학습 seed 의 독립 배치 L0 ~ L9."""
+    return np.array([f(IND[(s, n, j, m)][col]) for j in IDS])
+
+
+signed = lambda c: (c - C_TRUE) / C_TRUE * 100
+
+if "--export-c-log" in ARGV:
+    out = os.path.join(S4, CLOG)
+    with open(out, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["sensor_count", "layout_key", "model", "training_seed", "budget", "adam_steps"] + [f"c{s}" for s in STEPS])
+        for n in OWN:
+            for j in IDS:
+                for m in MODELS:
+                    r = BLOCK[(n, j, m)]
+                    h = npz(r)
+                    w.writerow([n, r["layout_key"], m, r["training_seed"], r["budget"], int(h["adam_steps"])]
+                               + [repr(float(h["c"][s - 1])) for s in STEPS])
+    print(f"{len(BLOCK)}줄을 썼습니다: {os.path.normpath(out)}")
+    sys.exit(0)
+
+if "--fig" in ARGV:                     # 색은 앞의 그림들과 같다 (Model A 파랑, Model B 주황)
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    COL, INK, INK2, GRID, GRAY = {"A": "#257de0", "B": "#f47230"}, "#191919", "#666666", "#e6e6e6", "#a8a8a8"
+    plt.rcParams.update({"font.size": 10, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
+                         "ytick.color": INK2, "text.color": INK, "axes.linewidth": 0.8})
+    fig, axes = plt.subplots(2, 2, figsize=(11.6, 9.4), height_ratios=[1.15, 1])
+    fig.subplots_adjust(left=0.07, right=0.985, bottom=0.135, top=0.905, wspace=0.13, hspace=0.27)
+    x = np.arange(len(COUNTS))
+    LOW, TOP = -4.6, 4.6                                                  # 아래 두 칸의 축 [%]
+    for col, m in enumerate(MODELS):
+        e = np.array([val(n, m, "E_c") for n in COUNTS])
+        q = np.array([ind(n, m, "E_c") for n in COUNTS])
+        o = np.array([[moving(run(SEED, n, j, m)) for j in IDS] for n in COUNTS])
+        g = signed(np.array([val(n, m, "c_raw") for n in COUNTS]))
+        up, down = axes[0, col], axes[1, col]
+        for ax, y, a in ((up, e, 0), (down, g, 1)):                       # 아래 칸은 8개부터
+            for j in IDS:
+                ax.plot(x[a:], y[a:, j], color=COL[m], lw=1.1, alpha=0.38, zorder=2)
+            px, py, po = np.repeat(x[a:], 10), y[a:].ravel(), o[a:].ravel()
+            ax.scatter(px[~po], py[~po], s=26, color=COL[m], edgecolor="white", linewidth=0.7, zorder=5)
+            ax.scatter(px[po], py[po], s=28, facecolor="white", edgecolor=COL[m], linewidth=1.2, zorder=5)
+            ax.plot(x[a:], np.median(y, 1)[a:], color=INK, lw=2.2, zorder=4)
+        for i in x[:-1]:                                                  # 36개는 같은 실행이라 따로 그리지 않는다
+            up.scatter([i + 0.2] * 10, q[i], s=17, color=GRAY, edgecolor="white", linewidth=0.5, zorder=3)
+            up.plot([i + 0.1, i + 0.3], [np.median(q[i])] * 2, color=INK2, lw=2, zorder=5, solid_capstyle="butt")
+        low3 = sorted(IDS, key=lambda j: e[0, j])[:3]                     # 4개에서 오차가 가장 작은 세 계열의 이름. 가까우면 한데 적는다
+        names = [[low3[0]]]
+        for j in low3[1:]:
+            names.append([j]) if e[0, j] > 1.15 * e[0, names[-1][-1]] else names[-1].append(j)
+        for js in names:
+            up.annotate(", ".join(f"S{j}" for j in js), (0, np.mean([e[0, j] for j in js])), xytext=(-6, 0), textcoords="offset points", ha="right", va="center",
+                        fontsize=9, color=INK2)
+        up.annotate(f"{np.median(e[-1]):.2f}%", (x[-1], np.median(e[-1])), xytext=(9, 0), textcoords="offset points", va="center", fontsize=9)
+        up.set_yscale("log")
+        up.set_ylim(0.008 if min(e.min(), q.min()) > 0.01 else 0.005, 110)
+        up.set_yticks([0.01, 0.1, 1, 10, 100], ["0.01", "0.1", "1", "10", "100"])
+        up.minorticks_off()
+        up.set_title(f"({'ab'[col]}) Model {m} ({'v0 = 0 known' if m == 'A' else 'v0 unknown'}): error of c, log scale", fontsize=10.5, loc="left", color=INK)
+        down.axhline(0, color=INK2, lw=0.9, zorder=1)
+        down.set_ylim(LOW, TOP)
+        down.set_title(f"({'cd'[col]}) Model {m}: signed error, from 8 sensors (linear scale)", fontsize=10.5, loc="left", color=INK)
+        high = np.sort(g[1][g[1] > TOP])
+        if high.size:
+            down.annotate(f"8 sensors: {high.size} of 10 lie above the axis\n({high[0]:+.1f} to {high[-1]:+.1f} %)", (0.47, 0.965), xycoords="axes fraction",
+                          va="top", fontsize=9, color=INK2, bbox=dict(fc="white", ec="none", pad=1.5))
+        down.annotate("below 0: c is smaller than the true value", (0.015, 0.03), xycoords="axes fraction", fontsize=9, color=INK2)
+        for ax, a, lo, hi_ in ((up, 0, -0.62, 5.75), (down, 1, 0.75, 5.35)):
+            ax.set_xticks(x[a:], [str(n) for n in COUNTS[a:]])
+            ax.set_xlim(lo, hi_)
+            ax.grid(True, axis="y", color=GRID, lw=0.8)
+            ax.set_axisbelow(True)
+            for s in ("top", "right"):
+                ax.spines[s].set_visible(False)
+        down.set_xlabel("number of sensors (equal spacing, not to scale)")
+    axes[0, 0].set_ylabel("E_c [%]")
+    axes[1, 0].set_ylabel("(c - 0.8) / 0.8 [%]")
+    dot = lambda **k: plt.Line2D([], [], ls="", marker="o", ms=6, **k)
+    fig.legend(handles=[plt.Line2D([], [], color=INK2, lw=1.1, alpha=0.6, marker="o", ms=5, mfc=INK2, mec="white", label="one series: sensors are added to the same layout"),
+                        dot(mfc="white", mec=INK2, mew=1.2, label="open: c still moving (last third of Adam > 0.0029)"),
+                        plt.Line2D([], [], color=INK, lw=2.2, label="median of the 10 series"),
+                        dot(mfc=GRAY, mec="white", label="gray: 10 independent layouts, same count, same seed (bar: median)")],
+               loc="lower center", bbox_to_anchor=(0.52, 0.035), ncol=2, frameon=False, fontsize=9, columnspacing=2.5)
+    fig.suptitle(f"Stage 4, nested layouts S0 to S9, training seed {SEED} only (descriptive, not a test)", fontsize=11.5, y=0.965, color=INK)
+    fig.text(0.52, 0.014, "S2 budget (Adam 15,000 steps), noise 1 %, one noise field. The 36-sensor runs are shared with the independent layouts L0 to L9.",
+             ha="center", fontsize=8.5, color=INK2)
+    out = os.path.join(HERE, "..", "figures", "stage4", f"stage4_nested_s{SEED}_Ec_vs_count.png")
+    fig.savefig(out, dpi=150)
+    print("저장:", os.path.normpath(out))
+    sys.exit(0)
+
+print("=" * 100)
+print("[0] 저장소 파일과 로컬 원본")
+if HAVE_LOCAL:
+    for name, conv in [(f"stage4_runs_{HASH}.csv", False), (f"stage4_summary_{HASH}.json", True)] + [(f"local_logs/{x}", False) for x in WORKER_LOGS + [ANALYSIS_LOG]]:
+        a = open(os.path.join(LOCAL, name), "rb").read()
+        b = open(os.path.join(S4, name), "rb").read()
+        if conv:
+            print(f"  {name}: 원본(cp949)을 풀어 쓴 글자와 저장소(UTF-8)의 글자가 같음 {a.decode('cp949') == b.decode('utf-8')}")
+        else:
+            print(f"  {name}: 바이트까지 같음 {a == b}")
+else:
+    print(f"  로컬 결과 폴더 {LOCAL} 가 없어 건너뜀")
+
+print("=" * 100)
+print("[1] 실행 사실")
+g = list(BLOCK.values())
+want = {(n, j, m) for n in OWN for j in IDS for m in MODELS}
+print(f"  nested_s{SEED} 의 행 {len(g)} | 실행 id 서로 다름 {len({r['experiment_id'] for r in g})} | 빠진 실행 {sorted(want - set(BLOCK)) or '없음'}"
+      f" | 계획에 없는 실행 {sorted(set(BLOCK) - want) or '없음'}")
+print("  설정 해시", dict(Counter(r["config_hash"] for r in g)), "| 학습 seed", dict(Counter(r["training_seed"] for r in g)),
+      "| 데이터 seed", dict(Counter(r["data_seed"] for r in g)), "| 잡음", dict(Counter(r["noise"] for r in g)))
+print("  학습 길이", dict(Counter((r["budget"], r["adam_steps"], r["lr_end"], r["c_warmup"], r["n_f"]) for r in g)))
+print("  환경", dict(Counter((r["device"], r["gpu_name"], r["torch_version"]) for r in g)))
+print("  상태", dict(Counter(r["convergence_status"] for r in g)), "| 오류 문장이 있는 행", sum(bool(r["error_message"].strip()) for r in g))
+print(f"  c_raw > 0: {sum(f(r['c_raw']) > 0 for r in g)}/{len(g)} | 부호가 바뀐 횟수 {dict(Counter(r['sign_flips'] for r in g))}"
+      f" | c_raw == c_adam_end {sum(f(r['c_raw']) == f(r['c_adam_end']) for r in g)}/{len(g)}"
+      f" | E_c 식과 같음 {sum(abs(ec(f(r['c_raw'])) - f(r['E_c'])) <= 1e-12 for r in g)}/{len(g)}")
+pairs = [(BLOCK[(n, j, "A")], BLOCK[(n, j, "B")]) for n in OWN for j in IDS]
+print("  A/B 짝: 배치 해시, 학습 seed, 데이터 seed, 잡음이 모두 같은 짝",
+      sum(all(a[c] == b[c] for c in ("layout_hash", "training_seed", "data_seed", "noise")) for a, b in pairs), "/", len(pairs))
+print("  표시(flags):", dict(Counter(r["flags"] or "없음" for r in g)))
+same = ("config_hash", "budget", "adam_steps", "lr_end", "c_warmup", "n_f", "data_seed", "noise", "training_seed", "gpu_name", "torch_version")
+print(f"  36개(독립 배치의 실행)와 설정, 자료, seed, 환경이 같은 실행 {sum(all(BLOCK[(n, j, m)][c] == run(SEED, 36, j, m)[c] for c in same) for n, j, m in BLOCK)}/{len(BLOCK)}")
+hashes = {r["layout_hash"] for r in g}
+print(f"  서로 다른 nested 배치 {len(hashes)}개, 그 가운데 독립 배치 60개와 같은 배치 {len(hashes & {r['layout_hash'] for r in IND.values()})}개")
+if HAVE_LOCAL:
+    with open(os.path.join(LOCAL, "layouts.json"), encoding="utf-8") as fh:
+        J = json.load(fh)
+    pts = lambda k: list(zip(J[k]["ix"], J[k]["iy"]))
+    inside = sum(set(pts(f"nested{n}_S{j}")) <= set(pts(f"random36_L{j}")) for n in OWN for j in IDS)
+    chain = sum(pts(f"nested{b}_S{j}")[:a] == pts(f"nested{a}_S{j}") for a, b in zip(OWN, OWN[1:]) for j in IDS)
+    used = sum(r["layout_hash"] == J[r["layout_key"]]["layout_hash"] for r in g + [run(SEED, 36, j, m) for j in IDS for m in MODELS])
+    print(f"  배치(layouts.json): 같은 번호의 36개 독립 배치 안에 있는 nested 배치 {inside}/50 | 앞 개수의 센서를 그대로 품은 이웃 {chain}/40 | 실행의 배치 해시가 여기와 같음 {used}/{len(g) + 20}")
+
+print("=" * 100)
+clog = {(int(r["sensor_count"]), int(r["layout_key"].split("_S")[1]), r["model"]): r for r in load_csv(os.path.join(S4, CLOG))}
+print("[2] 같은 계산인지: 도중에 멈춘 실행과, 그 실행을 처음부터 다시 돌린 것 (로그에 500걸음마다 찍힌 손실과 c, 글자 그대로)")
+print(f"  c 경로 CSV {len(clog)}줄 | c15000 == stage4_runs 의 c_raw {sum(f(clog[k][f'c{K15}']) == f(BLOCK[k]['c_raw']) for k in BLOCK)}/{len(BLOCK)}")
+if len(INFO["stamps"]) == 1:
+    print("  이 묶음은 도중에 멈춘 적이 없어 다시 돌린 실행이 없음")
+for k in (1, 2):
+    for a, b in zip(INFO["stamps"], INFO["stamps"][1:]):
+        name, old, done = worker_runs(worker_log(a, k))[-1]
+        again = {x[0]: x for x in worker_runs(worker_log(b, k))}
+        if done or name not in again:
+            print(f"  프로세스 {k}, {worker_log(a, k)[4:19]}: 도중에 멈춘 실행이 없음")
+            continue
+        new = again[name][1]
+        print(f"  프로세스 {k}, {name}: {max(old)}걸음까지 찍히고 멈춤. 다시 돌린 실행과 같은 점 {sum(new.get(s) == v for s, v in old.items())}/{len(old)}")
+logged = [x for name in WORKER_LOGS for x in worker_runs(name)]
+print(f"  프로세스 로그의 실행 {len(logged)}개, 끝까지 돈 것 {sum(x[2] for x in logged)}개, 결과 표에 있는 것 {len({x[0] for x in logged} & {r['experiment_id'] for r in g})}개")
+if HAVE_LOCAL:
+    own = 0
+    for k in BLOCK:
+        h = npz(BLOCK[k])
+        own += all(repr(float(h["c"][s - 1])) == clog[k][f"c{s}"] for s in STEPS)
+    print(f"  c 경로 CSV 가 학습 기록(npz)과 같은 실행 {own}/{len(BLOCK)}")
+
+print("=" * 100)
+print(f"[3] E_c [%] (계열 10개, 학습 seed {SEED} 하나. 36개는 독립 배치의 실행. * 는 예산 민감 표시)")
+E = {(n, m): val(n, m, "E_c") for n in COUNTS for m in MODELS}
+C = {(n, m): val(n, m, "c_raw") for n in COUNTS for m in MODELS}
+D3 = {(n, m): val(n, m, "c_change_last_third") for n in COUNTS for m in MODELS}
+star = lambda n, m, j: "*" if abs(D3[(n, m)][j]) > FLAG_TOL else " "
+for m in MODELS:
+    print(f"  Model {m}  " + "  ".join(f"{n:>7d} " for n in COUNTS) + "  |  c: " + "  ".join(f"{n:>6d}" for n in COUNTS))
+    for j in IDS:
+        print(f"  S{j}       " + "  ".join(f"{E[(n, m)][j]:7.3f}{star(n, m, j)}" for n in COUNTS) + "  |     " + "  ".join(f"{C[(n, m)][j]:.4f}" for n in COUNTS))
+print("  개수 모델 | 중앙값   사분위 (Q1 ~ Q3)     IQR  |  평균   표준편차 | 최소 ~ 최대       | c < 0.8 | Adam 마지막 3분의 1 에 c 가 커진 실행")
+for n in COUNTS:
+    for m in MODELS:
+        e, c, d = E[(n, m)], C[(n, m)], D3[(n, m)]
+        q1, q3 = np.percentile(e, [25, 75])
+        print(f"  {n:4d}  {m}   | {np.median(e):6.2f}   {q1:6.2f} ~ {q3:6.2f}   {q3 - q1:6.2f} | {e.mean():6.2f}   {e.std(ddof=1):6.2f}  | "
+              f"{e.min():6.3f} ~ {e.max():6.2f} |  {int((c < C_TRUE).sum()):2d}/10  | {int((d > 0).sum()):2d}/10")
+for ns in ((12, 16, 24), (16, 24)):
+    print(f"  {', '.join(map(str, ns))}개 {20 * len(ns)}회: c < 0.8 {sum(int((C[(n, m)] < C_TRUE).sum()) for n in ns for m in MODELS)}/{20 * len(ns)} | c 가 0.8 위인 실행",
+          [(f"{n}개 S{j} {m}", round(float(C[(n, m)][j]), 4)) for n in ns for j in IDS for m in MODELS if C[(n, m)][j] >= C_TRUE])
+print("  부호 있는 오차 (c - 0.8)/0.8 [%] 의 중앙값:", ", ".join(f"{n}{m} {np.median(signed(C[(n, m)])):+.2f}" for n in COUNTS for m in MODELS))
+print("  |Adam 마지막 3분의 1 의 c 변화| 의 중앙값:", ", ".join(f"{n}{m} {np.median(np.abs(D3[(n, m)])):.4f}" for n in COUNTS for m in MODELS))
+
+print("=" * 100)
+print("[4] 같은 계열에서 센서를 더할 때 (더한 뒤 - 앞. E_c 는 %p)")
+STEP = list(zip(COUNTS, COUNTS[1:]))
+U = {(n, m): val(n, m, "relative_L2_error") for n in COUNTS for m in MODELS}
+U0 = {(n, m): val(n, m, "initial_displacement_error") for n in COUNTS for m in MODELS}
+print("  모델   개수    | E_c 가 준 계열 | 변화의 중앙값   최소 ~ 최대       | c 가 작아진 계열 | c 가 0.8 위에서 아래로 넘어간 계열 | 파동장 오차가 준 계열, 초기 변위 오차가 준 계열")
+for m in MODELS:
+    for a, b in STEP + [(4, 36), (8, 36), (12, 24), (12, 36)]:
+        d = E[(b, m)] - E[(a, m)]
+        cross = (C[(a, m)] >= C_TRUE) & (C[(b, m)] < C_TRUE)
+        print(f"  {m}    {a:2d} -> {b:2d}  | {int((d < 0).sum()):2d}/10          | {np.median(d):+7.2f}   {d.min():+7.2f} ~ {d.max():+6.2f} | {int((C[(b, m)] < C[(a, m)]).sum()):2d}/10            | "
+              f"{int(cross.sum()):2d}/10                              | {int((U[(b, m)] < U[(a, m)]).sum()):2d}/10, {int((U0[(b, m)] < U0[(a, m)]).sum()):2d}/10")
+fell = lambda X, m: sum(int((X[(b, m)] < X[(a, m)]).sum()) for a, b in STEP)
+print("  이웃한 개수 사이 50곳(계열 10개 x 5)에서 준 곳: " + " | ".join(f"Model {m}: E_c {fell(E, m)}, 파동장 오차 {fell(U, m)}, 초기 변위 오차 {fell(U0, m)}" for m in MODELS))
+up = [(m, a, b, j) for m in MODELS for a, b in STEP for j in IDS if E[(b, m)][j] > E[(a, m)][j]]
+print(f"  이웃한 개수 사이에서 E_c 가 커진 곳 {len(up)}/{len(STEP) * 20} (Model A {sum(u[0] == 'A' for u in up)}/50, Model B {sum(u[0] == 'B' for u in up)}/50). * 는 예산 민감 표시")
+for m, a, b, j in up:
+    print(f"    {m} S{j} {a:2d} -> {b:2d}: E_c {E[(a, m)][j]:5.2f}{star(a, m, j)} -> {E[(b, m)][j]:5.2f}{star(b, m, j)} ({E[(b, m)][j] - E[(a, m)][j]:+.2f}) | c {C[(a, m)][j]:.4f} -> {C[(b, m)][j]:.4f}")
+size = [E[(b, m)][j] - E[(a, m)][j] for m, a, b, j in up]
+print(f"  그 크기: 중앙값 {np.median(size):+.2f}, 최대 {max(size):+.2f}%p, 0.2%p 이하 {sum(x <= 0.2 for x in size)}, 1%p 넘음 {sum(x > 1 for x in size)}")
+print(f"  더한 쪽에 표시가 있는 곳 {sum(star(b, m, j) == '*' for m, a, b, j in up)}, 앞쪽에 표시가 있는 곳 {sum(star(a, m, j) == '*' for m, a, b, j in up)}"
+      f" | 더한 쪽의 c 가 더 작은 곳 {sum(bool(C[(b, m)][j] < C[(a, m)][j]) for m, a, b, j in up)}, 더한 쪽의 c 가 0.8 아래인 곳 {sum(bool(C[(b, m)][j] < C_TRUE) for m, a, b, j in up)}"
+      f" (그 가운데 앞쪽은 0.8 위였던 곳 {sum(bool(C[(b, m)][j] < C_TRUE <= C[(a, m)][j]) for m, a, b, j in up)})")
+print(f"  그 {len(up)}곳에서 파동장 오차가 준 곳 {sum(bool(U[(b, m)][j] < U[(a, m)][j]) for m, a, b, j in up)}, 초기 변위 오차가 준 곳 {sum(bool(U0[(b, m)][j] < U0[(a, m)][j]) for m, a, b, j in up)}")
+print("  더할 때마다 E_c 가 줄기만 한 계열:", ", ".join(f"Model {m} " + (" ".join(f"S{j}" for j in IDS if all(E[(b, m)][j] < E[(a, m)][j] for a, b in STEP)) or "없음") for m in MODELS))
+print("  E_c 가 가장 작은 개수 (계열 10개에서 센 수): " + " | ".join(f"Model {m} " + ", ".join(
+    f"{n}개 {k}" for n, k in zip(COUNTS, np.bincount(np.array([E[(n, m)] for n in COUNTS]).argmin(0), minlength=len(COUNTS)))) for m in MODELS))
+
+print("=" * 100)
+print(f"[5] 같은 개수, 같은 학습 seed {SEED} 의 독립 배치 10개와 비교 (36개는 같은 실행이라 뺀다)")
+print("  개수 모델 | 중앙값: nested, 독립 | 최소 ~ 최대: nested | 독립              | E_c > 5%: nested, 독립 | 부호 있는 오차의 중앙값: nested, 독립 | c < 0.8: nested, 독립")
+for n in OWN:
+    for m in MODELS:
+        e, q, c, p = E[(n, m)], ind(n, m, "E_c"), C[(n, m)], ind(n, m, "c_raw")
+        print(f"  {n:4d}  {m}   | {np.median(e):6.2f}, {np.median(q):6.2f}       | {e.min():6.2f} ~ {e.max():5.2f}      | {q.min():6.2f} ~ {q.max():5.2f}    | {int((e > 5).sum()):2d}, {int((q > 5).sum()):2d}                 | "
+              f"{np.median(signed(c)):+6.2f}, {np.median(signed(p)):+6.2f}                        | {int((c < C_TRUE).sum()):2d}, {int((p < C_TRUE).sum()):2d}")
+print("  배치를 새로 뽑을 때와 seed 를 바꿀 때: nested 의 중앙값이 독립 배치 10개의 중앙값 다섯 개(seed 0 ~ 4)의 범위 안에 드는지")
+for n in OWN:
+    out = []
+    for m in MODELS:
+        med = [float(np.median(ind(n, m, "E_c", s))) for s in range(5)]
+        x = float(np.median(E[(n, m)]))
+        out.append(f"{m} {x:6.2f} (독립 {span(med)}, {'안' if min(med) <= x <= max(med) else '밖'})")
+    print(f"  {n:4d}개: " + " | ".join(out))
+print("  센서 4개에서 c > 1.2 인 실행 (nested 는 이 seed, 독립 배치는 seed 0 ~ 4 모두): c, E_c, 같은 배치의 다른 모델의 E_c, 전체 손실, 센서 손실/잡음 분산, 마지막 3분의 1 의 변화")
+for name, src in ((f"nested seed {SEED}", {k: r for k, r in NEST.items() if k[0] == SEED}), ("독립", IND)):
+    for k, r in sorted(src.items()):
+        if k[1] == 4 and f(r["c_raw"]) > 1.2:
+            other = src[(*k[:3], "B" if k[3] == "A" else "A")]
+            print(f"    {name}{'' if name != '독립' else f' seed {k[0]}'} {'S' if name != '독립' else 'L'}{k[2]} {k[3]}: {f(r['c_raw']):.4f} {f(r['E_c']):5.2f}%{'*' if moving(r) else ' '} (다른 모델 {f(other['E_c']):5.2f}%) "
+                  f"{f(r['total_loss']):.2e} {f(r['data_misfit_ratio']):.3f} {f(r['c_change_last_third']):+.5f}")
+rest = [f(BLOCK[(4, j, "A")]["total_loss"]) for j in IDS if f(BLOCK[(4, j, "A")]["c_raw"]) <= 1.2]
+print(f"    4개 A 의 전체 손실: 나머지 {len(rest)}개 계열(c 가 1.2 이하) {min(rest):.2e} ~ {max(rest):.2e} (배치가 달라 참고로만 견준다)")
+
+print("=" * 100)
+print("[6] A - B (E_c, %p. 같은 배치, 같은 seed 의 짝)")
+AB = {n: E[(n, "A")] - E[(n, "B")] for n in COUNTS}
+print("  계열   " + "  ".join(f"{n:>7d}" for n in COUNTS))
+for j in IDS:
+    print(f"  S{j}     " + "  ".join(f"{AB[n][j]:+7.2f}" for n in COUNTS))
+print("  개수 | 중앙값   사분위 (Q1 ~ Q3)     | 최소 ~ 최대         | A 가 작은 배치 | 독립 배치: 중앙값, A 가 작은 배치")
+for n in COUNTS:
+    q1, q3 = np.percentile(AB[n], [25, 75])
+    d = ind(n, "A", "E_c") - ind(n, "B", "E_c")
+    print(f"  {n:4d} | {np.median(AB[n]):+6.2f}   {q1:+7.2f} ~ {q3:+6.2f}   | {AB[n].min():+7.2f} ~ {AB[n].max():+6.2f}   | {int((AB[n] < 0).sum()):2d}/10          | {np.median(d):+6.2f}, {int((d < 0).sum()):2d}/10")
+
+print("  A 의 오차가 작은 배치 (10개 중), 파동장 / 초기 변위: nested | 독립 배치")
+for n in COUNTS:
+    less = lambda get: " / ".join(f"{int((get(n, 'A', c) < get(n, 'B', c)).sum()):2d}" for c in ("relative_L2_error", "initial_displacement_error"))
+    print(f"  {n:4d} | {less(val)} | {less(ind)}")
+
+print("=" * 100)
+print(f"[7] 예산 민감 표시 (|c_change_last_third| > {FLAG_TOL}, 실행 전에 정함. 빼지 않는다) 와 c_not_settled")
+mine = {(n, m): int((np.abs(D3[(n, m)]) > FLAG_TOL).sum()) for n in OWN for m in MODELS}
+settle = {(n, m): sum("c_not_settled" in BLOCK[(n, j, m)]["flags"] for j in IDS) for n in OWN for m in MODELS}
+print("  개수 모델 | 표시: nested, 독립 | c_not_settled")
+for n in OWN:
+    for m in MODELS:
+        print(f"  {n:4d}  {m}   | {mine[(n, m)]:2d}/10, {int((np.abs(ind(n, m, 'c_change_last_third')) > FLAG_TOL).sum()):2d}/10     | {settle[(n, m)]:2d}/10")
+print(f"  모두: 표시 {sum(mine.values())}/{len(BLOCK)}, c_not_settled {sum(settle.values())}/{len(BLOCK)}"
+      f" | 4, 8개 {sum(mine[(n, m)] for n in (4, 8) for m in MODELS)}/40, 12, 16개 {sum(mine[(n, m)] for n in (12, 16) for m in MODELS)}/40, 24개 {sum(mine[(24, m)] for m in MODELS)}/20")
+print("  c_not_settled 인 실행:", ", ".join(f"{n}개 S{j} {m} (E_c {f(r['E_c']):.2f}%, 변화 {f(r['c_change_last_third']):+.4f})" for (n, j, m), r in sorted(BLOCK.items()) if "c_not_settled" in r["flags"]) or "없음")
+print("  12개 이상에서 표시가 있는 실행, 그리고 기준에 가까운 실행 (변화의 크기 0.0025 이상): c, E_c, 마지막 3분의 1 의 변화")
+for (n, j, m), r in sorted(BLOCK.items()):
+    if n >= 12 and abs(f(r["c_change_last_third"])) >= 0.0025:
+        print(f"    {n}개 S{j} {m}: c {f(r['c_raw']):.4f}, E_c {f(r['E_c']):.2f}%, 변화 {f(r['c_change_last_third']):+.5f}{'*' if moving(r) else ''} {r['flags']}")
+LOGTXT = open(os.path.join(S4, "local_logs", ANALYSIS_LOG), encoding="utf-8", newline="").read().replace("\r\n", "\n")
+cum = {(n, m): sum(int((np.abs(val(n, m, "c_change_last_third", s)) > FLAG_TOL).sum()) for s in range(SEED + 1)) for n, m in mine}
+cell13 = {(int(a), b): int(c) for a, b, c in re.findall(rf"^\s*nested\s+(\d+)\s+([AB])\s+{10 * (SEED + 1)}\s+(\d+)\s*$", LOGTXT, flags=re.M)}
+print(f"  Cell 13 의 표와 같은 칸 {sum(cell13.get(k) == v for k, v in cum.items())}/{len(cum)}"
+      + ("" if SEED == 0 else f" (Cell 13 은 seed 를 나누지 않으므로 seed 0 ~ {SEED} 을 더해 비교. 모두 {sum(cum.values())}/{len(BLOCK) * (SEED + 1)})"))
+
+print("=" * 100)
+print("[8] c 의 경로 (500걸음마다의 기록, c 고정이 풀린 뒤인 2,500걸음부터). 오차 = (c - 0.8)/0.8 [%], 계열 10개의 중앙값")
+path = {k: {t: f(r[f"c{t}"]) for t in STEPS} for k, r in clog.items()}
+if SEED == 0:                           # seed 0 의 L0 은 첫 묶음 (한 줄에 한 걸음)
+    for r in load_csv(os.path.join(S4, f"stage4_first_c_log500_{HASH}_rtx2080.csv")):
+        if r["budget"] == S2 and int(r["sensor_count"]) == 36:
+            path.setdefault((36, 0, r["model"]), {})[int(r["step"])] = f(r["c"])
+for r in load_csv(os.path.join(S4, f"stage4_ind_s{SEED}_c_log500_{HASH}.csv")):
+    if int(r["sensor_count"]) == 36:
+        path[(36, int(r["layout_key"].split("_L")[1]), r["model"])] = {t: f(r[f"c{t}"]) for t in STEPS}
+print(f"  경로의 끝이 stage4_runs 의 c_raw 와 같은 실행 {sum(p[K15] == f(run(SEED, *k)['c_raw']) for k, p in path.items())}/{len(path)}")
+steps = np.array([t for t in STEPS if t >= 2500])
+print("  개수 모델 | 가장 낮은 c: 걸음, 오차 | 5,000걸음, 10,000걸음, 끝(15,000)의 오차 | 10,000걸음 전에 가장 낮은 실행, 끝이 그보다 위인 실행")
+for n in COUNTS:
+    for m in MODELS:
+        c = np.array([[path[(n, j, m)][t] for t in steps] for j in IDS])
+        at, pc = steps[c.argmin(1)], signed(c)
+        print(f"  {n:4d}  {m}   |   {np.median(at):6.0f}   {np.median(pc.min(1)):+6.2f}     |   {np.median(pc[:, steps == 5000]):+6.2f}   {np.median(pc[:, steps == K10]):+6.2f}   {np.median(pc[:, -1]):+6.2f}"
+              f"                    | {int((at < K10).sum()):2d}/10, {int((c[:, -1] > c.min(1)).sum()):2d}/10")
+
+print("=" * 100)
+print("[9] 그 밖의 지표 (배치 10개의 중앙값: nested | 같은 seed 의 독립 배치)")
+cols = [("relative_L2_error", "파동장 E_u"), ("initial_displacement_error", "초기 변위"), ("initial_velocity_error", "초기 속도 E_v"), ("data_misfit_ratio", "센서 손실/잡음 분산")]
+print("  개수 모델 | " + " | ".join(f"{h:^17s}" for _, h in cols))
+for n in COUNTS:
+    for m in MODELS:
+        print(f"  {n:4d}  {m}   | " + " | ".join(f"{np.median(val(n, m, c)):7.3f} | {np.median(ind(n, m, c)):7.3f}" for c, _ in cols))
+
+print("=" * 100)
+print("[10] 시간 (프로세스 2개)")
+ends = sorted((datetime.datetime.fromisoformat(r["timestamp"]), f(r["wall_time"]), r["model"]) for r in g)
+edges = [T.min] + INFO["cuts"] + [T.max]
+total = 0.0
+for i, (lo, hi) in enumerate(zip(edges, edges[1:]), 1):
+    part = [x for x in ends if lo <= x[0] < hi]
+    a = min(t - datetime.timedelta(seconds=w) for t, w, _ in part)
+    b = max(t for t, _, _ in part)
+    total += (b - a).total_seconds()
+    print(f"  {i}차: 저장된 실행 {len(part)}회, {a.isoformat(timespec='seconds')} ~ {b.isoformat(timespec='seconds')} ({(b - a).total_seconds() / 3600:.2f}시간)")
+two = {}
+for m in MODELS:
+    w = [x[1] / 60 for x in ends if x[2] == m]
+    two[m] = float(np.mean(w))
+    print(f"  Model {m}: 1회 {two[m]:.2f}분 ({span(w)}), {len(w)}회 | 프로세스 1개일 때 {ONE_PROC[m]:.2f}분의 {two[m] / ONE_PROC[m]:.2f}배")
+pair = (two["A"] + two["B"]) / 2
+print(f"  학습한 시간 {total / 3600:.2f}시간 | 처리량 {len(g) / (total / 3600):.2f}회/시간 = 프로세스 1개 ({60 / ((ONE_PROC['A'] + ONE_PROC['B']) / 2):.2f}회/시간) 의 "
+      f"{len(g) / (total / 3600) / (60 / ((ONE_PROC['A'] + ONE_PROC['B']) / 2)):.2f}배")
+blocks = {a: int(b) for a, b in re.findall(r"^\s*(?:-> )?(\w+)\s+(\d+)회\s+T4 약", LOGTXT, flags=re.M)}
+left = {k: v for k, v in blocks.items() if k.startswith("nested_s") and int(k[8:]) > SEED}
+print(f"  남은 묶음 {len(left)}개 {sum(left.values())}회: 묶음마다 {100 / 2 * pair / 60:.1f}시간, 모두 {sum(left.values()) / 2 * pair / 60:.0f}시간 ({sum(left.values()) / 2 * pair / 60 / 24:.1f}일, 쉬지 않고 돌릴 때)")
+if HAVE_LOCAL:
+    for name in INFO["gpu"]:
+        with open(os.path.join(LOCAL, "local_logs", name), encoding="utf-8-sig") as fh:
+            q = [r for r in csv.DictReader(fh)]
+        u, mem = [f(r["gpu_util_pct"]) for r in q], [f(r["mem_used_MiB"]) for r in q]
+        print(f"  GPU 기록 {name} (저장소에 넣지 않음): {len(q)}번, 사용률 평균 {np.mean(u):.1f}%, 메모리 최대 {max(mem):.0f} MiB")

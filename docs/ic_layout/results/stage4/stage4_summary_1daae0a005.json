@@ -1,8 +1,8 @@
 {
  "stage": 4,
  "config_hash": "1daae0a005",
- "n_runs": 648,
- "n_specs": 648,
+ "n_runs": 748,
+ "n_specs": 748,
  "summary": {
   "progress": [
    {
@@ -66,16 +66,16 @@
     "failed": 0,
     "left": 0,
     "left_T4_h": 0.0,
-    "this_time": "<-"
+    "this_time": ""
    },
    {
     "block": "nested_s0",
     "runs": 100,
-    "done": 0,
+    "done": 100,
     "failed": 0,
-    "left": 100,
-    "left_T4_h": 16.0,
-    "this_time": ""
+    "left": 0,
+    "left_T4_h": 0.0,
+    "this_time": "<-"
    },
    {
     "block": "nested_s1",
@@ -119,7 +119,7 @@
     "device": "cuda",
     "gpu_name": "NVIDIA GeForce RTX 2080",
     "torch_version": "2.14.1+cu130",
-    "n": 648
+    "n": 748
    }
   ],
   "ref_checks": [
@@ -2237,10 +2237,80 @@
      "model": "B",
      "runs": 50,
      "flagged": 0
+    },
+    {
+     "design": "nested",
+     "sensor_count": 4,
+     "model": "A",
+     "runs": 10,
+     "flagged": 5
+    },
+    {
+     "design": "nested",
+     "sensor_count": 4,
+     "model": "B",
+     "runs": 10,
+     "flagged": 8
+    },
+    {
+     "design": "nested",
+     "sensor_count": 8,
+     "model": "A",
+     "runs": 10,
+     "flagged": 0
+    },
+    {
+     "design": "nested",
+     "sensor_count": 8,
+     "model": "B",
+     "runs": 10,
+     "flagged": 9
+    },
+    {
+     "design": "nested",
+     "sensor_count": 12,
+     "model": "A",
+     "runs": 10,
+     "flagged": 0
+    },
+    {
+     "design": "nested",
+     "sensor_count": 12,
+     "model": "B",
+     "runs": 10,
+     "flagged": 3
+    },
+    {
+     "design": "nested",
+     "sensor_count": 16,
+     "model": "A",
+     "runs": 10,
+     "flagged": 0
+    },
+    {
+     "design": "nested",
+     "sensor_count": 16,
+     "model": "B",
+     "runs": 10,
+     "flagged": 0
+    },
+    {
+     "design": "nested",
+     "sensor_count": 24,
+     "model": "A",
+     "runs": 10,
+     "flagged": 0
+    },
+    {
+     "design": "nested",
+     "sensor_count": 24,
+     "model": "B",
+     "runs": 10,
+     "flagged": 0
     }
    ],
-   "flagged": 202,
-   "runs": 600,
+   "flagged": 227,
+   "runs": 700,
    "undetermined": 0,
    "flagged_ids": [
     "random4_L0_nz0.01_ds0_s0_B_exp_full_lr1e-4",
@@ -2444,9 +2514,34 @@
     "random4_L9_nz0.01_ds0_s4_B_exp_full_lr1e-4",
     "random8_L9_nz0.01_ds0_s4_A_exp_full_lr1e-4",
     "random8_L9_nz0.01_ds0_s4_B_exp_full_lr1e-4",
-    "random12_L9_nz0.01_ds0_s4_B_exp_full_lr1e-4"
+    "random12_L9_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested4_S0_nz0.01_ds0_s0_A_exp_full_lr1e-4",
+    "nested4_S0_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested8_S0_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested4_S1_nz0.01_ds0_s0_A_exp_full_lr1e-4",
+    "nested4_S1_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested8_S1_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested12_S1_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested4_S2_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested8_S2_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested8_S3_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested8_S4_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested12_S4_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested4_S5_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested8_S5_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested4_S6_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested8_S6_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested4_S7_nz0.01_ds0_s0_A_exp_full_lr1e-4",
+    "nested4_S7_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested8_S7_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested4_S8_nz0.01_ds0_s0_A_exp_full_lr1e-4",
+    "nested4_S8_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested4_S9_nz0.01_ds0_s0_A_exp_full_lr1e-4",
+    "nested4_S9_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested8_S9_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+    "nested12_S9_nz0.01_ds0_s0_B_exp_full_lr1e-4"
    ]
   }
  },
- "created": "2026-12-26T07:26:50"
+ "created": "2026-12-26T17:48:07"
 }
