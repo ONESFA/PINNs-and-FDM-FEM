@@ -2,7 +2,7 @@
 # 보고서(4단계_본실험_묶음검토.md 10장부터)에 쓴 수치를 저장소의 파일에서 다시 계산한다. 독립 무작위 배치의 묶음은 stage4_main_review.py 가 본다.
 # 실행 (CPU, 몇 초. 학습은 하지 않는다. numpy 만 쓴다)
 #   python stage4_nested_review.py [로컬 결과 폴더] [--seed K]  > stage4_nested_review_sK_out.txt   (nested_sK. 적지 않으면 K = 0)
-#   지금 K 는 0, 1 이다. 새 묶음은 아래 INFO 에 항목을 더한다. K 가 1 이상이면 seed 0 ~ K 를 견주는 [11] 도 나온다. nested 는 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
+#   지금 K 는 0, 1, 2 다. 새 묶음은 아래 INFO 에 항목을 더한다. K 가 1 이상이면 seed 0 ~ K 를 견주는 [11] 도 나온다. nested 는 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
 #   로컬 결과 폴더(기본 C:\PINNS\pinn_ic_layout)가 있으면 [0] 에서 저장소 파일이 원본과 같은지, [1] 에서 배치(layouts.json)의 구조, [2] 에서 학습 기록(npz)도 본다.
 #   폴더가 없으면 그 부분만 건너뛴다.
 # c 경로 CSV 만들기: python stage4_nested_review.py [로컬 결과 폴더] [--seed K] --export-c-log
@@ -48,6 +48,7 @@ T = datetime.datetime
 INFO = {
     0: dict(stamps=[("20261226_072521", "20261226_072417")], cuts=[], analysis="run_20261226_174745.log", gpu=["gpu_nested_s0.csv"]),
     1: dict(stamps=[("20261226_174628", "20261226_174718")], cuts=[], analysis="run_20261227_040803.log", gpu=["gpu_nested_s1.csv"]),
+    2: dict(stamps=[("20261227_040727", "20261227_040720")], cuts=[], analysis="run_20261227_142823.log", gpu=["gpu_nested_s2.csv"]),
 }[SEED]
 ANALYSIS_LOG = INFO["analysis"]
 
@@ -591,3 +592,32 @@ if SEED >= 1:                           # 앞 묶음(nested_s0)의 출력이 바
     way = {k: np.array([np.median(ES[k][s]) - np.median(ind(*k, "E_c", s)) for s in SS]) for k in own}
     print("  " + " | ".join(f"{n}{m} {join(v, '+.2f')}" for (n, m), v in way.items()))
     print(f"  모든 seed 에서 방향이 같은 칸 {sum(bool((np.sign(v) == np.sign(v[0])).all()) for v in way.values())}/{len(way)}")
+
+if SEED >= 2:                           # seed 0 ~ K-1 에서 본 것이 seed K 에서 되풀이되는지 (보고서 5장에 이 묶음의 값을 보기 전에 적은 물음)
+    print(f"  (k) 앞의 seed (0 ~ {SEED - 1}) 에서 본 것이 seed {SEED} 에서 되풀이되는지. 제멋대로일 때 = seed {SEED} 에서 커진 계열의 수만 맞고 계열은 무작위일 때의 기대값")
+    spots = [(c, j) for c in RISE for j in IDS]                                               # c = (모델, 앞 개수, 뒤 개수)
+    before = {x: [bool(RISE[x[0]][s, x[1]]) for s in SS[:-1]] for x in spots}
+    now = {x: bool(RISE[x[0]][SEED, x[1]]) for x in spots}
+    rate = {c: r[SEED].mean() for c, r in RISE.items()}
+    alls, none = [x for x in spots if all(before[x])], [x for x in spots if not any(before[x])]
+    split = [x for x in spots if any(before[x]) and not all(before[x])]
+    print(f"    앞에서 모두 커진 {len(alls)}곳: 또 커진 곳 {sum(now[x] for x in alls)} (제멋대로일 때 {sum(rate[x[0]] for x in alls):.1f}) | 앞에서 모두 준 {len(none)}곳: 또 준 곳 {sum(not now[x] for x in none)}"
+          f" (제멋대로일 때 {sum(1 - rate[x[0]] for x in none):.1f}) | 앞에서 갈린 {len(split)}곳: 커진 곳 {sum(now[x] for x in split)}")
+    print(f"    커진 seed 의 수별로 센 곳 (0 ~ {SEED + 1}개): {join(np.bincount([sum(before[x]) + now[x] for x in spots], minlength=SEED + 2), 'd')} | 두 seed 씩 모두 커진 곳: "
+          + ", ".join(f"{a} 와 {b} {sum(int((r[a] & r[b]).sum()) for r in RISE.values())}" for a, b in pairs))
+    print(f"    모든 seed 에서 커진 곳이 있는 계열: {names(sorted({j for *_, j in allup}))}")
+    print(f"    앞에서 모두 커졌는데 seed {SEED} 에서 준 곳: 변화 [%p] | 앞쪽의 c | 더한 쪽의 c")
+    for (m, a, b), j in alls:
+        if not now[((m, a, b), j)]:
+            print(f"      {m} S{j} {a:2d} -> {b:2d}: {join(ES[(b, m)][:, j] - ES[(a, m)][:, j], '+.2f')} | {join(CS[(a, m)][:, j], '.4f')} | {join(CS[(b, m)][:, j], '.4f')}")
+    ok = {(a, b): (LS[(4, "A")][a] < LS[(4, "A")][b]) == (ES[(4, "A")][a] < ES[(4, "A")][b]) for a, b in pairs}
+    print("    4개 A 에서 전체 손실이 작은 seed 가 E_c 도 작은 계열: " + ", ".join(f"{a} 와 {b} {int(v.sum())}/10" + ("" if v.all() else f" (아닌 계열 {names(np.flatnonzero(~v))})") for (a, b), v in ok.items()))
+    n, j, m = 8, 3, "B"                 # nested_s1 에서 센서를 더했는데 오차가 가장 크게 커진 실행
+    print(f"    {n}개 S{j} {m} 의 c 경로 (걸음: " + ", ".join(map(str, range(2500, K15 + 1, 2500))) + ")")
+    for s in SS:
+        q = next(r for r in load_csv(os.path.join(S4, f"stage4_nested_s{s}_c_log500_{HASH}.csv")) if r["layout_key"] == f"nested{n}_S{j}" and r["model"] == m)
+        print(f"      seed {s}: " + ", ".join(f"{f(q[f'c{t}']):.4f}" for t in range(2500, K15 + 1, 2500)) + f" | 전체 손실 {LS[(n, m)][s, j]:.2e}")
+    s2 = [r for r in list(NEST.values()) + list(IND.values())]
+    top = sorted(s2, key=lambda r: -abs(f(r["c_change_last_third"])))[:3]
+    print(f"    마지막 3분의 1 에 c 가 가장 크게 움직인 실행 (독립 {len(IND)}회와 nested {len(NEST)}회 가운데): " + ", ".join(
+        f"{'S' if r['design'] == 'nested' else 'L'}{r['layout_id']} {r['sensor_count']}개 {r['model']} seed {r['training_seed']} ({f(r['c_change_last_third']):+.4f})" for r in top))
