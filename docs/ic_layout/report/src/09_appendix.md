@@ -53,5 +53,7 @@
 | 표 6.1, 6.1절의 계산량 | `docs/ic_layout/1단계_기존코드분석.md`의 3장, 5장, 8장 |
 | 표 6.2, 표 6.6, 그림 6.1, 6.2절 | `docs/ic_layout/results/stage2_runs_8d941f680f.csv`, 2단계 노트북(커밋 `3291be2`)의 출력 |
 | 표 6.3, 표 6.4, 그림 6.2 \~ 6.4, 6.3절 | `docs/ic_layout/results/stage3_runs_8d941f680f.csv`, `checks/stage3_summary_out.txt`, 3단계 노트북(커밋 `1b5a06a`)의 출력과 그림(`docs/ic_layout/figures/stage3/`) |
+| 표 6.7, 그림 6.5, 6.6절 | `docs/ic_layout/results/stage4/stage4_runs_1daae0a005.csv`에서 독립 배치(`design`이 `independent`)의 600회와 30,000걸음 실행 |
+| 표 6.8 | `docs/ic_layout/results/math/stage4_layout_math.csv`의 무작위 배치 행. 방향의 수 35와 44는 `report/checks/check_formulas.py` |
 
 : 표 B.1 주요 수치의 출처. 본문의 수치는 `report/checks/check_numbers.py`로, 4장의 식은 `report/checks/check_formulas.py`로 다시 확인했다. 점검 스크립트는 모두 PINN을 학습하지 않는다.

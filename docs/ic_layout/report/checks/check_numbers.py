@@ -1,7 +1,7 @@
 """연구보고서의 표와 본문에 적힌 수치를 원자료와 대조한다. PINN 은 학습하지 않는다.
 
 원자료: 2, 3단계 결과 CSV, 두 단계의 Colab 노트북(git 커밋 3291be2, 1b5a06a)의 출력, 기존 노트북의 저장된 출력,
-        4단계 배치 수학 지표 CSV 의 격자 행. 표는 src/*.md 에서 읽어 칸마다 비교한다.
+        4단계 결과 CSV 의 독립 배치 행(6.6절), 4단계 배치 수학 지표 CSV. 표는 src/*.md 에서 읽어 칸마다 비교한다.
 허용 오차: 본문에 적힌 자릿수로 반올림했을 때 같아야 한다 (끝자리의 절반 + 부동소수점 여유).
 실행: python3 check_numbers.py  (저장소 안에서, 1분 이내). 표준 출력을 check_numbers_out.txt 로 저장해 두었다.
 """
@@ -314,5 +314,72 @@ for r, k in zip(rows, ("0", "0.0001", "0.01")):
 compare("표 4.3의 칸", pairs)
 report("표 4.3 사전 정보가 없을 때 Model B 의 정보는 반올림 오차 수준", [] if g[4]["rho_B_0"] < 1e-12 else ["rho_B"], 1)
 said("4장의 다른 계산값", [("4 × 4 격자의 참 해에서는 $\\Lambda=6.08$이다", [("6.08", g[4].Lambda)]), ("76개", [("76", g[3].invisible_modes)])])
+print("--- 6.6절 (4단계 독립 배치 실험, 600회)")
+s4 = pd.read_csv(os.path.join(IC, "results", "stage4", "stage4_runs_1daae0a005.csv"))
+ind = s4[(s4.design == "independent") & (s4.budget == "full_lr1e-4")]
+ns = [4, 8, 12, 16, 24, 36]
+bad = [] if len(ind) == 600 and set(ind.convergence_status) == {"ok"} else ["600회 또는 상태"]
+bad += [] if (ind.groupby(["sensor_count", "model", "layout_key"]).size() == 5).all() and (ind.groupby(["sensor_count", "model"]).layout_key.nunique() == 10).all() else ["배치 10 x seed 5"]
+bad += [] if set(ind.gpu_name) == {"NVIDIA GeForce RTX 2080"} and set(ind.lr_end) == {1e-4} and set(ind.epochs_adam) == {15000} and set(ind.c_warmup) == {2000} and set(ind.n_f) == {10000} else ["장치 또는 설정"]
+bad += [] if set(ind.data_seed) == {0} and set(ind.noise) == {0.01} and set(s3.data_seed) == {0} else ["잡음"]
+report("실행 수, 상태, 설정, 장치, 잡음", bad, 4)
+lay = ind.groupby(["model", "sensor_count", "layout_key"]).E_c.mean()
+_, rows = table("6.7")
+pairs = []
+for r in rows:
+    n = int(r[0])
+    for k, m in ((1, "A"), (2, "B")):
+        v = lay[m, n]
+        for t, x, nm in zip(re.findall(r"[\d.]+", r[k]), (v.median(), v.min(), v.max()), ("중앙값", "최소", "최대")):
+            pairs.append((f"{m} {n}개 {nm}", t, x))
+        pairs.append((f"{m} {n}개 5% 미만", r[k + 2], (v < 5).sum()))
+compare("표 6.7의 칸", pairs)
+u10 = {(m, n): (lay[m, n] < 10).sum() - (lay[m, n] < 5).sum() for m in "AB" for n in ns}
+report("  10%로 하면 Model B 의 8개만 0 에서 3 으로 바뀜", [] if {k: v for k, v in u10.items() if v} == {("B", 8): 3} else [str(u10)], 1)
+MED = {m: {n: lay[m, n].median() for n in ns} for m in "AB"}
+smed = ind.groupby(["training_seed", "model", "sensor_count"]).E_c.median()
+bad = []
+for sd in range(5):
+    for m, want_n in (("A", 8), ("B", 12)):
+        v = [smed[sd, m, n] for n in ns]
+        if ns[1 + int(np.argmax([v[i] / v[i + 1] for i in range(5)]))] != want_n:
+            bad.append(f"seed {sd} {m}")
+report("  가장 크게 줄어드는 자리: 다섯 seed 모두 A 는 4 -> 8개, B 는 8 -> 12개", bad, 10)
+mv = ind.assign(mv=ind.c_change_last_third.abs() > 0.0029).groupby(["model", "sensor_count"]).mv.sum()
+l30 = s4[(s4.budget == "long30k") & (s4.sensor_count == 8) & (s4.model == "B")]
+b8 = ind[(ind.training_seed == 0) & (ind.sensor_count == 8) & (ind.model == "B")]
+mis = ind[ind.sensor_count == 4].data_misfit_ratio
+LM = pd.read_csv(os.path.join(IC, "results", "math", "stage4_layout_math.csv"))
+rnd = LM[LM.design == "independent"].groupby("sensor_count").median(numeric_only=True)
+said("6.6절의 문장", [
+    ("중앙값이 약 1/16로 줄었다", [("16", MED["A"][4] / MED["A"][8])]),
+    ("8개에서 12개로 늘릴 때 약 1/22로 줄었다", [("22", MED["B"][8] / MED["B"][12])]),
+    ("Model B가 50회 모두, Model A가 50회 중 33회였다", [("50", mv["B", 8]), ("33", mv["A", 8])]),
+    ("센서 36개에서는 한 번도 없었다", []),
+    ("Model B의 8개 중앙값은 9.3%에서 8.3%로 줄었을 뿐이다", [("9.3", b8.E_c.median()), ("8.3", l30.E_c.median())]),
+    ("두 모델의 $L_{d}/\\sigma^{2}$은 0.70 \\~ 0.91이었다", [("0.70", mis.min()), ("0.91", mis.max())]),
+    ("그런데 파속은 중앙값으로 42% 틀렸다", [("42", MED["B"][4])]),
+    ("Model A의 8개에서 배치 셋은 30 \\~ 36%", [("30", lay["A", 8].nlargest(3).min()), ("36", lay["A", 8].max())]),
+    ("Model B의 12개에서 배치 둘은 12%와 16% 틀렸다", [("12", lay["B", 12].nlargest(2).min()), ("16", lay["B", 12].max())]),
+    ("Model A의 8개(400개 중 255개, 64%)와 Model B의 12개(800개 중 484개, 61%)", [("255", rnd.rank_A[8]), ("64", rnd.rank_A[8] / 4), ("484", rnd.rank_B[12]), ("61", rnd.rank_B[12] / 8)]),
+    ("모형의 표준오차는 1.8%이지만 PINN의 오차는 38.7%이다", [("1.8", rnd["SE_A_0.01_pct"][4]), ("38.7", MED["A"][4])]),
+])
+pde = ind[ind.model == "B"].groupby("sensor_count").PDE_loss.median()
+bad = [] if mv["A", 36] + mv["B", 36] == 0 else ["36개"]
+bad += [] if pde[4] < 0.5 * pde[36] else ["PDE 손실"]
+bad += [] if 1.5 < MED["B"][4] / MED["B"][8] < 2.5 else ["절반쯤"]
+bad += [] if len(l30) == len(b8) == 10 and set(l30.layout_key) == set(b8.layout_key) and set(l30.training_seed) == {0} else ["30,000걸음의 짝"]
+bad += [] if lay["A", 8].nlargest(4).min() < 5 and lay["B", 12].nlargest(3).min() < 5 else ["나머지 배치"]
+report("  36개에서 움직인 실행 0, 4개 B 의 PDE 손실이 36개의 절반보다 작음, 4 -> 8개 B 절반쯤, 30,000걸음 짝 10개, 나머지 배치는 5% 미만", bad, 5)
+_, rows = table("6.8")
+pairs = []
+for r in rows:
+    n = int(r[0])
+    pairs += [(f"A {n}개 자료/미지수", r[1], 35 * n / 400), (f"B {n}개 자료/미지수", r[2], 44 * n / 800),
+              (f"A {n}개 표준오차", r[3], rnd["SE_A_0.01_pct"][n]), (f"B {n}개 표준오차", r[4], rnd["SE_B_0.01_pct"][n])]
+compare("표 6.8의 칸", pairs)
+pre = open(os.path.join(IC, "4단계_배치수학지표.md"), encoding="utf-8").read()
+report("  예측 P2 의 문구가 사전 기록과 같음", [] if "| P2 | B의 오차가 크게 줄어드는 개수(변화점)가 A보다 크다 |" in pre and "\"B의 오차가 크게 줄어드는 개수(변화점)가 A보다 크다\"" in SRC else ["P2"], 1)
+
 print(f"\n통과 {n_ok}건, 실패 {n_bad}건")
 sys.exit(n_bad > 0)

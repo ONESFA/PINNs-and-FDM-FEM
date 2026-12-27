@@ -3,7 +3,9 @@
 식 번호는 연구보고서의 번호다. 무작위 값으로 만든 작은 문제에서 양변을 따로 계산해 비교하거나, 본문의 표를 다시 계산한다.
 실행: python3 check_formulas.py  (CPU, 1분 이내). 표준 출력을 check_formulas_out.txt 로 저장해 두었다.
 """
+import csv
 import math
+import os
 import sys
 import time
 
@@ -325,6 +327,45 @@ gcv = lambda A_: np.sum((A_[:, 0] - A_[:, 1:] @ np.linalg.lstsq(A_[:, 1:], A_[:,
 gB, gA, gA_hard = gcv(JB), gcv(JA), SIG ** 2 / Nd_ * C ** 2 * info(Jc, HA_)
 check("L_v 를 손실로만 요구하면 g_c (Model B) <= g_c (Model A) <= v_0 = 0 을 정확히 지킬 때의 값", gB <= gA <= gA_hard * (1 + 1e-9))
 near("  4 x 4 격자에서 g_c (Model A) / 정확히 지킬 때의 값", gA / gA_hard, 0.51, 0.005)
+
+print("--- 4.1절의 센서 하나가 주는 방향의 수, 4.2절의 (라), 6.6절의 1.6배")
+
+
+def time_rank(M):                                   # 시간 함수 행렬의 수치 랭크 (표 4.1 과 같은 배정밀도 기준). 열은 H_A, H_B 와 같은 수
+    MM, NN = modes(M)
+    om = C * PI * np.sqrt(MM ** 2 + NN ** 2)
+    co, si = np.cos(np.outer(TS, om)), np.sin(np.outer(TS, om))
+    return np.linalg.matrix_rank(co), np.linalg.matrix_rank(np.hstack([co, si]))
+
+
+rA, rB = time_rank(20)
+near("시간 함수 행렬의 랭크, Model A", rA, 35, 0)
+near("시간 함수 행렬의 랭크, Model B", rB, 44, 0)
+MM, NN = modes(20)
+bad = 0
+for _ in range(20):                                 # 무작위 센서 1개, 3개: 랭크 <= 센서 수 x 시간 함수의 랭크
+    for k_ in (1, 3):
+        xy = rng.integers(10, 91, (k_, 2)) / 100
+        HA_, Hb_ = obs_matrices(xy[:, 0], xy[:, 1], MM, NN, scaled=True)
+        bad += np.linalg.matrix_rank(HA_) > k_ * rA or np.linalg.matrix_rank(np.hstack([HA_, Hb_])) > k_ * rB
+check("센서 하나가 늘리는 랭크는 시간 함수 행렬의 랭크를 넘지 않는다 (무작위 센서 1개와 3개, 40번)", bad == 0)
+near("초기조건을 모두 정하는 데 필요한 최소 센서 수, Model A", math.ceil(400 / rA), 12, 0)
+near("초기조건을 모두 정하는 데 필요한 최소 센서 수, Model B", math.ceil(800 / rB), 19, 0)
+near("Model B 에 필요한 센서의 배수 2 x 35 / 44", 2 * rA / rB, 1.6, 0.05)
+rat = {M: 2 * np.divide(*time_rank(M)) for M in range(12, 25, 2)}
+check("M 을 12 ~ 24 로 바꾸어도 이 배수는 반올림하여 1.5 또는 1.6", {round(v, 1) for v in rat.values()} <= {1.5, 1.6}, ", ".join(f"M={M}: {v:.2f}" for M, v in rat.items()))
+near("  M = 12 와 M = 24 에서 Model A 의 최소 센서 수의 차이 (개수 자체는 M 에 따라 바뀐다)", math.ceil(576 / time_rank(24)[0]) - math.ceil(144 / time_rank(12)[0]), 9, 0)
+rows = list(csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results", "math", "stage4_layout_math.csv"), encoding="utf-8")))
+check("계산해 둔 배치 전부에서 rank H_A <= 35 N_s, rank H_B <= 44 N_s", all(int(r["rank_A"]) <= rA * int(r["sensor_count"]) and int(r["rank_B"]) <= rB * int(r["sensor_count"]) for r in rows), f"배치 {len(rows)}개")
+bad = tot = 0
+for sq in {r["sequence"] for r in rows if r["design"] == "nested"}:
+    q_ = sorted((r for r in rows if r["design"] == "nested" and r["sequence"] == sq), key=lambda r: int(r["sensor_count"]))
+    for g_ in ("0.0001", "0.01"):
+        for tau in np.geomspace(0.02, 200, 60):
+            first = [next((int(r["sensor_count"]) for r in q_ if float(r[f"SE_{m}_{g_}_pct"]) <= tau), 999) for m in "AB"]
+            tot += 1
+            bad += first[1] < first[0]
+check("(라) 센서를 더해 가는 계열에서 Model B 가 Model A 보다 적은 센서로 같은 표준오차에 이르는 경우가 없다", bad == 0 and tot == 1200, f"{tot}가지 중 {bad}")
 
 print("--- 4.5절, 5.4절")
 p1, p2 = rng.uniform(0, 1, (2, 20000, 2))
