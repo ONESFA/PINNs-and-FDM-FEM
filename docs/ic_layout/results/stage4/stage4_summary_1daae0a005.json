@@ -1,8 +1,8 @@
 {
  "stage": 4,
  "config_hash": "1daae0a005",
- "n_runs": 1048,
- "n_specs": 1048,
+ "n_runs": 1148,
+ "n_specs": 1148,
  "summary": {
   "progress": [
    {
@@ -102,16 +102,16 @@
     "failed": 0,
     "left": 0,
     "left_T4_h": 0.0,
-    "this_time": "<-"
+    "this_time": ""
    },
    {
     "block": "nested_s4",
     "runs": 100,
-    "done": 0,
+    "done": 100,
     "failed": 0,
-    "left": 100,
-    "left_T4_h": 16.0,
-    "this_time": ""
+    "left": 0,
+    "left_T4_h": 0.0,
+    "this_time": "<-"
    }
   ],
   "environments": [
@@ -119,7 +119,7 @@
     "device": "cuda",
     "gpu_name": "NVIDIA GeForce RTX 2080",
     "torch_version": "2.14.1+cu130",
-    "n": 1048
+    "n": 1148
    }
   ],
   "ref_checks": [
@@ -2242,75 +2242,75 @@
      "design": "nested",
      "sensor_count": 4,
      "model": "A",
-     "runs": 40,
-     "flagged": 26
+     "runs": 50,
+     "flagged": 32
     },
     {
      "design": "nested",
      "sensor_count": 4,
      "model": "B",
-     "runs": 40,
-     "flagged": 37
+     "runs": 50,
+     "flagged": 46
     },
     {
      "design": "nested",
      "sensor_count": 8,
      "model": "A",
-     "runs": 40,
-     "flagged": 14
+     "runs": 50,
+     "flagged": 20
     },
     {
      "design": "nested",
      "sensor_count": 8,
      "model": "B",
-     "runs": 40,
-     "flagged": 38
+     "runs": 50,
+     "flagged": 48
     },
     {
      "design": "nested",
      "sensor_count": 12,
      "model": "A",
-     "runs": 40,
+     "runs": 50,
      "flagged": 0
     },
     {
      "design": "nested",
      "sensor_count": 12,
      "model": "B",
-     "runs": 40,
-     "flagged": 17
+     "runs": 50,
+     "flagged": 22
     },
     {
      "design": "nested",
      "sensor_count": 16,
      "model": "A",
-     "runs": 40,
+     "runs": 50,
      "flagged": 1
     },
     {
      "design": "nested",
      "sensor_count": 16,
      "model": "B",
-     "runs": 40,
-     "flagged": 3
+     "runs": 50,
+     "flagged": 4
     },
     {
      "design": "nested",
      "sensor_count": 24,
      "model": "A",
-     "runs": 40,
+     "runs": 50,
      "flagged": 0
     },
     {
      "design": "nested",
      "sensor_count": 24,
      "model": "B",
-     "runs": 40,
+     "runs": 50,
      "flagged": 0
     }
    ],
-   "flagged": 338,
-   "runs": 1000,
+   "flagged": 375,
+   "runs": 1100,
    "undetermined": 0,
    "flagged_ids": [
     "random4_L0_nz0.01_ds0_s0_B_exp_full_lr1e-4",
@@ -2650,9 +2650,46 @@
     "nested4_S9_nz0.01_ds0_s3_B_exp_full_lr1e-4",
     "nested8_S9_nz0.01_ds0_s3_A_exp_full_lr1e-4",
     "nested8_S9_nz0.01_ds0_s3_B_exp_full_lr1e-4",
-    "nested12_S9_nz0.01_ds0_s3_B_exp_full_lr1e-4"
+    "nested12_S9_nz0.01_ds0_s3_B_exp_full_lr1e-4",
+    "nested4_S0_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested4_S0_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested8_S0_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested4_S1_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested4_S1_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested8_S1_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested8_S1_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested12_S1_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested4_S2_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested8_S2_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested8_S2_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested4_S3_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested4_S3_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested8_S3_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested12_S3_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested8_S4_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested8_S4_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested12_S4_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested16_S4_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested4_S5_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested8_S5_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested12_S5_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested4_S6_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested8_S6_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested8_S6_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested4_S7_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested4_S7_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested8_S7_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested8_S7_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested4_S8_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested4_S8_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested8_S8_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested4_S9_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested4_S9_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested8_S9_nz0.01_ds0_s4_A_exp_full_lr1e-4",
+    "nested8_S9_nz0.01_ds0_s4_B_exp_full_lr1e-4",
+    "nested12_S9_nz0.01_ds0_s4_B_exp_full_lr1e-4"
    ]
   }
  },
- "created": "2026-12-28T06:56:13"
+ "created": "2026-12-28T17:21:48"
 }

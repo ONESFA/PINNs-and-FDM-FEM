@@ -2,7 +2,7 @@
 # 보고서(4단계_본실험_묶음검토.md 10장부터)에 쓴 수치를 저장소의 파일에서 다시 계산한다. 독립 무작위 배치의 묶음은 stage4_main_review.py 가 본다.
 # 실행 (CPU, 몇 초. 학습은 하지 않는다. numpy 만 쓴다)
 #   python stage4_nested_review.py [로컬 결과 폴더] [--seed K]  > stage4_nested_review_sK_out.txt   (nested_sK. 적지 않으면 K = 0)
-#   지금 K 는 0, 1, 2, 3 이다. 새 묶음은 아래 INFO 에 항목을 더한다. K 가 1 이상이면 seed 0 ~ K 를 견주는 [11] 도 나온다. nested 는 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
+#   지금 K 는 0, 1, 2, 3, 4 이고, 4 가 마지막 묶음이다. 새 묶음은 아래 INFO 에 항목을 더한다. K 가 1 이상이면 seed 0 ~ K 를 견주는 [11] 도 나온다. nested 는 학습 seed 가 K 이하인 행만 읽으므로, 뒤의 묶음이 결과 CSV 에 더해져도 앞 묶음의 출력은 그대로다.
 #   로컬 결과 폴더(기본 C:\PINNS\pinn_ic_layout)가 있으면 [0] 에서 저장소 파일이 원본과 같은지, [1] 에서 배치(layouts.json)의 구조, [2] 에서 학습 기록(npz)도 본다.
 #   폴더가 없으면 그 부분만 건너뛴다.
 # c 경로 CSV 만들기: python stage4_nested_review.py [로컬 결과 폴더] [--seed K] --export-c-log
@@ -51,6 +51,7 @@ INFO = {
     2: dict(stamps=[("20261227_040727", "20261227_040720")], cuts=[], analysis="run_20261227_142823.log", gpu=["gpu_nested_s2.csv"]),
     3: dict(stamps=[("20261227_142745", "20261227_142706"), ("20261228_023217", "20261228_023207")], cuts=[T(2026, 12, 28)],
             analysis="run_20261228_065550.log", gpu=["gpu_nested_s3.csv"]),
+    4: dict(stamps=[("20261228_065519", "20261228_065315")], cuts=[], analysis="run_20261228_172128.log", gpu=["gpu_nested_s4.csv"]),
 }[SEED]
 ANALYSIS_LOG = INFO["analysis"]
 
