@@ -1,7 +1,7 @@
 """연구보고서의 표와 본문에 적힌 수치를 원자료와 대조한다. PINN 은 학습하지 않는다.
 
 원자료: 2, 3단계 결과 CSV, 두 단계의 Colab 노트북(git 커밋 3291be2, 1b5a06a)의 출력, 기존 노트북의 저장된 출력,
-        4단계 배치 수학 지표 CSV 의 격자 행. 표는 src/*.md 에서 읽어 칸마다 비교한다.
+        4단계 결과 CSV, 4단계 전 점검 CSV, 4단계 배치 수학 지표 CSV. 표는 src/*.md 에서 읽어 칸마다 비교한다.
 허용 오차: 본문에 적힌 자릿수로 반올림했을 때 같아야 한다 (끝자리의 절반 + 부동소수점 여유).
 실행: python3 check_numbers.py  (저장소 안에서, 1분 이내). 표준 출력을 check_numbers_out.txt 로 저장해 두었다.
 """
@@ -174,7 +174,6 @@ said("6.3절의 문장", [
 print(f"       raw - exp 의 평균 차이: A {np.mean(by['raw', 'A'] - by['exp', 'A']):+.4f}%p, B {np.mean(by['raw', 'B'] - by['exp', 'B']):+.4f}%p (본문 '0.001%p 안팎')")
 print(f"       모든 실행에서 c > 0.8: {bool((s3.c_raw > 0.8).all())}, 학습 중 최솟값 {s3.c_min_during.min():.4f}")
 report("다섯 seed 모두에서 두 모델이 c 를 크게 추정", [] if all((e.c_raw > 0.8).all() for e in exp.values()) else ["c <= 0.8 있음"], 1)
-said("6.5절의 문장", [("Model A의 파속 오차(평균 0.38%)는 모르는 Model B의 오차(평균 3.09%)보다 작았다", [("0.38", exp["A"].E_c.mean()), ("3.09", exp["B"].E_c.mean())])])
 
 print("--- 표 6.6 (학습 길이)")
 z0 = math.log(1.3)
@@ -204,6 +203,14 @@ said("6.4절 (6) ~ (8)의 문장", [
     ("Adam이 끝나는 순간의 센서 손실은 잡음 분산의 약 20배였다", []),
     ("한 번에 걸리는 시간이 약 5.3배로 늘더라도", [("5.3", (s2.wall_time["S2-08"] + s2.wall_time["S2-09"]) / (s2.wall_time["S2-03"] + s2.wall_time["S2-04"]))]),
 ])
+GAM = {n: (1e-5 / 1e-3) ** (1 / n) for n in (3000, 15000)}                   # 학습률이 한 걸음에 줄어드는 비율
+said("3.6절: 파속을 고정하는 구간과 푼 뒤의 움직임", [
+    ("고정한 동안 센서 자료 손실은 $1.7\\times10^{-2}$에서 Model A는 $3.3\\times10^{-3}$, Model B는 $3.1\\times10^{-3}$으로 줄었다",
+     [("1.7\\times10^{-2}", log2["S2-08"][0][1]), ("1.7\\times10^{-2}", log2["S2-09"][0][1]), ("3.3\\times10^{-3}", log2["S2-08"][2000][1]), ("3.1\\times10^{-3}", log2["S2-09"][2000][1])]),
+    ("고정을 푼 첫 걸음에 $c$는 1.3에서 1.2965로 바뀌었는데", [("1.3", log2["S2-08"][1500][2]), ("1.2965", log2["S2-08"][2000][2]), ("1.2965", log2["S2-09"][2000][2]), ("1.2965", 1.3 * math.exp(-5e-3 * GAM[15000] ** 2000))]),
+    ("처음에 약 0.27%이고, 학습률과 함께 작아져 끝에는 약 0.005%이다", [("0.27", 100 * 5e-3 * GAM[15000] ** 2000), ("0.005", 100 * 5e-3 * GAM[15000] ** 14999)]),
+])
+report("  고정한 구간의 끝에서 센서 손실이 잡음 분산의 30배를 넘음", [r_ for r_ in ("S2-08", "S2-09") if not log2[r_][2000][1] / 1e-4 > 30], 2)
 late = {k: v[max(v)][2] - v[10000][2] for k, v in LOG.items() if max(v) == 14999}
 la = [-d for k, d in late.items() if "_A_" in k]
 lb = [-d for k, d in late.items() if "_B_" in k]
@@ -306,5 +313,251 @@ for r, k in zip(rows, ("0", "0.0001", "0.01")):
 compare("표 4.3의 칸", pairs)
 report("표 4.3 사전 정보가 없을 때 Model B 의 정보는 반올림 오차 수준", [] if g[4]["rho_B_0"] < 1e-12 else ["rho_B"], 1)
 said("4장의 다른 계산값", [("4 × 4 격자의 참 해에서는 $\\Lambda=6.08$이다", [("6.08", g[4].Lambda)]), ("76개", [("76", g[3].invisible_modes)])])
+print("--- 6.4절 (10), (11): 학습 길이의 점검")
+s4 = pd.read_csv(os.path.join(IC, "results", "stage4", "stage4_runs_1daae0a005.csv"))
+prep = pd.read_csv(os.path.join(IC, "results", "prep", "prep_long30k_c_checkpoints.csv")).set_index(["run", "adam"])
+err = lambda c: 100 * abs(c / 0.8 - 1)
+_, rows = table("6.7")
+pairs = []
+for r, k in zip(rows, ("B s0", "B s1", "A s0")):
+    pairs += [(f"{r[0]} 15k", r[1], err(prep.c_15000[k, "15k"])), (f"{r[0]} S2", r[2], err(prep.c_15000[k, "30k"])), (f"{r[0]} 30k", r[3], err(prep.c_30000[k, "30k"]))]
+compare("표 6.7의 칸", pairs)
+dc = {k: prep.c_30000[k, "30k"] - prep.c_15000[k, "15k"] for k in ("B s0", "B s1", "A s0")}
+got = [(prep.c_15000[k, "30k"] - prep.c_15000[k, "15k"]) / dc[k] for k in dc]
+sdB = exp["B"].c_raw.std()
+first = s4[(s4.layout_id == 0) & (s4.training_seed == 0) & (s4.design.isin(["independent", "convergence"]))]
+lag1 = {(n, m): (first[(first.sensor_count == n) & (first.model == m) & (first.budget == "full_lr1e-4")].c_raw.iloc[0] - first[(first.sensor_count == n) & (first.model == m) & (first.budget == "long30k")].c_raw.iloc[0]) for n in (4, 8, 12, 16, 24, 36) for m in "AB"}
+conv = pd.read_csv(os.path.join(IC, "results", "stage4", "stage4_conv_s0_table_1daae0a005.csv"))
+less = (conv.E_c15 - conv.E_c30).groupby([conv.sensor_count, conv.model]).median()
+a8 = conv[(conv.sensor_count == 8) & (conv.model == "A")].E_c15
+said("6.4절 (10), (11)의 문장", [
+    ("결과는 −0.0103과 −0.0118로, 기준의 3.5배와 4.0배였다", [("−0.0103", dc["B s0"]), ("−0.0118", dc["B s1"]), ("3.5", -dc["B s0"] / sdB), ("4.0", -dc["B s1"] / sdB)]),
+    ("30,000걸음으로 얻는 변화의 70 \\~ 79%를 얻었다", [("70", 100 * min(got)), ("79", 100 * max(got))]),
+    ("Model B의 4개(0.0119)와 8개(0.0161)뿐이었다. 12개 이상에서는 두 모델 모두 0.0021 이하였다",
+     [("0.0119", lag1[4, "B"]), ("0.0161", lag1[8, "B"]), ("0.0021", max(abs(v) for (n, m), v in lag1.items() if n >= 12))]),
+    ("40가지 비교 가운데 15가지가 기준을 넘었다. 오차가 줄어든 양은 중앙값으로 0.3 \\~ 1.6%p였다",
+     [("40", len(conv)), ("15", (conv.lag.abs() > 0.0058).sum()), ("0.3", less.min()), ("1.6", less.max())]),
+    ("센서 8개의 Model A는 배치에 따라 0.34%에서 33.2%까지 달랐다", [("0.34", a8.min()), ("33.2", a8.max())]),
+    ("남은 실행 시간이 약 164시간에서 304시간으로 늘어난다", []),
+])
+cdoc = open(os.path.join(IC, "4단계_conv_s0.md"), encoding="utf-8").read()
+bad = [] if sum(abs(v) > 0.0058 for v in lag1.values()) == 2 else ["첫 점검에서 넘은 수"]
+bad += [] if "163.5시간" in cdoc and "304.0시간" in cdoc and "학습 길이: (다)를 권장한다" in cdoc else ["시간 또는 권장안"]
+bad += [] if 0.0029 == round(sdB, 4) and abs(2 * sdB - 0.0058) < 1e-4 else ["기준값"]
+report("  기준을 넘은 첫 점검의 수 2, 남은 시간과 권장안의 기록, 기준값 0.0029 와 0.0058", bad, 3)
+
+print("--- 6.5절 (4단계 본 실험)")
+S2 = s4[s4.budget == "full_lr1e-4"]
+ind = S2[S2.design == "independent"]
+nes = pd.concat([S2[S2.design == "nested"], ind[ind.sensor_count == 36]])
+ns = [4, 8, 12, 16, 24, 36]
+bad = [] if len(ind) == 600 and (S2.design == "nested").sum() == 500 and (s4.budget == "long30k").sum() == 48 and len(s4) == 1148 else ["실행 수"]
+bad += [] if set(s4.convergence_status) == {"ok"} and (s4.BC_loss == 0).all() and (s4.c_raw > 0).all() else ["상태, 경계, 부호"]
+bad += [] if all((D.groupby(["sensor_count", "model", "layout_key"]).size() == 5).all() and (D.groupby(["sensor_count", "model"]).layout_key.nunique() == 10).all() for D in (ind, nes)) else ["배치 10 x seed 5"]
+bad += [] if set(s4.gpu_name) == {"NVIDIA GeForce RTX 2080"} and set(S2.lr_end) == {1e-4} and set(S2.epochs_adam) == {15000} and set(s4.c_warmup) == {2000} and set(s4.n_f) == {10000} else ["장치 또는 설정"]
+bad += [] if set(s4.data_seed) == {0} and set(s4.noise) == {0.01} and set(s3.data_seed) == {0} else ["잡음"]
+t4 = pd.read_csv(os.path.join(IC, "results", "stage4", "stage4_first_runs_1daae0a005.csv")).set_index("experiment_id").c_raw
+loc = s4.set_index("experiment_id").c_raw
+bad += [] if len(t4) == 24 and (t4 - loc[t4.index]).abs().max() <= 3e-5 else ["T4 와의 차이"]
+report("실행 수, 상태, 배치와 seed, 설정과 장치, 잡음, T4 와의 비교 24회", bad, 6)
+KEY = ["model", "sensor_count", "layout_key"]
+COLS = ["E_c", "relative_L2_error", "initial_displacement_error", "initial_velocity_error", "c_raw"]
+LI, LN = (D.groupby(KEY)[COLS].mean() for D in (ind, nes))
+_, rows = table("6.8")
+pairs = []
+for r in rows:
+    n = int(r[0])
+    for k, (L, m) in enumerate(((LI, "A"), (LI, "B"), (LN, "A"), (LN, "B")), 1):
+        if n == 36 and k > 2:
+            continue
+        v = L.loc[m, n].E_c
+        pairs += [(f"{n}개 {k}열 {nm}", t, x) for t, x, nm in zip(re.findall(r"[\d.]+", r[k]), (v.median(), v.min(), v.max()), ("중앙값", "최소", "최대"))]
+compare("표 6.8의 칸", pairs)
+_, rows = table("6.9")
+pairs = [(f"{r[0]}개 {c} {m}", r[k], LI.loc[m, int(r[0])][c].median()) for r in rows
+         for k, (c, m) in enumerate((("relative_L2_error", "A"), ("relative_L2_error", "B"), ("initial_displacement_error", "A"), ("initial_displacement_error", "B"), ("initial_velocity_error", "B")), 1)]
+compare("표 6.9의 칸", pairs)
+MED = {(d_, m, n): L.loc[m, n].E_c.median() for d_, L in (("i", LI), ("n", LN)) for m in "AB" for n in ns}
+low = {(d_, m, n): (L.loc[m, n].E_c < 5).sum() for d_, L in (("i", LI), ("n", LN)) for m in "AB" for n in ns}
+top3, top2 = LI.loc["A", 8].E_c.nlargest(3), LI.loc["B", 12].E_c.nlargest(2)
+gm = lambda m, n: 10 ** np.log10(LI.loc[m, n].E_c).mean()
+ratio = {n: (LI.loc["A", n].E_c / LI.loc["B", n].E_c).median() for n in ns}
+said("6.5절의 문장", [
+    ("(독립 배치 약 1/16, 포함 배치 약 1/23)", [("16", MED["i", "A", 4] / MED["i", "A", 8]), ("23", MED["n", "A", 4] / MED["n", "A", 8])]),
+    ("가장 크게 줄었다(약 1/22, 약 1/8)", [("22", MED["i", "B", 8] / MED["i", "B", 12]), ("8", MED["n", "B", 8] / MED["n", "B", 12])]),
+    ("Model A의 8개는 10개 가운데 7개만 5% 미만이고, 나머지 3개는 30 \\~ 36% 틀렸다", [("7", low["i", "A", 8]), ("30", top3.min()), ("36", top3.max())]),
+    ("Model B의 12개도 2개는 12%와 16% 틀렸다", [("12", top2.min()), ("16", top2.max())]),
+    ("4개에서 8개로 갈 때(약 1/9)와 8개에서 12개로 갈 때(약 1/8) 비슷하게 줄었다", [("9", gm("A", 4) / gm("A", 8)), ("8", gm("A", 8) / gm("A", 12))]),
+    ("(독립 배치에서 배치마다 구한 비의 중앙값 0.38 \\~ 0.49)", [("0.38", min(ratio[n] for n in ns[2:])), ("0.49", max(ratio[n] for n in ns[2:]))]),
+    ("Model A의 12개(0.55%)가 16개(0.97%)보다 작은 것은", [("0.55", MED["i", "A", 12]), ("0.97", MED["i", "A", 16])]),
+    ("두 값이 거의 같았다(0.92%와 0.93%)", [("0.92", MED["n", "A", 12]), ("0.93", MED["n", "A", 16])]),
+])
+bad = [] if max(v for (d_, m, n), v in MED.items() if n >= 12) < 2 else ["12개부터 2% 미만"]
+bad += [] if all(MED[d_, "A", n] < MED[d_, "B", n] for d_ in "in" for n in ns) else ["A 의 중앙값이 항상 작음"]
+for nm, D in (("독립", ind), ("포함", nes)):
+    g = D.groupby(["training_seed", "model", "sensor_count"]).E_c.median()
+    for sd in range(5):
+        for m, want_n in (("A", 8), ("B", 12)):
+            v = [g[sd, m, n] for n in ns]
+            bad += [] if ns[1 + int(np.argmax([v[i] / v[i + 1] for i in range(5)]))] == want_n else [f"{nm} seed {sd} {m}"]
+bad += [] if low["i", "B", 12] == 8 and all(0.005 < LI.loc["A", n].initial_velocity_error.median() < 0.015 for n in ns) else ["B 12개 또는 A 의 E_v"]
+bad += [] if all(MED_u > 1 for MED_u in (LI.loc["A", 4].relative_L2_error.median(), LI.loc["B", 4].relative_L2_error.median(), LI.loc["B", 8].relative_L2_error.median())) else ["파동장 1 초과"]
+report("  12개부터 중앙값 2% 미만, A 의 중앙값이 항상 작음, seed 마다 가장 크게 줄어드는 자리(두 설계 20가지), E_v, 파동장 오차", bad, 24)
+
+print("--- 6.6절")
+lay = LI.E_c
+MD = {m: {n: MED["i", m, n] for n in ns} for m in "AB"}
+mv = ind.assign(mv=ind.c_change_last_third.abs() > 0.0029).groupby(["model", "sensor_count"]).mv.sum()
+l30 = s4[(s4.budget == "long30k") & (s4.sensor_count == 8) & (s4.model == "B")]
+b8 = ind[(ind.training_seed == 0) & (ind.sensor_count == 8) & (ind.model == "B")]
+mis = ind[ind.sensor_count == 4].data_misfit_ratio
+LM = pd.read_csv(os.path.join(IC, "results", "math", "stage4_layout_math.csv"))
+rnd = LM[LM.design == "independent"].groupby("sensor_count").median(numeric_only=True)
+
+
+def knee(L, m):
+    """log10 E_c 에 꺾인 직선을 맞춘 자리 (8 ~ 24, 0.01 간격, 제곱합 최소)."""
+    n_ = np.concatenate([[n] * 10 for n in ns]).astype(float)
+    y_ = np.concatenate([np.log10(L.loc[m, n].E_c.to_numpy()) for n in ns])
+    best = (np.inf, None)
+    for t_ in np.round(np.arange(8, 24.001, 0.01), 2):
+        X = np.column_stack([np.ones_like(n_), n_, np.maximum(n_ - t_, 0)])
+        r_ = y_ - X @ np.linalg.lstsq(X, y_, rcond=None)[0]
+        best = min(best, (r_ @ r_, t_))
+    return best[1]
+
+
+KN = {(d_, m): knee(L, m) for d_, L in (("i", LI), ("n", LN)) for m in "AB"}
+said("6.6절의 문장", [
+    ("Model B가 50회 모두, Model A가 50회 중 33회였다", [("50", mv["B", 8]), ("33", mv["A", 8])]),
+    ("Model B의 8개 중앙값은 9.3%에서 8.3%로 줄었을 뿐이다", [("9.3", b8.E_c.median()), ("8.3", l30.E_c.median())]),
+    ("두 모델의 $L_{d}/\\sigma^{2}$은 0.70 \\~ 0.91이었다", [("0.70", mis.min()), ("0.91", mis.max())]),
+    ("그런데 파속은 중앙값으로 42% 틀렸다", [("42", MD["B"][4])]),
+    ("Model A의 8개(400개 중 255개, 64%)와 Model B의 12개(800개 중 484개, 61%)", [("255", rnd.rank_A[8]), ("64", rnd.rank_A[8] / 4), ("484", rnd.rank_B[12]), ("61", rnd.rank_B[12] / 8)]),
+    ("모형의 표준오차는 1.8%이지만 PINN의 오차는 38.7%이다", [("1.8", rnd["SE_A_0.01_pct"][4]), ("38.7", MD["A"][4])]),
+    ("Model B가 Model A의 1.17배(독립 배치)와 1.47배(포함 배치)였다", [("1.17", KN["i", "B"] / KN["i", "A"]), ("1.47", KN["n", "B"] / KN["n", "A"])]),
+])
+pde = ind[ind.model == "B"].groupby("sensor_count").PDE_loss.median()
+bad = [] if mv["A", 36] + mv["B", 36] == 0 else ["36개"]
+bad += [] if pde[4] < 0.5 * pde[36] else ["PDE 손실"]
+bad += [] if len(l30) == len(b8) == 10 and set(l30.layout_key) == set(b8.layout_key) and set(l30.training_seed) == {0} else ["30,000걸음의 짝"]
+report("  36개에서 표시가 붙은 실행 0, 4개 B 의 PDE 손실이 36개의 절반보다 작음, 30,000걸음 짝 10개", bad, 3)
+_, rows = table("6.10")
+pairs = []
+for r in rows:
+    n = int(r[0])
+    pairs += [(f"A {n}개 자료/미지수", r[1], 35 * n / 400), (f"B {n}개 자료/미지수", r[2], 44 * n / 800),
+              (f"A {n}개 표준오차", r[3], rnd["SE_A_0.01_pct"][n]), (f"B {n}개 표준오차", r[4], rnd["SE_B_0.01_pct"][n])]
+compare("표 6.10의 칸", pairs)
+
+print("--- 6.7절 (치우침)")
+ref = open(os.path.join(IC, "checks", "reference_wave_speed_out.txt"), encoding="utf-8").read()
+model_bias = {}
+for n, m, body in re.findall(r"(?m)^  (?:nested (\d+)개|36개 \([^)]*\)) ([AB]): PINN(.*(?:\n      .*)+)", ref):
+    model_bias[int(n or 36), m] = float(re.search(r"모드 모형, alpha 0\.01: ([+-][\d.]+)", body)[1])
+_, rows = table("6.11")
+pairs = []
+for r in rows:
+    n = int(r[0])
+    for k, m in ((1, "A"), (3, "B")):
+        pairs.append((f"{n}개 {m} PINN", r[k], 100 * (LN.loc[m, n].c_raw / 0.8 - 1).median()))
+        if r[k + 1]:
+            pairs.append((f"{n}개 {m} 모드 모형", r[k + 1], model_bias[n, m]))
+compare("표 6.11의 칸", pairs)
+many = S2[S2.sensor_count >= 16]
+long12 = s4[(s4.budget == "long30k") & (s4.sensor_count >= 12)]
+logs = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(IC, "results", "stage4", "stage4_*_s[0-4]_c_log500_*.csv"))) if "conv" not in f])
+cc = [c for c in logs.columns if re.fullmatch(r"c\d+", c) and int(c[1:]) >= 2500]
+lg = logs[logs.sensor_count >= 16]
+back = ((lg[cc].min(axis=1) < 0.8) & (lg.c15000 > lg[cc].min(axis=1)) & (lg.c15000 < 0.8)).mean()
+G = nes.assign(s=nes.layout_key.str.extract(r"_[SL](\d+)$")[0].astype(int)).groupby(["model", "s", "sensor_count"])
+mu, sd = G[COLS].mean(), G[COLS].std()
+cnt = {}
+for col in COLS[:3]:
+    up = over = down_c = 0
+    for m in "AB":
+        for k in range(10):
+            for a_, b_ in zip(ns, ns[1:]):
+                d_ = mu[col][m, k, b_] - mu[col][m, k, a_]
+                hit = d_ > math.sqrt((sd[col][m, k, a_] ** 2 + sd[col][m, k, b_] ** 2) / 2)
+                up += d_ > 0
+                over += hit
+                down_c += hit and mu.c_raw[m, k, b_] < min(0.8, mu.c_raw[m, k, a_])
+    cnt[col] = (up, over, down_c)
+said("6.7절의 문장", [
+    ("센서 16개 이상의 500회 가운데 466회에서 $\\hat{c}<0.8$이었다", [("500", len(many)), ("466", (many.c_raw < 0.8).sum())]),
+    ("가장 잘 맞는 파속도 0.7997이다", [("0.7997", float(re.search(r"가장 잘 맞는 c = ([\d.]+)", ref)[1]))]),
+    ("그 가운데 20곳에서 파속의 평균 오차가 커졌고, 13곳은 seed에 따른 흔들림보다 크게 커졌다", [("20", cnt["E_c"][0]), ("13", cnt["E_c"][1])]),
+    ("실제 치우침(Model A −0.44%, Model B −1.00%)", [("−0.44", 100 * (LN.loc["A", 36].c_raw / 0.8 - 1).median()), ("−1.00", 100 * (LN.loc["B", 36].c_raw / 0.8 - 1).median())]),
+])
+bad = [] if len(long12) == 8 and (long12.c_raw < 0.8).all() else ["30,000걸음 여덟 실행"]
+bad += [] if back > 0.75 else [f"지나쳤다가 올라오는 실행 {back:.2f}"]
+bad += [] if cnt["E_c"][2] == 13 else ["13곳 모두 0.8 아래로"]
+bad += [] if cnt["relative_L2_error"][1] == cnt["initial_displacement_error"][1] == 0 else ["파동장, 초기 변위"]
+bad += [] if all(abs(model_bias[n, "A"]) < 0.1 for n in ns[2:]) and abs(model_bias[36, "B"]) < 0.1 else ["모드 모형 0.1% 미만"]
+bad += [] if (np.diff([LN.loc[m, n].relative_L2_error.median() for m in "AB" for n in ns]).reshape(-1)[[0, 1, 2, 3, 4, 6, 7, 8, 9, 10]] < 0).all() else ["파동장 중앙값"]
+report(f"  30,000걸음 8회 모두 0.8 아래, 0.8 을 지나쳤다가 올라오는 중에 끝난 실행 {100 * back:.0f}%, 13곳의 파속, 파동장과 초기 변위 0곳, 모드 모형, 파동장 중앙값", bad, 6)
+
+print("--- 6.8절 (예측 P1 ~ P6. 원자료에서 다시 계산하고, 구간은 checks/stage4_predictions_out.txt 와 비교)")
+pout = open(os.path.join(IC, "checks", "stage4_predictions_out.txt"), encoding="utf-8").read()
+AB = {n: (LI.loc["A", n].E_c - LI.loc["B", n].E_c).median() for n in ns}
+iqr = {(m, n): np.subtract(*np.percentile(LI.loc[m, n].E_c, [75, 25])) for m in "AB" for n in ns}
+info_ = {(m, r.layout_key): r[f"I_{m}_0.01"] for _, r in LM.iterrows() for m in "AB"}
+
+
+def pooled(value, models):
+    """개수(와 모델) 안의 순위로 바꾸어 합친 상관."""
+    xs, ys = [], []
+    for m in models:
+        for n in ns:
+            v = value.loc[m, n]
+            xs += list(stats.rankdata([info_[m, k] for k in v.index]))
+            ys += list(stats.rankdata(v.to_numpy()))
+    return np.corrcoef(xs, ys)[0, 1]
+
+
+move = ind.assign(mv=ind.c_change_last_third.abs()).groupby(KEY).mv.mean()
+P5 = {m: pooled(lay, m) for m in "AB"}
+P6 = {k: pooled(move, k) for k in ("AB", "A", "B")}
+ci = lambda head: tuple(map(float, re.search(head + r"[^\n]*?95% 구간 \[([+-][\d.]+), ([+-][\d.]+)\]", pout).groups()))
+c2 = ci(re.escape("D = tau_B - tau_A (n): +1.97,"))
+cA, cB = ci(r"A, alpha 0\.01: 개수마다"), ci(r"B, alpha 0\.01: 개수마다")
+c6 = ci(r"12칸 합친 상관")
+nestedB = pooled(LN.E_c.rename(index=lambda x: x), "B") if all(("B", k) in info_ for k in LN.loc["B"].index.get_level_values(1)) else float("nan")
+said("표 6.12와 6.8절의 문장", [
+    ("100곳 가운데 13곳에서 seed의 흔들림보다 크게 커졌다", [("13", cnt["E_c"][1])]),
+    ("꺾이는 곳이 A 11.28개, B 13.25개. 차이 1.97 (0.00 \\~ 8.14)", [("11.28", KN["i", "A"]), ("13.25", KN["i", "B"]), ("1.97", KN["i", "B"] - KN["i", "A"]), ("0.00", c2[0]), ("8.14", c2[1])]),
+    ("차이의 중앙값이 8개에서 −8.68%p, 36개에서 −0.57%p", [("−8.68", AB[8]), ("−0.57", AB[36])]),
+    ("8개에서 A 22.35, B 21.98%p, 36개에서 0.14, 0.43%p", [("22.35", iqr["A", 8]), ("21.98", iqr["B", 8]), ("0.14", iqr["A", 36]), ("0.43", iqr["B", 36])]),
+    ("순위 상관 A −0.13 (−0.38 \\~ 0.15), B −0.22 (−0.47 \\~ 0.07)", [("−0.13", P5["A"]), ("−0.38", cA[0]), ("0.15", cA[1]), ("−0.22", P5["B"]), ("−0.47", cB[0]), ("0.07", cB[1])]),
+    ("순위 상관 −0.24 (−0.40 \\~ −0.05)", [("−0.24", P6["AB"]), ("−0.40", c6[0]), ("−0.05", c6[1])]),
+    ("12개와 24개(모두 −0.58%p)", [("−0.58", AB[12]), ("−0.58", AB[24])]),
+    ("36개에서도 Model A의 오차는 Model B의 0.38배이므로", [("0.38", ratio[36])]),
+    ("P4의 네 조건이 모두 맞는 것은 35%였다", [("35", float(re.search(r"넷 다 ([\d.]+)%", pout)[1]))]),
+    ("(Model A만 −0.39, Model B만 −0.10)", [("−0.39", P6["A"]), ("−0.10", P6["B"])]),
+    ("포함 배치의 Model B에서는 −0.39로 더 뚜렷했으나", [("−0.39", nestedB)]),
+])
+bad = [] if max(ns, key=lambda n: abs(AB[n])) == 8 and min(ns, key=lambda n: abs(AB[n])) == 36 else ["P3"]
+bad += [] if all(max(ns, key=lambda n: iqr[m, n]) == 8 and min(ns, key=lambda n: iqr[m, n]) == 36 for m in "AB") else ["P4"]
+bad += [] if 8 < KN["i", "A"] < 12 < KN["i", "B"] < 16 else ["P2 의 자리"]
+one = [(knee(D[D.training_seed == sd].groupby(KEY)[COLS].mean(), "B") > knee(D[D.training_seed == sd].groupby(KEY)[COLS].mean(), "A")) for D in (ind, nes) for sd in range(5)]
+bad += [] if all(one) else ["seed 마다의 P2"]
+bad += [] if re.search(r"P6: 98\.75% 구간 \[-0\.445, \+0\.010\]", pout) else ["넓힌 구간"]
+report("  P3, P4 의 가장 큰 개수와 작은 개수, P2 의 자리, seed 마다의 P2 (10가지), 넓힌 P6 구간", bad, 14)
+pre = open(os.path.join(IC, "4단계_배치수학지표.md"), encoding="utf-8").read()
+norm = lambda t: re.sub(r"\s+", " ", t.replace("\\~", "~").replace("$", "").replace("`", ""))
+_, rows = table("6.12")
+bad = []
+for r in rows:
+    num, txt = r[0].split(". ", 1)
+    if f"| {num} | {norm(txt)}" not in norm(pre):
+        bad.append(num)
+report("  예측의 문구가 사전 기록과 같음 (P1 의 괄호와 P6 의 둘째 문장만 줄임)", bad, len(rows))
+syn = open(os.path.join(IC, "4단계_종합.md"), encoding="utf-8").read()
+verdict = {f"P{k}": v for k, v in re.findall(r"\| P(\d)\. [^|]*\| \*\*([^*]+)\*\*", syn)}
+report("  판정이 종합 문서와 같음", [r[0][:2] for r in rows if verdict[r[0][:2]] not in r[1].replace(" (약함)", "")], len(rows))
+print("--- 6.9절")
+said("6.9절의 문장", [("(평균 0.38%와 3.09%)", [("0.38", exp["A"].E_c.mean()), ("3.09", exp["B"].E_c.mean())])])
+
 print(f"\n통과 {n_ok}건, 실패 {n_bad}건")
 sys.exit(n_bad > 0)
