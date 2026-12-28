@@ -1,4 +1,4 @@
-"""연구보고서의 그림 6.1, 6.2, 6.3, 6.5 를 저장된 기록에서 만든다. 학습은 하지 않는다.
+"""연구보고서의 그림 6.1, 6.2, 6.3, 6.5, 6.6 을 저장된 기록에서 만든다. 학습은 하지 않는다.
 
 그림 6.1: 2단계 노트북(git 커밋 3291be2)의 로그. 500걸음마다 출력된 파속 (소수 넷째 자리).
 그림 6.2: 3단계 노트북이 그린 figures/stage3/stage3_c_history.png 에서 지수 매개변수화의 두 칸을 잘라, 축과 글자만 다시 쓴다.
@@ -6,6 +6,7 @@
 그림 6.3: 3단계 결과 CSV 의 지수 매개변수화 10회 (학습 seed 5개 x 두 모델).
 그림 6.5: 4단계 결과 CSV 의 독립 배치 실험 600회 (센서 개수 6 x 배치 10 x 학습 seed 5 x 두 모델). 배치마다 seed 5개의 평균을 쓴다.
          오른쪽 칸의 가로축은 (센서 하나의 독립 방향 수 x 센서 수) / 미지수의 수이다. 방향 수 35, 44 는 checks/check_formulas.py 가 계산한다.
+그림 6.6: 4단계 결과 CSV 의 포함 배치(nested) 실험 500회와, 36개의 값으로 쓰는 독립 배치 100회. 계열마다 seed 5개의 평균을 쓴다.
 노트북이 만든 원래 그림은 docs/ic_layout/figures/ 에 그대로 있다. 여기서는 보고서의 기호와 크기에 맞추어 다시 그리기만 한다.
 
 실행: python3 src/figures.py  (한글 글꼴이 필요하다. 다른 글꼴을 쓰려면 KFONT=글꼴파일.ttf)
@@ -164,10 +165,40 @@ def fig_sensor_count():
     fig.savefig(os.path.join(OUT, "fig6_5_sensor_count.png"))
 
 
+def fig_nested():
+    d = pd.read_csv(os.path.join(IC, "results", "stage4", "stage4_runs_1daae0a005.csv"))
+    d = d[d.budget == "full_lr1e-4"]
+    d = d[(d.design == "nested") | ((d.design == "independent") & (d.sensor_count == 36))]
+    assert len(d) == 600
+    d = d.assign(series=d.layout_key.str.extract(r"_[SL](\d+)$")[0].astype(int))
+    g = d.groupby(["model", "series", "sensor_count"])[["E_c", "relative_L2_error"]].mean()
+    counts = sorted(d.sensor_count.unique())
+    fig, axes = plt.subplots(2, 2, figsize=(6.1, 4.5), sharex=True, sharey="row", layout="constrained")
+    for j, (model, color, mk) in enumerate((("A", A_COLOR, "o"), ("B", B_COLOR, "s"))):
+        for i, (col, name) in enumerate((("E_c", "파속 오차 $E_{c}$ (%)"), ("relative_L2_error", "파동장 오차 $E_{u}$"))):
+            ax, w = axes[i, j], g.loc[model][col].unstack()
+            for _, y in w.iterrows():
+                ax.plot(counts, y[counts], color=color, lw=0.9, alpha=0.38, zorder=2)
+            ax.plot(counts, w.median()[counts], color=color, lw=2.2, marker=mk, ms=5.5, mec="white", mew=0.7, zorder=3)
+            ax.set(xscale="log", yscale="log", xlim=(3.5, 41))
+            ax.set_xticks(counts, [str(n) for n in counts])
+            ax.set_yticks(*(([0.1, 1, 10], ["0.1", "1", "10"]) if i == 0 else ([0.1, 0.2, 0.5, 1, 2], ["0.1", "0.2", "0.5", "1", "2"])))
+            ax.set_ylim(*((0.03, 90) if i == 0 else (0.09, 2.2)))
+            ax.minorticks_off()
+            if j == 0:
+                ax.set_ylabel(name)
+            if i == 0:
+                ax.set_title(f"Model {model}", fontsize=10)
+            else:
+                ax.set_xlabel("센서 수 (로그 눈금)")
+    fig.savefig(os.path.join(OUT, "fig6_6_nested.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     fig_c_history()
     fig_c_history_stage3()
     fig_pairs()
     fig_sensor_count()
+    fig_nested()
     print("글꼴:", family, "| 만든 그림:", ", ".join(sorted(os.listdir(OUT))))
