@@ -278,12 +278,21 @@
 - 사전 등록한 예측 P1~P6과 확인 방법은 보고서 8장에 있다. 첫 묶음(L0, seed 0)만 본 상태에서 적었다. P6은 수학 절 초안 3.4절을 쓰며 같은 날 더했다. 판정은 [4단계_종합.md](4단계_종합.md)에 있다(2026-12-28).
 - 이 값은 PINN 오차의 하한이 아니다. 첫 묶음에서 B 12개 L0의 PINN 오차(0.85%)가 이 모형의 SE(3.1%, α=1e-2)보다 작았다 [참고].
 
-## 4단계 뒤에 할 비교 실행: 파속을 처음에 고정하는 효과 (2026-12-25 계획, 대기)
+## 4단계 뒤의 비교 실행: 파속을 처음에 고정하는 효과 (2026-12-25 계획, 2026-12-28 실행)
 
-- 계획: [4단계뒤_파속고정_비교계획.md](4단계뒤_파속고정_비교계획.md). 비교하는 값, 판정 기준, 예상을 실행 전에 적었다.
-- 사용자 결정(2026-12-25): "비교 실행 2회 4단계 끝난 뒤 계획에 넣어줘"
-- 할 일: `random16_L0`(센서 16개), seed 0, S2 설정에서 $c$를 처음부터 함께 학습하는 실행 2회(Model A, B). 처음 2,000걸음 동안 $c$를 고정한 기준 실행은 4단계에 이미 있다. 두 실행을 함께 돌리면 약 13분이다.
-- 시기: 4단계 결과를 검토한 뒤, 5단계를 시작하기 전. **4단계가 도는 동안에는 시작하지 않고, 본 노트북과 `run_local.py`도 고치지 않는다.** 4단계의 검토와 P1~P6의 판정은 2026-12-28에 끝났다. 시작하기 전에 사용자에게 묻는다.
+- 계획과 결과: [4단계뒤_파속고정_비교계획.md](4단계뒤_파속고정_비교계획.md)(결과는 9장). 비교하는 값, 판정 기준, 예상은 실행 전에 적었다.
+- 사용자 결정: "비교 실행 2회 4단계 끝난 뒤 계획에 넣어줘"(2026-12-25), 5단계보다 먼저 돌리기로 함(2026-12-28)
+- 한 일 [확인]
+  - `random16_L0`(센서 16개), seed 0, S2 설정에서 $c$를 처음부터 함께 학습했다(Model A, B 1회씩). 처음 2,000걸음 동안 $c$를 고정한 4단계의 실행과 견주었다.
+  - 스크립트는 `local/run_nofix.py`, 결과 폴더는 `C:\PINNS\pinn_ic_layout_nofix`다. 노트북 파일과 4단계의 결과는 그대로다.
+  - 먼저 고정 설정을 2,500걸음까지 다시 돌려, 4단계의 기록과 차이가 0인 것을 보았다.
+- 결과 [계산]
+  - **고정하지 않으면 15,000걸음의 파속이 더 작았고, 참값 0.8에서 더 멀었다.** A 0.7925 → 0.7749, B 0.7757 → 0.7120이다. 둘 다 미리 정한 기준 0.0058을 넘는다.
+  - 파속의 오차는 A 0.94% → 3.13%, B 3.03% → 11.00%다.
+  - 두 새 실행의 $c$는 아직 움직이는 중이다. 그래서 "15,000걸음에서의 차이"로만 쓴다.
+  - 기존 메모의 "$c$가 0 쪽으로 빠진다"는 나타나지 않았다. 최솟값은 A 0.676, B 0.666이다.
+  - 예상 N1 ~ N3은 모두 맞았다.
+- 한계: 배치 하나, seed 하나, 모델마다 1회다. 다른 배치에서도 그런지는 모른다. 학습 설정은 바꾸지 않는다.
 
 ## 4단계 30,000회 점검 2: conv_s0 (2026-12-20~21 노트북 작성, 2026-12-22 로컬 실행)
 
@@ -763,6 +772,7 @@
   - 본 실험 묶음 검토의 그림(`checks/stage4_main_review.py`의 `--fig`가 그림. seed 1부터는 `--seed 1`처럼 seed를 더한다): `stage4_ind_s0_Ec_vs_count.png`, `stage4_ind_s1_Ec_vs_count.png`, `stage4_ind_s2_Ec_vs_count.png`, `stage4_ind_s3_Ec_vs_count.png`, `stage4_ind_s4_Ec_vs_count.png`(개수별 $E_c$와 A−B), `stage4_ind_s0_s1_c_error.png`(같은 배치의 $c$ 오차를 seed 0과 1에서 비교), `stage4_ind_s0_s2_c_by_layout.png`, `stage4_ind_s0_s3_c_by_layout.png`, `stage4_ind_s0_s4_c_by_layout.png`(배치마다 seed 0~2, seed 0~3, seed 0~4의 $c$ 오차)
   - nested 묶음의 그림(`checks/stage4_nested_review.py`의 `--fig`): `stage4_nested_s0_Ec_vs_count.png`, `stage4_nested_s1_Ec_vs_count.png`, `stage4_nested_s2_Ec_vs_count.png`, `stage4_nested_s3_Ec_vs_count.png`, `stage4_nested_s4_Ec_vs_count.png`(계열마다의 $E_c$와 부호 있는 오차. 같은 개수의 독립 배치도 함께 그림), `stage4_nested_s0_s1_c_by_series.png`, `stage4_nested_s0_s2_c_by_series.png`, `stage4_nested_s0_s3_c_by_series.png`, `stage4_nested_s0_s4_c_by_series.png`(계열마다 seed 0과 1, seed 0~2, seed 0~3, seed 0~4의 $c$ 오차)
   - P1~P6 판정의 그림(`checks/stage4_predictions.py`의 `--fig`): `stage4_predictions_p1_p4.png`, `stage4_predictions_p5_p6.png`
+- `figures/nofix/nofix_c_history.png`: 파속을 처음에 고정한 학습과 고정하지 않은 학습의 $c$(4단계뒤_파속고정_비교계획.md 9장)
 - `results/stage4/`
   - T4 첫 묶음에서 Cell 14가 출력한 CSV 2개(결과 24행 `stage4_first_runs_1daae0a005.csv`, Adam 500걸음마다의 $c$ `stage4_first_c_log500_1daae0a005.csv`). 그대로 옮겼다.
   - 로컬 PC의 출력(2026-12-22~27). 그대로 옮겼다. JSON 두 개만 cp949에서 UTF-8로 바꿨다(위 "로컬 실행").
@@ -777,7 +787,9 @@
     - `local_logs/`: 실행 로그 47개(첫 묶음과 `conv_s0` 3개, `ind_s0`, `ind_s3`, `nested_s3`의 프로세스별 4개와 분석 1개씩, `ind_s1`과 `ind_s2`의 프로세스별 6개와 분석 1개씩, `ind_s4`, `nested_s0`~`nested_s2`, `nested_s4`의 프로세스별 2개와 분석 1개씩). `ref_check/`: Cell 11의 기준 실행 비교(JSON, CSV)
     - `two_proc_test/`: 프로세스 2개 시험(2026-12-22)의 로그 2개와 결과 4행(`results_2proc_test.csv`). 본 실험 결과가 아니다(같은 실행을 별도 폴더에서 다시 돌림).
   - 학습 기록(`histories/*.npz`)과 zip은 결과 폴더(`C:\PINNS\pinn_ic_layout`)에만 있다.
-- `local/`: 로컬 실행 스크립트 `run_local.py`(2026-12-22 프로세스 나누기 `--worker`와 시험용 `--only`를 더함), 남은 묶음을 이어서 돌리는 `run_rest_stage4.ps1`(2026-12-24), 패키지 목록 `requirements-local.txt`(로컬실행.md), 로컬 세션에 처음 붙여 넣는 글 `로컬세션_시작프롬프트.md`
+- `results/nofix/`: 파속 고정 비교 실행의 결과(2026-12-28). 4단계의 실행과 섞지 않는다(설정 해시 `32be5a43e9`).
+  - `nofix_runs.csv`(새 실행 2행), `nofix_history.csv`(네 학습의 기록, 10걸음마다), `check_A.json`과 `check_B.json`(먼저 한 확인), `local_logs/`(실행 로그 4개)
+- `local/`: 로컬 실행 스크립트 `run_local.py`(2026-12-22 프로세스 나누기 `--worker`와 시험용 `--only`를 더함), 남은 묶음을 이어서 돌리는 `run_rest_stage4.ps1`(2026-12-24), 파속 고정 비교 실행 `run_nofix.py`(2026-12-28), 패키지 목록 `requirements-local.txt`(로컬실행.md), 로컬 세션에 처음 붙여 넣는 글 `로컬세션_시작프롬프트.md`
 - `연구지시서.md`: 이 연구의 지시서와 정직성 규칙 원문(2026-12-21 저장소에 추가)
 - `figures/math/`: 4단계 배치의 수학 지표 그림 2장(정보로 본 SE 대 개수, 관측 행렬의 랭크 대 개수). PINN 결과가 아니다.
 - `results/math/stage4_layout_math.csv`: 4단계 배치 124행의 수학 지표(4단계_배치수학지표.md 10장에 열 설명). PINN 결과가 아니다.
@@ -802,6 +814,7 @@
   - `stage4_predictions.py`: 사전 등록한 예측 P1~P6을 4단계_종합.md 1장의 방법으로 판정한다(학습 없음, 약 25초). `--export`는 배치마다 모은 표를, `--fig`는 그림을 만든다. 출력은 `stage4_predictions_out.txt`.
   - `reference_wave_speed.py`: 정답 자료와 PINN이 본 자료 자체가 가리키는 $c$를 모드 모형으로 구한다(4단계_종합.md 3.2절). 노트북 Cell 1~3만 실행하고 학습은 없다(CPU 약 1분). 출력은 `reference_wave_speed_out.txt`.
   - `stage5_counts_basis.py`: 5단계 센서 개수를 고를 때 볼 값(곡선, 예산 민감 표시, 찾을 수 있는 가장 작은 차이, 시간)을 4단계 결과로 계산한다(학습 없음, 몇 초). 출력은 `stage5_counts_basis_out.txt`.
+  - `nofix_compare.py`: 파속을 처음에 고정한 학습과 처음부터 함께 학습한 실행을 비교한다(4단계뒤_파속고정_비교계획.md 3 ~ 5장의 기준). 학습 없음, 몇 초. `--export`는 로컬 결과 폴더에서 `results/nofix/`의 CSV 2개를, `--fig`는 그림을 만든다. 출력은 `nofix_compare_out.txt`.
   - `prep_summary.py`: 준비 시험 보고서의 수치를 저장된 노트북 출력과 결과 CSV에서 다시 계산한다(학습 없음, 몇 초). 옮긴 CSV가 노트북 출력과 같은지, pandas 읽기 오차, 학습률 일정이 같은지도 본다. 출력은 `prep_summary_out.txt`.
   - `layout_math_indicators.py`: 4단계 배치의 수학 지표(4단계_배치수학지표.md). 노트북 Cell 1~3만 실행하고 학습은 없다(CPU 약 1분). 출력은 `layout_math_indicators_out.txt`, 결과는 `../results/math/stage4_layout_math.csv`다.
   - `layout_math_figures.py`: 위 CSV로 그림 2장(`../figures/math/`)을 그린다(계산 없음).

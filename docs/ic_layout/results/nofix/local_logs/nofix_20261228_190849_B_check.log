@@ -1,0 +1,49 @@
+[시작] 2026-12-28T19:08:52 | Model B, check | 로그 C:\PINNS\pinn_ic_layout_nofix\local_logs\nofix_20261228_190849_B_check.log | pid 21072
+[환경] {"python": "3.13.17", "platform": "Windows-10-10.0.19045-SP0", "torch": "2.14.1+cu130", "cuda_available": true, "torch_cuda": "13.0", "gpu": "NVIDIA GeForce RTX 2080", "gpu_memory_GB": 8.6, "numpy": "2.4.6", "pandas": "3.1.2", "scipy": "1.18.1", "matplotlib": "3.11.2"}
+[Cell 1 에서 바꾼 줄]
+  USE_DRIVE = True  ->  USE_DRIVE = False
+  LOCAL_DIR = "pinn_ic_layout"  ->  LOCAL_DIR = 'C:\\PINNS\\pinn_ic_layout_nofix'
+  RUN_EXPERIMENTS = True  ->  RUN_EXPERIMENTS = False
+device: cuda (NVIDIA GeForce RTX 2080) | torch 2.14.1+cu130 | numpy 2.4.6 | python 3.13.17
+저장 폴더: C:\PINNS\pinn_ic_layout_nofix | STAGE = 4
+정답 FDM: nx=201, nt=400, c dt/h=0.400, 0.10s, 최대 진폭 1.0000
+초기 속도 정규화 분모 c_true * RMS|grad u0| = 2.0880
+배치 291개 생성 (7.8s). 2 ~ 3단계 고정 배치: grid16 = (0.10, 0.10), (0.37, 0.10), (0.63, 0.10), (0.90, 0.10) ...
+<Cell 3>:195: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+4단계 묶음 (학습 길이 full_lr1e-4: Adam 15000회, 학습률 0.001 -> 0.0001). 이번에는 'conv_s0' 까지 돌린다
+     first        24회  T4 약   5.6시간 (누적    5.6시간)
+  -> conv_s0      36회  T4 약  11.1시간 (누적   16.7시간)
+     ind_s0      108회  T4 약  17.3시간 (누적   34.0시간)
+     ind_s1      120회  T4 약  19.2시간 (누적   53.3시간)
+     ind_s2      120회  T4 약  19.2시간 (누적   72.5시간)
+     ind_s3      120회  T4 약  19.2시간 (누적   91.7시간)
+     ind_s4      120회  T4 약  19.2시간 (누적  111.0시간)
+     nested_s0   100회  T4 약  16.0시간 (누적  127.0시간)
+     nested_s1   100회  T4 약  16.0시간 (누적  143.0시간)
+     nested_s2   100회  T4 약  16.0시간 (누적  159.1시간)
+     nested_s3   100회  T4 약  16.0시간 (누적  175.1시간)
+     nested_s4   100회  T4 약  16.0시간 (누적  191.1시간)
+4단계 실행 목록: 이번 60개 / 전체 1148개, 이번 것 T4 예상 약 1002분 (16.7시간, 이미 끝난 실행 포함) | 설정 해시 1daae0a005
+저장: config.json, layouts.json (291개 배치)
+PINN 파라미터 수: 24961
+results.csv: C:\PINNS\pinn_ic_layout_nofix\results.csv (아직 없음)
+고정 평가점: PDE 10000개, 초기조건 2000개, 경계 8484개 (seed 12345)
+RUN_EXPERIMENTS = False: 학습을 건너뜁니다.
+
+[기준] random16_L0_nz0.01_ds0_s0_B_exp_full_lr1e-4 | 설정 해시 1daae0a005
+[새 실행] random16_L0_nz0.01_ds0_s0_B_exp_full_lr1e-4_cw0 | 설정 해시 32be5a43e9
+  다른 값: experiment_id: 'random16_L0_nz0.01_ds0_s0_B_exp_full_lr1e-4' -> 'random16_L0_nz0.01_ds0_s0_B_exp_full_lr1e-4_cw0'
+  다른 값: run_label: 'S4-independent' -> 'nofix'
+  다른 값: note: '첫 묶음 (본 실험)' -> 'c 를 처음부터 함께 학습 (고정 0걸음)'
+  다른 값: design: 'independent' -> 'nofix'
+  다른 값: c_warmup: 2000 -> 0
+  다른 값: block: 'first' -> None
+  Adam     0/15000 | Total 3.711e-02 | PDE 2.456e-03 | Data 1.255e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.657e-03 | PDE 1.637e-04 | Data 3.020e-03 | v0 0.00e+00 | c +1.3000 | 21s, 남은 약 10.0분
+  Adam  1000/15000 | Total 3.930e-03 | PDE 1.434e-04 | Data 2.496e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.6분
+  Adam  1500/15000 | Total 3.693e-03 | PDE 1.390e-04 | Data 2.303e-03 | v0 0.00e+00 | c +1.3000 | 62s, 남은 약 9.2분
+  Adam  2000/15000 | Total 3.489e-03 | PDE 1.284e-04 | Data 2.204e-03 | v0 0.00e+00 | c +1.2952 | 82s, 남은 약 8.8분
+
+[확인] 2,500걸음까지 기록 6가지의 가장 큰 차이: total 0, pde 0, data 0, u0 0, v0 0, c 0
+[확인] c: {2000: '1.3000', 2500: '0.9012'} | 계획의 기준값 {2000: '1.3000', 2500: '0.9012'} | 모두 같음
+[끝] 2026-12-28T19:10:58 -> C:\PINNS\pinn_ic_layout_nofix\check_B.json

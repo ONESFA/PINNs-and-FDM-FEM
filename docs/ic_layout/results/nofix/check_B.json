@@ -1,0 +1,25 @@
+{
+ "model": "B",
+ "experiment_id": "random16_L0_nz0.01_ds0_s0_B_exp_full_lr1e-4",
+ "steps": 2500,
+ "max_abs_diff": {
+  "total": 0.0,
+  "pde": 0.0,
+  "data": 0.0,
+  "u0": 0.0,
+  "v0": 0.0,
+  "c": 0.0
+ },
+ "c": {
+  "2000": "1.3000",
+  "2500": "0.9012"
+ },
+ "plan": {
+  "2000": "1.3000",
+  "2500": "0.9012"
+ },
+ "same": true,
+ "gpu_name": "NVIDIA GeForce RTX 2080",
+ "torch_version": "2.14.1+cu130",
+ "timestamp": "2026-12-28T19:10:58"
+}
