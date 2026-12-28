@@ -26,9 +26,16 @@ notebooks/PINNS_inverse_ic_layout.ipynb 의 코드 셀 1 ~ 14 를 차례로 실�
   - Cell 12 ~ 14 (분석과 저장)는 건너뛴다. 학습 설정과 계산은 프로세스 하나로 돌릴 때와 같다 (노트북 셀을 바꾸지 않는다).
   - 기준 실행(Cell 11)이 필요한 환경이면, 그 결과가 이미 있어야 시작한다 (여러 프로세스가 함께 돌리지 않도록).
   --only ID,ID,... 는 시험용이다: 이 experiment_id 들만 돌고 Cell 12 ~ 14 는 건너뛴다.
+
+5단계 (배치 유형 실험, 2026-12-28 에 더함. --stage5 개수,개수,...)
+  python docs/ic_layout/local/run_local.py --out D:/pinn_ic_layout --stage5 8,12,24 --seeds 0 --worker 1/2
+  - Cell 1 에서 STAGE = 4 -> 5, STAGE5_COUNTS = None -> [8, 12, 24] 를 더 바꾼다. 학습 설정과 설정 해시(1daae0a005)는 4단계와 같다.
+  - --seeds 는 이번에 돌 학습 seed 다 (묶음 하나 = 학습 seed 하나). 5단계의 학습은 노트북 Cell 12 에 있어서 Cell 12 까지 돌린다.
+  - 무작위 배치(random)는 4단계의 실행을 함께 쓴다. 그 실행이 results.csv 에 모두 있고 GPU 와 torch 가 지금과 같아야 시작한다.
 자세한 순서: docs/ic_layout/로컬실행.md
 """
 import argparse
+import csv
 import datetime
 import json
 import os
@@ -58,6 +65,7 @@ SMOKE_MARK = ".smoke_folder"   # --smoke 가 만든 폴더 표시. --smoke --wor
 # --worker 의 몫 나누기에만 쓰는 실행 한 번의 예상 시간 [분]. 학습과 결과에는 영향이 없다.
 # 이 컴퓨터(RTX 2080, 프로세스 1개)의 4단계 측정 평균: S2 는 첫 묶음 A/B 6회씩, long30k 는 첫 묶음과 conv_s0 A/B 24회씩.
 # 여기에 없는 학습 길이는 노트북의 EST_MIN (T4) 을 쓴다
+STAGE4_HASH = "1daae0a005"   # 4단계의 설정 해시. 5단계도 같아야 무작위 배치의 실행을 함께 쓸 수 있다
 SPLIT_MIN = {("full_lr1e-4", "A"): 9.64, ("full_lr1e-4", "B"): 8.40, ("long30k", "A"): 18.52, ("long30k", "B"): 16.16}
 
 
@@ -150,9 +158,25 @@ def check_ref_ready(ns):
     print(f"[기준 실행] 결과 파일 있음: {path}")
 
 
-def pick_specs(ns, worker, only, tag):
-    """--only 와 --worker 에 따라 이번 프로세스가 돌 실행 목록을 고른다 (Cell 11 이 돌기 직전의 SPECS 에서)."""
+def check_stage5_ready(ns):
+    """5단계는 무작위 배치의 실행을 4단계와 함께 쓴다. 그 실행이 모두 끝나 있고, GPU 와 torch 가 지금과 같은지 본다."""
+    want = {s["experiment_id"] for s in ns["SPECS_ALL"] if s["layout_key"].startswith("random")}
+    with open(ns["RESULTS_CSV"], newline="") as f:         # 노트북과 같은 방식으로 읽는다 (이 컴퓨터의 기본 문자표)
+        have = {r["experiment_id"]: (r["gpu_name"], r["torch_version"]) for r in csv.DictReader(f)
+                if r["config_hash"] == ns["CONFIG_HASH"] and r["experiment_id"] in want and r["convergence_status"] != "error"}
+    here = (ns["GPU_NAME"], ns["torch"].__version__)
+    other = sorted({e for e in have.values() if e != here})
+    print(f"[5단계] 4단계와 함께 쓰는 무작위 배치의 실행 {len(have)}/{len(want)}개가 results.csv 에 있음, 환경 {here}" + (f", 다른 환경 {other}" if other else ""))
+    if len(have) < len(want) or other:
+        raise SystemExit("무작위 배치의 실행이 모자라거나 다른 환경에서 돌린 것입니다. 유형끼리 견줄 수 없으므로 시작하지 않습니다.")
+
+
+def pick_specs(ns, worker, only, tag, seeds=None):
+    """--only, --seeds, --worker 에 따라 이번 프로세스가 돌 실행 목록을 고른다 (Cell 11 이 돌기 직전의 SPECS 에서)."""
     specs = ns["SPECS"]
+    if seeds is not None:
+        specs = [s for s in specs if s["training_seed"] in seeds]
+        print(f"{tag}[묶음] 학습 seed {seeds}: 실행 목록 {len(ns['SPECS'])}개 중 {len(specs)}개")
     if only:
         ids = {s["experiment_id"] for s in specs}
         missing = [x for x in only if x not in ids]
@@ -266,6 +290,8 @@ def main():
                     help="프로세스 나누기: 실행 목록을 N 몫으로 나눠 K 번째 몫만 돈다 (예: 창 두 개에서 1/2 와 2/2). "
                          "Cell 12 ~ 14 는 건너뛴다. 모두 끝나면 같은 --out, --until 에 --analysis-only 로 한 번 분석한다")
     ap.add_argument("--only", metavar="ID,ID,...", help="시험용: 이 experiment_id 들만 돈다 (Cell 12 ~ 14 는 건너뛴다)")
+    ap.add_argument("--stage5", metavar="N,N,...", help="5단계(배치 유형 실험)를 이 센서 개수들로 돌린다 (예: 8,12,24)")
+    ap.add_argument("--seeds", metavar="S,S,...", help="5단계에서 이 학습 seed 들만 돈다 (묶음 하나 = 학습 seed 하나)")
     ap.add_argument("--notebook", default=NB_DEFAULT, help="노트북 경로")
     a = ap.parse_args()
 
@@ -280,6 +306,16 @@ def main():
     only = [x.strip() for x in a.only.split(",") if x.strip()] if a.only else None
     if a.only is not None and not only:
         raise SystemExit("--only 에 experiment_id 를 하나 이상 주세요.")
+    counts5 = seeds = None
+    try:
+        counts5 = [int(x) for x in a.stage5.split(",")] if a.stage5 else None
+        seeds = [int(x) for x in a.seeds.split(",")] if a.seeds else None
+    except ValueError:
+        raise SystemExit("--stage5 와 --seeds 는 쉼표로 나눈 정수로 주세요 (예: --stage5 8,12,24 --seeds 0).")
+    if seeds is not None and not counts5:
+        raise SystemExit("--seeds 는 --stage5 와 함께만 씁니다.")
+    if counts5 and a.until:
+        raise SystemExit("--until 은 4단계의 묶음입니다. --stage5 와 함께 쓰지 않습니다.")
     tag = f"[프로세스 {worker[0]}/{worker[1]}] " if worker else ""
 
     for s in (sys.stdout, sys.stderr):
@@ -332,9 +368,14 @@ def main():
     if a.until:
         cur = re.search(r'^STAGE4_RUN_UNTIL = "[^"]*"', cells[1], re.M).group(0)
         subs.append((cur, f'STAGE4_RUN_UNTIL = "{a.until}"'))
+    if counts5:                                            # 줄 맨 앞의 것만 바꾼다. 줄 뒤의 설명(주석)은 그대로다
+        cur = re.search(r"^STAGE = \d +#", cells[1], re.M).group(0)
+        subs.append((cur, cur.replace(cur[:9], "STAGE = 5")))
+        subs.append(("STAGE5_COUNTS = None", f"STAGE5_COUNTS = {counts5}"))
     if a.smoke:
-        cur = re.search(r'^STAGE4_RUN_UNTIL = "[^"]*"', cells[1], re.M).group(0)
-        subs.append((cur, 'STAGE4_RUN_UNTIL = "first"'))
+        if not counts5:
+            cur = re.search(r'^STAGE4_RUN_UNTIL = "[^"]*"', cells[1], re.M).group(0)
+            subs.append((cur, 'STAGE4_RUN_UNTIL = "first"'))
         subs.append(('REF_CHECK = "auto"', "REF_CHECK = False"))
     if a.allow_env_change:
         subs.append(("ALLOW_ENV_CHANGE = False", "ALLOW_ENV_CHANGE = True"))
@@ -348,7 +389,7 @@ def main():
         print("[시험 실행] 학습 길이와 신경망을 아주 작게 바꿉니다. 설정 해시가 달라지며, 이 결과는 실제 실험이 아닙니다.")
 
     if worker:
-        print(f"{tag}실행 목록을 {worker[1]}몫으로 나눠 {worker[0]}번째 몫만 돕니다. Cell 12 ~ 14 (분석과 저장)는 건너뜁니다.")
+        print(f"{tag}실행 목록을 {worker[1]}몫으로 나눠 {worker[0]}번째 몫만 돕니다. Cell {13 if counts5 else 12} ~ 14 (분석과 저장)는 건너뜁니다.")
     ns = {"__name__": "__main__"}
     setup_lock = FileLock(os.path.join(log_dir, ".setup.lock")) if worker else None
     results_lock = FileLock(os.path.join(log_dir, ".results.lock")) if worker else None
@@ -372,20 +413,26 @@ def main():
                 lock_results_io(ns, results_lock)
             else:
                 run_cell(k)
+        if counts5 and not a.smoke:
+            if not a.analysis_only and ns["CONFIG_HASH"] != STAGE4_HASH:
+                raise SystemExit(f"설정 해시가 4단계({STAGE4_HASH})와 다릅니다: {ns['CONFIG_HASH']}")
+            check_stage5_ready(ns)
         if worker:
             check_ref_ready(ns)
             setup_lock.release()
             print(f"{tag}준비 끝 {now()}")
         full_specs = ns["SPECS"]
-        if worker or only:
-            ns["SPECS"] = pick_specs(ns, worker, only, tag)
+        if worker or only or seeds is not None:
+            ns["SPECS"] = pick_specs(ns, worker, only, tag, seeds)
         run_cell(11)
+        if counts5:                                        # 5단계의 학습은 Cell 12 에 있다 (Cell 11 은 함수만 만든다)
+            run_cell(12)
         ns["SPECS"] = full_specs
         if worker or only:
-            print(f"\n{tag}Cell 12 ~ 14 (분석과 저장)는 건너뜁니다. 모든 프로세스가 끝난 뒤 같은 --out, --until 에 "
-                  "--analysis-only 를 붙여 한 번 돌리세요.")
+            print(f"\n{tag}Cell {13 if counts5 else 12} ~ 14 (분석과 저장)는 건너뜁니다. 모든 프로세스가 끝난 뒤 같은 --out, "
+                  f"{'--stage5' if counts5 else '--until'} 에 --analysis-only 를 붙여 한 번 돌리세요.")
         else:
-            for k in range(12, 15):
+            for k in range(13 if counts5 else 12, 15):
                 run_cell(k)
     except KeyboardInterrupt:
         print(f"\n[중단] {tag}Ctrl+C. 끝난 실행은 results.csv 에 있습니다. 같은 명령으로 다시 시작하면 이어서 돕니다.")

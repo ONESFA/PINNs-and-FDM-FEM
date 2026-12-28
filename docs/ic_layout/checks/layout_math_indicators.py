@@ -28,6 +28,7 @@ import shutil
 import sys
 import tempfile
 import time
+import types
 
 import numpy as np
 
@@ -61,6 +62,83 @@ def spearman(x, y):
     return float(rx @ ry / math.sqrt((rx @ rx) * (ry @ ry)))
 
 
+def mode_env(ns):
+    """배치와 상관없는 양: 정규화한 정답 자료, 모드 400개, 참 계수(초기 변위를 구적), 시간 인자."""
+    C, NOISE, AMP = ns["C_TRUE"], ns["NOISE"], ns["AMP"]
+    ts = np.asarray(ns["ts_obs"], float)
+    U0 = ns["U_true"][0] / AMP                                   # 정규화한 초기 변위 (201 x 201, [iy, ix])
+    DUDC = ns["DUDC"] / AMP                                      # [시각, iy, ix] (101 격자)
+    sig = NOISE                                                  # 정규화한 자료에서 잡음 표준편차
+    m = np.arange(1, M + 1)
+    MM, NN = np.meshgrid(m, m, indexing="ij"); MM, NN = MM.ravel(), NN.ravel()
+    Wk = math.pi * np.sqrt(MM ** 2 + NN ** 2)
+    K = Wk.size
+    x201 = np.linspace(0.0, 1.0, U0.shape[0]); h = x201[1] - x201[0]
+    wq = np.full(x201.size, h); wq[[0, -1]] = h / 2              # 사다리꼴 가중치
+    Sm = np.sin(math.pi * np.outer(x201, m))                      # (201, M)
+    A2 = 2.0 * (Sm * wq[:, None]).T @ U0.T @ (Sm * wq[:, None])   # A2[m, n] = int int u0 phi_mn
+    a = A2.ravel()                                                # (m, n) 순서 = MM, NN
+    Ct = np.cos(C * np.outer(ts, Wk))                            # (T, K)
+    St = np.sin(C * np.outer(ts, Wk))
+    Dt = -ts[:, None] * Wk[None, :] * St                         # d/dc cos(c W t)
+    return types.SimpleNamespace(DUDC=DUDC, ts=ts, sig=sig, C=C, NOISE=NOISE, AMP=AMP, K=K, MM=MM, NN=NN, a=a, Ct=Ct, St=St, Dt=Dt)
+
+
+def layout_record(key, design, seq, lay, E):
+    """배치 하나의 지표. E 는 mode_env 가 만든 것이다. 5단계 배치도 이 함수로 계산한다 (stage5_layout_math.py)."""
+    DUDC, ts, sig, C, NOISE, AMP, K = E.DUDC, E.ts, E.sig, E.C, E.NOISE, E.AMP, E.K
+    MM, NN, a, Ct, St, Dt = E.MM, E.NN, E.a, E.Ct, E.St, E.Dt
+    ix, iy = np.asarray(lay["ix"]), np.asarray(lay["iy"])
+    sx, sy = ix / 100.0, iy / 100.0
+    S = sx.size
+    P = 2.0 * np.sin(math.pi * np.outer(sx, MM)) * np.sin(math.pi * np.outer(sy, NN))   # (S, K)
+    # 기하
+    Dm = np.sqrt((sx[:, None] - sx[None, :]) ** 2 + (sy[:, None] - sy[None, :]) ** 2)
+    np.fill_diagonal(Dm, np.inf)
+    qX = 0.5 * Dm.min()
+    # 공간 행렬
+    sP = np.linalg.svd(P, compute_uv=False)
+    invis = np.max(np.abs(P), axis=0) < 1e-12
+    # 시간 지표 (FDM 의 DUDC)
+    Jf = DUDC[:, iy, ix]                                    # (T, S)
+    g = np.zeros_like(Jf); g[1:] = Jf[1:] / ts[1:, None]    # u_t / c
+    JJ = np.sum(Jf * Jf)
+    lam = JJ / (JJ - np.sum(Jf * g) ** 2 / np.sum(g * g))
+    # 모드 모형
+    Jc = (Dt[:, None, :] * (P * a[None, :])[None, :, :]).sum(-1).ravel()        # (T*S,)
+    HA = (Ct[:, None, :] * P[None, :, :]).reshape(-1, K)
+    HB = np.concatenate([HA, (St[:, None, :] * P[None, :, :]).reshape(-1, K)], axis=1)
+    I0 = float(Jc @ Jc) / sig ** 2
+    gm = np.zeros((ts.size, S)); gm[1:] = Jc.reshape(ts.size, S)[1:] / ts[1:, None]
+    gm = gm.ravel()
+    lam_mode = float(Jc @ Jc) / (float(Jc @ Jc) - float(Jc @ gm) ** 2 / float(gm @ gm))
+    rec = dict(layout_key=key, design=design, sequence=seq, sensor_count=S, layout_hash=lay["layout_hash"],
+               q_X=qX, fill_dist=lay["fill_dist"], nn_mean=lay["nn_mean"], voronoi_cv=lay["voronoi_cv"],
+               S_c=lay["info_sens_c"] / (NOISE * AMP), S_c_mode=math.sqrt(I0), Lambda=lam, Lambda_mode=lam_mode,
+               kappa_Phi=float(sP[0] / sP[-1]), invisible_modes=int(invis.sum()),
+               invisible_energy=float(np.sum(a[invis] ** 2) / np.sum(a ** 2)))
+    for name, H in (("A", HA), ("B", HB)):
+        U, s, _ = np.linalg.svd(H, full_matrices=False)
+        tol = s[0] * max(H.shape) * np.finfo(float).eps
+        r = int(np.sum(s > tol))
+        p = U.T @ Jc
+        rec[f"rank_{name}"] = r
+        rec[f"ncols_{name}"] = H.shape[1]
+        rec[f"smin_{name}"] = float(s[-1])
+        rec[f"kappa_{name}"] = float(s[0] / s[-1]) if s[-1] > tol else float("inf")
+        for al in ALPHAS:
+            if al == 0:
+                absorbed = float(np.sum(p[:r] ** 2))
+            else:
+                absorbed = float(np.sum(s ** 2 / (s ** 2 + al) * p ** 2))
+                rec[f"df_{name}_{akey(al)}"] = float(np.sum(s ** 2 / (s ** 2 + al)))
+            I = max(float(Jc @ Jc) - absorbed, 0.0) / sig ** 2
+            rec[f"I_{name}_{akey(al)}"] = I
+            rec[f"rho_{name}_{akey(al)}"] = I / I0
+            rec[f"SE_{name}_{akey(al)}_pct"] = (100.0 / (C * math.sqrt(I))) if I > 0 else float("inf")
+    return rec
+
+
 def main():
     t_start = time.time()
     tmp = tempfile.mkdtemp(prefix="layout_math_")
@@ -69,11 +147,8 @@ def main():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     L = ns["LAYOUTS"]
-    C, NOISE, AMP = ns["C_TRUE"], ns["NOISE"], ns["AMP"]
-    ts = np.asarray(ns["ts_obs"], float)
-    U0 = ns["U_true"][0] / AMP                                   # 정규화한 초기 변위 (201 x 201, [iy, ix])
-    DUDC = ns["DUDC"] / AMP                                      # [시각, iy, ix] (101 격자)
-    sig = NOISE                                                  # 정규화한 자료에서 잡음 표준편차
+    E = mode_env(ns)
+    C, NOISE, AMP, ts, DUDC, sig = E.C, E.NOISE, E.AMP, E.ts, E.DUDC, E.sig
     print(f"노트북 Cell 1 ~ 3 실행: {time.time() - t_start:.0f}s, 배치 {len(L)}개, AMP = {AMP:.10f}, "
           f"c = {C}, NOISE = {NOISE}, 시각 {ts.size}개")
 
@@ -90,22 +165,14 @@ def main():
     print(f"[검산 1] 첫 묶음 CSV 의 배치 {len(first)}개: 해시 모두 같음, info_sens_c 최대 상대 차이 {worst:.1e}")
 
     # ---------------- 모드와 참 계수 ----------------
-    m = np.arange(1, M + 1)
-    MM, NN = np.meshgrid(m, m, indexing="ij"); MM, NN = MM.ravel(), NN.ravel()
-    Wk = math.pi * np.sqrt(MM ** 2 + NN ** 2)
-    K = Wk.size
-    x201 = np.linspace(0.0, 1.0, U0.shape[0]); h = x201[1] - x201[0]
-    wq = np.full(x201.size, h); wq[[0, -1]] = h / 2              # 사다리꼴 가중치
-    Sm = np.sin(math.pi * np.outer(x201, m))                      # (201, M)
-    A2 = 2.0 * (Sm * wq[:, None]).T @ U0.T @ (Sm * wq[:, None])   # A2[m, n] = int int u0 phi_mn
-    a_quad = A2.ravel()                                           # (m, n) 순서 = MM, NN
+    MM, NN, a = E.MM, E.NN, E.a
+    a_quad = a
     sg = ns["SIGMA"]
-    a_ana = np.zeros(K)
+    a_ana = np.zeros(E.K)
     for xs_, ys_, amp in ns["STONES"]:
         a_ana += amp * 2 * (2 * math.pi * sg ** 2) * np.exp(-sg ** 2 * math.pi ** 2 * (MM ** 2 + NN ** 2) / 2) \
             * np.sin(MM * math.pi * xs_) * np.sin(NN * math.pi * ys_)
     a_ana /= AMP
-    a = a_quad
     print(f"[검산 2] 모드 계수: 구적 대 해석식 최대 차이 {np.abs(a_quad - a_ana).max():.1e} "
           f"(|a| 최대 {np.abs(a).max():.4f}, RMS {np.sqrt(np.mean(a ** 2)):.4f}). "
           f"m, n <= {M} 밖의 에너지 비율 (해석식으로 m, n <= 40 과 비교) 은 아래")
@@ -119,10 +186,6 @@ def main():
     print(f"         초기 변위 에너지 중 m 또는 n > {M} 인 부분: {np.sum(a40[~inside] ** 2) / np.sum(a40 ** 2):.1e}")
     print(f"         참고: 능형 alpha 는 계수에 표준편차 s / sqrt(alpha) 의 정규 사전분포를 둔 것과 같다 "
           f"(alpha = 1e-4: {sig / math.sqrt(1e-4):.2f}, 1e-2: {sig / math.sqrt(1e-2):.2f})")
-
-    Ct = np.cos(C * np.outer(ts, Wk))                            # (T, K)
-    St = np.sin(C * np.outer(ts, Wk))
-    Dt = -ts[:, None] * Wk[None, :] * St                         # d/dc cos(c W t)
 
     # ---------------- 검산 3: 스케일 항등식 du/dc = (t/c) u_t ----------------
     U101 = ns["U_true"][:, ::2, ::2] / AMP
@@ -154,55 +217,7 @@ def main():
     for key, design, seq in todo:
         lay = L.get(key) or grid_layouts[key]
         if key not in cache:
-            ix, iy = np.asarray(lay["ix"]), np.asarray(lay["iy"])
-            sx, sy = ix / 100.0, iy / 100.0
-            S = sx.size
-            P = 2.0 * np.sin(math.pi * np.outer(sx, MM)) * np.sin(math.pi * np.outer(sy, NN))   # (S, K)
-            # 기하
-            Dm = np.sqrt((sx[:, None] - sx[None, :]) ** 2 + (sy[:, None] - sy[None, :]) ** 2)
-            np.fill_diagonal(Dm, np.inf)
-            qX = 0.5 * Dm.min()
-            # 공간 행렬
-            sP = np.linalg.svd(P, compute_uv=False)
-            invis = np.max(np.abs(P), axis=0) < 1e-12
-            # 시간 지표 (FDM 의 DUDC)
-            Jf = DUDC[:, iy, ix]                                    # (T, S)
-            g = np.zeros_like(Jf); g[1:] = Jf[1:] / ts[1:, None]    # u_t / c
-            JJ = np.sum(Jf * Jf)
-            lam = JJ / (JJ - np.sum(Jf * g) ** 2 / np.sum(g * g))
-            # 모드 모형
-            Jc = (Dt[:, None, :] * (P * a[None, :])[None, :, :]).sum(-1).ravel()        # (T*S,)
-            HA = (Ct[:, None, :] * P[None, :, :]).reshape(-1, K)
-            HB = np.concatenate([HA, (St[:, None, :] * P[None, :, :]).reshape(-1, K)], axis=1)
-            I0 = float(Jc @ Jc) / sig ** 2
-            gm = np.zeros((ts.size, S)); gm[1:] = Jc.reshape(ts.size, S)[1:] / ts[1:, None]
-            gm = gm.ravel()
-            lam_mode = float(Jc @ Jc) / (float(Jc @ Jc) - float(Jc @ gm) ** 2 / float(gm @ gm))
-            rec = dict(layout_key=key, design=design, sequence=seq, sensor_count=S, layout_hash=lay["layout_hash"],
-                       q_X=qX, fill_dist=lay["fill_dist"], nn_mean=lay["nn_mean"], voronoi_cv=lay["voronoi_cv"],
-                       S_c=lay["info_sens_c"] / (NOISE * AMP), S_c_mode=math.sqrt(I0), Lambda=lam, Lambda_mode=lam_mode,
-                       kappa_Phi=float(sP[0] / sP[-1]), invisible_modes=int(invis.sum()),
-                       invisible_energy=float(np.sum(a[invis] ** 2) / np.sum(a ** 2)))
-            for name, H in (("A", HA), ("B", HB)):
-                U, s, _ = np.linalg.svd(H, full_matrices=False)
-                tol = s[0] * max(H.shape) * np.finfo(float).eps
-                r = int(np.sum(s > tol))
-                p = U.T @ Jc
-                rec[f"rank_{name}"] = r
-                rec[f"ncols_{name}"] = H.shape[1]
-                rec[f"smin_{name}"] = float(s[-1])
-                rec[f"kappa_{name}"] = float(s[0] / s[-1]) if s[-1] > tol else float("inf")
-                for al in ALPHAS:
-                    if al == 0:
-                        absorbed = float(np.sum(p[:r] ** 2))
-                    else:
-                        absorbed = float(np.sum(s ** 2 / (s ** 2 + al) * p ** 2))
-                        rec[f"df_{name}_{akey(al)}"] = float(np.sum(s ** 2 / (s ** 2 + al)))
-                    I = max(float(Jc @ Jc) - absorbed, 0.0) / sig ** 2
-                    rec[f"I_{name}_{akey(al)}"] = I
-                    rec[f"rho_{name}_{akey(al)}"] = I / I0
-                    rec[f"SE_{name}_{akey(al)}_pct"] = (100.0 / (C * math.sqrt(I))) if I > 0 else float("inf")
-            cache[key] = rec
+            cache[key] = layout_record(key, design, seq, lay, E)
         rec = dict(cache[key]); rec["design"] = design; rec["sequence"] = seq
         rows.append(rec)
     print(f"배치 {len(cache)}개 (중복 제외) 계산: {time.time() - t0:.0f}s")
