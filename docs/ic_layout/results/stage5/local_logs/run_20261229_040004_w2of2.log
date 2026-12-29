@@ -1,0 +1,1812 @@
+[시작] [프로세스 2/2] 2026-12-29T04:00:04 | 로그 C:\PINNS\pinn_ic_layout\local_logs\run_20261229_040004_w2of2.log | pid 20052
+[환경] {"python": "3.13.17", "platform": "Windows-10-10.0.19045-SP0", "torch": "2.14.1+cu130", "cuda_available": true, "torch_cuda": "13.0", "gpu": "NVIDIA GeForce RTX 2080", "gpu_memory_GB": 8.6, "numpy": "2.4.6", "pandas": "3.1.2", "scipy": "1.18.1", "matplotlib": "3.11.2"}
+[Cell 1 에서 바꾼 줄]
+  USE_DRIVE = True  ->  USE_DRIVE = False
+  LOCAL_DIR = "pinn_ic_layout"  ->  LOCAL_DIR = 'C:\\PINNS\\pinn_ic_layout'
+  STAGE = 4                   #  ->  STAGE = 5                   #
+  STAGE5_COUNTS = None  ->  STAGE5_COUNTS = [8, 12, 24]
+[프로세스 2/2] 실행 목록을 2몫으로 나눠 2번째 몫만 돕니다. Cell 13 ~ 14 (분석과 저장)는 건너뜁니다.
+[프로세스 2/2] 준비(Cell 1 ~ 10)는 한 번에 한 프로세스씩 합니다. 차례를 기다립니다 ...
+[프로세스 2/2] 준비 시작 2026-12-29T04:00:14
+device: cuda (NVIDIA GeForce RTX 2080) | torch 2.14.1+cu130 | numpy 2.4.6 | python 3.13.17
+저장 폴더: C:\PINNS\pinn_ic_layout | STAGE = 5
+
+===== Cell 2 =====
+정답 FDM: nx=201, nt=400, c dt/h=0.400, 0.10s, 최대 진폭 1.0000
+초기 속도 정규화 분모 c_true * RMS|grad u0| = 2.0880
+
+===== Cell 3 =====
+배치 291개 생성 (7.5s). 2 ~ 3단계 고정 배치: grid16 = (0.10, 0.10), (0.37, 0.10), (0.63, 0.10), (0.90, 0.10) ...
+<Cell 3>:195: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+
+===== Cell 4 =====
+5단계 실행 목록: 이번 1200개 / 전체 1200개, 이번 것 T4 예상 약 11544분 (192.4시간, 이미 끝난 실행 포함) | 설정 해시 1daae0a005
+저장: config.json, layouts.json (291개 배치)
+
+===== Cell 5 =====
+PINN 파라미터 수: 24961
+
+===== Cell 6 =====
+
+===== Cell 7 =====
+
+===== Cell 8 =====
+
+===== Cell 9 =====
+results.csv: C:\PINNS\pinn_ic_layout\results.csv (있음)
+
+===== Cell 10 =====
+고정 평가점: PDE 10000개, 초기조건 2000개, 경계 8484개 (seed 12345)
+[5단계] 4단계와 함께 쓰는 무작위 배치의 실행 300/300개가 results.csv 에 있음, 환경 ('NVIDIA GeForce RTX 2080', '2.14.1+cu130')
+[프로세스 2/2] 준비 끝 2026-12-29T04:00:25
+[프로세스 2/2] [묶음] 학습 seed [0]: 실행 목록 1200개 중 240개
+<Cell 9>:109: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+[프로세스 2/2] 실행 목록 240개 중 이 프로세스의 몫 120개, 그중 남은 것 73개 (이 컴퓨터에서 프로세스 1개로 돌릴 때 예상 약 10.8시간)
+             S5-boundary     boundary24_L1_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-uniform      uniform8_L2_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-clustered    clustered8_L2_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-boundary     boundary8_L2_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-uniform      uniform12_L2_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-clustered    clustered12_L2_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-boundary     boundary12_L2_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform24_L2_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered24_L2_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary24_L2_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform8_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered8_L3_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary8_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform12_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered12_L3_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary12_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform24_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered24_L3_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary24_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform8_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered8_L4_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary8_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform12_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered12_L4_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary12_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform24_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered24_L4_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary24_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform8_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered8_L5_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary8_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform12_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered12_L5_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary12_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform24_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered24_L5_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary24_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform8_L6_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered8_L6_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary8_L6_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform12_L6_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered12_L6_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary12_L6_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform24_L6_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered24_L6_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary24_L6_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform8_L7_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered8_L7_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary8_L7_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform12_L7_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered12_L7_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary12_L7_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform24_L7_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered24_L7_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary24_L7_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform8_L8_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered8_L8_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary8_L8_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform12_L8_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered12_L8_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary12_L8_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform24_L8_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered24_L8_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary24_L8_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform8_L9_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered8_L9_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary8_L9_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform12_L9_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered12_L9_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary12_L9_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-uniform      uniform24_L9_nz0.01_ds0_s0_B_exp_full_lr1e-4
+             S5-clustered    clustered24_L9_nz0.01_ds0_s0_A_exp_full_lr1e-4
+             S5-boundary     boundary24_L9_nz0.01_ds0_s0_B_exp_full_lr1e-4
+
+===== Cell 11 =====
+STAGE = 5: 이 셀에서는 실행하지 않습니다 (5단계는 Cell 12).
+
+===== Cell 12 =====
+<Cell 9>:109: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+실행 120개 중 47개는 이미 끝남 -> 73개 실행 (T4 예상 약 702분)
+
+===== S5-boundary  | boundary24_L1_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 24개 (boundary24_L1) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.807e-02 | PDE 2.456e-03 | Data 1.346e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 6.798e-03 | PDE 1.977e-04 | Data 4.766e-03 | v0 1.52e-02 | c +1.3000 | 24s, 남은 약 11.4분
+  Adam  1000/15000 | Total 5.670e-03 | PDE 1.579e-04 | Data 4.053e-03 | v0 1.04e-02 | c +1.3000 | 47s, 남은 약 10.9분
+  Adam  1500/15000 | Total 5.477e-03 | PDE 1.509e-04 | Data 3.932e-03 | v0 9.98e-03 | c +1.3000 | 71s, 남은 약 10.6분
+  Adam  2000/15000 | Total 5.389e-03 | PDE 1.473e-04 | Data 3.885e-03 | v0 8.53e-03 | c +1.2952 | 95s, 남은 약 10.2분
+  Adam  2500/15000 | Total 1.041e-03 | PDE 4.759e-05 | Data 5.486e-04 | v0 4.53e-03 | c +0.8009 | 118s, 남은 약 9.9분
+  Adam  3000/15000 | Total 5.935e-04 | PDE 2.479e-05 | Data 3.377e-04 | v0 2.21e-03 | c +0.7979 | 143s, 남은 약 9.5분
+  Adam  3500/15000 | Total 4.726e-04 | PDE 1.949e-05 | Data 2.713e-04 | v0 1.76e-03 | c +0.7970 | 167s, 남은 약 9.1분
+  Adam  4000/15000 | Total 4.183e-04 | PDE 1.763e-05 | Data 2.364e-04 | v0 1.56e-03 | c +0.7971 | 190s, 남은 약 8.7분
+  Adam  4500/15000 | Total 3.654e-04 | PDE 1.506e-05 | Data 2.095e-04 | v0 1.48e-03 | c +0.7975 | 214s, 남은 약 8.3분
+  Adam  5000/15000 | Total 3.338e-04 | PDE 1.339e-05 | Data 1.953e-04 | v0 1.31e-03 | c +0.7978 | 238s, 남은 약 7.9분
+  Adam  5500/15000 | Total 3.129e-04 | PDE 1.250e-05 | Data 1.831e-04 | v0 1.36e-03 | c +0.7981 | 262s, 남은 약 7.5분
+  Adam  6000/15000 | Total 2.983e-04 | PDE 1.189e-05 | Data 1.754e-04 | v0 1.10e-03 | c +0.7982 | 285s, 남은 약 7.1분
+  Adam  6500/15000 | Total 2.781e-04 | PDE 1.096e-05 | Data 1.647e-04 | v0 1.06e-03 | c +0.7983 | 309s, 남은 약 6.7분
+  Adam  7000/15000 | Total 2.681e-04 | PDE 1.051e-05 | Data 1.587e-04 | v0 1.20e-03 | c +0.7983 | 332s, 남은 약 6.3분
+  Adam  7500/15000 | Total 2.781e-04 | PDE 1.036e-05 | Data 1.700e-04 | v0 1.23e-03 | c +0.7982 | 356s, 남은 약 5.9분
+  Adam  8000/15000 | Total 2.528e-04 | PDE 9.931e-06 | Data 1.502e-04 | v0 9.29e-04 | c +0.7981 | 380s, 남은 약 5.5분
+  Adam  8500/15000 | Total 2.434e-04 | PDE 9.468e-06 | Data 1.459e-04 | v0 8.05e-04 | c +0.7983 | 403s, 남은 약 5.1분
+  Adam  9000/15000 | Total 2.356e-04 | PDE 9.131e-06 | Data 1.412e-04 | v0 8.62e-04 | c +0.7985 | 428s, 남은 약 4.7분
+  Adam  9500/15000 | Total 2.302e-04 | PDE 8.921e-06 | Data 1.383e-04 | v0 7.72e-04 | c +0.7982 | 451s, 남은 약 4.4분
+  Adam 10000/15000 | Total 2.244e-04 | PDE 8.521e-06 | Data 1.361e-04 | v0 8.57e-04 | c +0.7984 | 475s, 남은 약 4.0분
+  Adam 10500/15000 | Total 2.191e-04 | PDE 8.197e-06 | Data 1.343e-04 | v0 7.72e-04 | c +0.7985 | 499s, 남은 약 3.6분
+  Adam 11000/15000 | Total 2.184e-04 | PDE 7.949e-06 | Data 1.351e-04 | v0 1.04e-03 | c +0.7983 | 523s, 남은 약 3.2분
+  Adam 11500/15000 | Total 2.138e-04 | PDE 7.984e-06 | Data 1.315e-04 | v0 6.94e-04 | c +0.7986 | 546s, 남은 약 2.8분
+  Adam 12000/15000 | Total 2.097e-04 | PDE 7.737e-06 | Data 1.300e-04 | v0 6.71e-04 | c +0.7984 | 571s, 남은 약 2.4분
+  Adam 12500/15000 | Total 2.076e-04 | PDE 7.759e-06 | Data 1.276e-04 | v0 6.51e-04 | c +0.7983 | 594s, 남은 약 2.0분
+  Adam 13000/15000 | Total 1.997e-04 | PDE 7.078e-06 | Data 1.265e-04 | v0 6.68e-04 | c +0.7985 | 616s, 남은 약 1.6분
+  Adam 13500/15000 | Total 1.999e-04 | PDE 7.281e-06 | Data 1.248e-04 | v0 6.48e-04 | c +0.7983 | 637s, 남은 약 1.2분
+  Adam 14000/15000 | Total 1.971e-04 | PDE 7.070e-06 | Data 1.241e-04 | v0 6.60e-04 | c +0.7986 | 659s, 남은 약 0.8분
+  Adam 14500/15000 | Total 1.963e-04 | PDE 7.048e-06 | Data 1.235e-04 | v0 6.59e-04 | c +0.7984 | 680s, 남은 약 0.4분
+  Adam 14999/15000 | Total 1.945e-04 | PDE 6.978e-06 | Data 1.225e-04 | v0 6.17e-04 | c +0.7987 | 704s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.455e-04 | Data 1.040e-04 | c +0.7987 | 21.9s
+  L-BFGS 10/20 | Total 1.294e-04 | Data 9.567e-05 | c +0.7987 | 45.1s
+  L-BFGS 15/20 | Total 1.193e-04 | Data 9.120e-05 | c +0.7987 | 68.6s
+  L-BFGS 20/20 | Total 1.120e-04 | Data 8.867e-05 | c +0.7987 | 91.6s
+  -> c_raw +0.7987 (E_c 0.17%) | 파동장 0.159 | 초기 변위 0.152 | E_v 0.009 | 센서 손실/잡음 분산 0.89 | ok  | 학습 796s
+
+[1/73] 누적 13.4분, 남은 약 964분
+
+===== S5-uniform  | uniform8_L2_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 8개 (uniform8_L2) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.690e-02 | PDE 2.456e-03 | Data 2.229e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 6.135e-03 | PDE 3.298e-04 | Data 2.677e-03 | v0 4.43e-02 | c +1.3000 | 24s, 남은 약 11.5분
+  Adam  1000/15000 | Total 4.857e-03 | PDE 2.799e-04 | Data 1.904e-03 | v0 4.27e-02 | c +1.3000 | 47s, 남은 약 11.0분
+  Adam  1500/15000 | Total 4.422e-03 | PDE 2.579e-04 | Data 1.715e-03 | v0 3.56e-02 | c +1.3000 | 71s, 남은 약 10.6분
+  Adam  2000/15000 | Total 4.135e-03 | PDE 2.481e-04 | Data 1.532e-03 | v0 3.40e-02 | c +1.2952 | 93s, 남은 약 10.1분
+  Adam  2500/15000 | Total 2.712e-03 | PDE 1.812e-04 | Data 8.275e-04 | v0 2.01e-02 | c +1.0917 | 117s, 남은 약 9.7분
+  Adam  3000/15000 | Total 2.047e-03 | PDE 1.456e-04 | Data 5.322e-04 | v0 1.63e-02 | c +1.0017 | 140s, 남은 약 9.3분
+  Adam  3500/15000 | Total 1.561e-03 | PDE 1.131e-04 | Data 3.661e-04 | v0 1.76e-02 | c +0.9352 | 163s, 남은 약 8.9분
+  Adam  4000/15000 | Total 1.173e-03 | PDE 8.299e-05 | Data 3.020e-04 | v0 1.14e-02 | c +0.8922 | 187s, 남은 약 8.6분
+  Adam  4500/15000 | Total 8.379e-04 | PDE 5.887e-05 | Data 2.142e-04 | v0 9.72e-03 | c +0.8646 | 211s, 남은 약 8.2분
+  Adam  5000/15000 | Total 6.768e-04 | PDE 4.416e-05 | Data 2.051e-04 | v0 8.35e-03 | c +0.8492 | 235s, 남은 약 7.8분
+  Adam  5500/15000 | Total 5.467e-04 | PDE 3.585e-05 | Data 1.619e-04 | v0 7.32e-03 | c +0.8409 | 258s, 남은 약 7.4분
+  Adam  6000/15000 | Total 4.779e-04 | PDE 3.082e-05 | Data 1.472e-04 | v0 6.24e-03 | c +0.8353 | 282s, 남은 약 7.1분
+  Adam  6500/15000 | Total 4.151e-04 | PDE 2.592e-05 | Data 1.390e-04 | v0 4.69e-03 | c +0.8316 | 306s, 남은 약 6.7분
+  Adam  7000/15000 | Total 4.306e-04 | PDE 2.340e-05 | Data 1.782e-04 | v0 5.12e-03 | c +0.8288 | 329s, 남은 약 6.3분
+  Adam  7500/15000 | Total 3.679e-04 | PDE 2.138e-05 | Data 1.385e-04 | v0 4.34e-03 | c +0.8269 | 353s, 남은 약 5.9분
+  Adam  8000/15000 | Total 4.184e-04 | PDE 2.007e-05 | Data 2.022e-04 | v0 4.31e-03 | c +0.8247 | 377s, 남은 약 5.5분
+  Adam  8500/15000 | Total 3.198e-04 | PDE 1.866e-05 | Data 1.208e-04 | v0 3.43e-03 | c +0.8230 | 401s, 남은 약 5.1분
+  Adam  9000/15000 | Total 2.998e-04 | PDE 1.647e-05 | Data 1.222e-04 | v0 3.61e-03 | c +0.8225 | 425s, 남은 약 4.7분
+  Adam  9500/15000 | Total 2.970e-04 | PDE 1.606e-05 | Data 1.237e-04 | v0 3.51e-03 | c +0.8211 | 448s, 남은 약 4.3분
+  Adam 10000/15000 | Total 2.828e-04 | PDE 1.538e-05 | Data 1.178e-04 | v0 3.13e-03 | c +0.8206 | 472s, 남은 약 3.9분
+  Adam 10500/15000 | Total 2.704e-04 | PDE 1.468e-05 | Data 1.135e-04 | v0 2.80e-03 | c +0.8194 | 495s, 남은 약 3.5분
+  Adam 11000/15000 | Total 2.614e-04 | PDE 1.387e-05 | Data 1.136e-04 | v0 2.53e-03 | c +0.8190 | 517s, 남은 약 3.1분
+  Adam 11500/15000 | Total 2.534e-04 | PDE 1.305e-05 | Data 1.125e-04 | v0 2.91e-03 | c +0.8184 | 538s, 남은 약 2.7분
+  Adam 12000/15000 | Total 2.458e-04 | PDE 1.250e-05 | Data 1.109e-04 | v0 2.73e-03 | c +0.8175 | 559s, 남은 약 2.3분
+  Adam 12500/15000 | Total 2.408e-04 | PDE 1.232e-05 | Data 1.087e-04 | v0 2.46e-03 | c +0.8172 | 581s, 남은 약 1.9분
+  Adam 13000/15000 | Total 2.357e-04 | PDE 1.193e-05 | Data 1.084e-04 | v0 2.23e-03 | c +0.8169 | 604s, 남은 약 1.5분
+  Adam 13500/15000 | Total 2.307e-04 | PDE 1.131e-05 | Data 1.095e-04 | v0 2.24e-03 | c +0.8160 | 628s, 남은 약 1.2분
+  Adam 14000/15000 | Total 2.278e-04 | PDE 1.129e-05 | Data 1.067e-04 | v0 2.27e-03 | c +0.8160 | 651s, 남은 약 0.8분
+  Adam 14500/15000 | Total 2.236e-04 | PDE 1.093e-05 | Data 1.067e-04 | v0 2.11e-03 | c +0.8154 | 675s, 남은 약 0.4분
+  Adam 14999/15000 | Total 2.172e-04 | PDE 1.035e-05 | Data 1.060e-04 | v0 2.15e-03 | c +0.8152 | 698s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.474e-04 | Data 9.360e-05 | c +0.8152 | 21.6s
+  L-BFGS 10/20 | Total 1.285e-04 | Data 9.050e-05 | c +0.8152 | 43.2s
+  L-BFGS 15/20 | Total 1.179e-04 | Data 8.904e-05 | c +0.8152 | 64.8s
+  L-BFGS 20/20 | Total 1.111e-04 | Data 8.841e-05 | c +0.8152 | 86.7s
+  -> c_raw +0.8152 (E_c 1.90%) | 파동장 0.410 | 초기 변위 0.385 | E_v 0.010 | 센서 손실/잡음 분산 0.88 | ok  | 학습 785s
+
+[2/73] 누적 26.6분, 남은 약 944분
+
+===== S5-clustered  | clustered8_L2_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 8개 (clustered8_L2) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.581e-02 | PDE 2.456e-03 | Data 2.126e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 3.061e-03 | PDE 1.551e-04 | Data 1.511e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.8분
+  Adam  1000/15000 | Total 2.337e-03 | PDE 1.231e-04 | Data 1.106e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.5분
+  Adam  1500/15000 | Total 1.828e-03 | PDE 9.988e-05 | Data 8.297e-04 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.1분
+  Adam  2000/15000 | Total 1.428e-03 | PDE 6.955e-05 | Data 7.327e-04 | v0 0.00e+00 | c +1.2952 | 81s, 남은 약 8.7분
+  Adam  2500/15000 | Total 1.174e-03 | PDE 5.741e-05 | Data 5.997e-04 | v0 0.00e+00 | c +1.2387 | 101s, 남은 약 8.4분
+  Adam  3000/15000 | Total 1.017e-03 | PDE 5.062e-05 | Data 5.107e-04 | v0 0.00e+00 | c +1.2297 | 122s, 남은 약 8.1분
+  Adam  3500/15000 | Total 9.642e-04 | PDE 4.737e-05 | Data 4.905e-04 | v0 0.00e+00 | c +1.2246 | 143s, 남은 약 7.8분
+  Adam  4000/15000 | Total 9.400e-04 | PDE 4.528e-05 | Data 4.872e-04 | v0 0.00e+00 | c +1.2206 | 164s, 남은 약 7.5분
+  Adam  4500/15000 | Total 8.329e-04 | PDE 3.881e-05 | Data 4.448e-04 | v0 0.00e+00 | c +1.2202 | 185s, 남은 약 7.2분
+  Adam  5000/15000 | Total 8.175e-04 | PDE 3.759e-05 | Data 4.416e-04 | v0 0.00e+00 | c +1.2170 | 205s, 남은 약 6.8분
+  Adam  5500/15000 | Total 7.756e-04 | PDE 3.550e-05 | Data 4.207e-04 | v0 0.00e+00 | c +1.2140 | 225s, 남은 약 6.5분
+  Adam  6000/15000 | Total 7.524e-04 | PDE 3.436e-05 | Data 4.088e-04 | v0 0.00e+00 | c +1.2127 | 245s, 남은 약 6.1분
+  Adam  6500/15000 | Total 7.322e-04 | PDE 3.369e-05 | Data 3.953e-04 | v0 0.00e+00 | c +1.2117 | 266s, 남은 약 5.8분
+  Adam  7000/15000 | Total 6.981e-04 | PDE 3.041e-05 | Data 3.939e-04 | v0 0.00e+00 | c +1.2105 | 287s, 남은 약 5.5분
+  Adam  7500/15000 | Total 6.688e-04 | PDE 2.750e-05 | Data 3.938e-04 | v0 0.00e+00 | c +1.2094 | 307s, 남은 약 5.1분
+  Adam  8000/15000 | Total 6.886e-04 | PDE 2.880e-05 | Data 4.006e-04 | v0 0.00e+00 | c +1.2085 | 327s, 남은 약 4.8분
+  Adam  8500/15000 | Total 6.540e-04 | PDE 2.746e-05 | Data 3.794e-04 | v0 0.00e+00 | c +1.2073 | 347s, 남은 약 4.4분
+  Adam  9000/15000 | Total 6.373e-04 | PDE 2.551e-05 | Data 3.822e-04 | v0 0.00e+00 | c +1.2062 | 368s, 남은 약 4.1분
+  Adam  9500/15000 | Total 6.323e-04 | PDE 2.563e-05 | Data 3.759e-04 | v0 0.00e+00 | c +1.2051 | 388s, 남은 약 3.7분
+  Adam 10000/15000 | Total 6.395e-04 | PDE 2.479e-05 | Data 3.916e-04 | v0 0.00e+00 | c +1.2055 | 408s, 남은 약 3.4분
+  Adam 10500/15000 | Total 5.970e-04 | PDE 2.281e-05 | Data 3.689e-04 | v0 0.00e+00 | c +1.2044 | 429s, 남은 약 3.1분
+  Adam 11000/15000 | Total 5.884e-04 | PDE 2.223e-05 | Data 3.660e-04 | v0 0.00e+00 | c +1.2033 | 449s, 남은 약 2.7분
+  Adam 11500/15000 | Total 5.889e-04 | PDE 2.257e-05 | Data 3.632e-04 | v0 0.00e+00 | c +1.2030 | 470s, 남은 약 2.4분
+  Adam 12000/15000 | Total 5.741e-04 | PDE 2.119e-05 | Data 3.621e-04 | v0 0.00e+00 | c +1.2034 | 489s, 남은 약 2.0분
+  Adam 12500/15000 | Total 5.940e-04 | PDE 2.313e-05 | Data 3.627e-04 | v0 0.00e+00 | c +1.2023 | 508s, 남은 약 1.7분
+  Adam 13000/15000 | Total 5.667e-04 | PDE 2.111e-05 | Data 3.556e-04 | v0 0.00e+00 | c +1.2018 | 526s, 남은 약 1.3분
+  Adam 13500/15000 | Total 5.696e-04 | PDE 2.182e-05 | Data 3.514e-04 | v0 0.00e+00 | c +1.2012 | 545s, 남은 약 1.0분
+  Adam 14000/15000 | Total 5.527e-04 | PDE 2.046e-05 | Data 3.481e-04 | v0 0.00e+00 | c +1.2011 | 564s, 남은 약 0.7분
+  Adam 14500/15000 | Total 5.380e-04 | PDE 1.828e-05 | Data 3.552e-04 | v0 0.00e+00 | c +1.2003 | 584s, 남은 약 0.3분
+  Adam 14999/15000 | Total 5.522e-04 | PDE 1.998e-05 | Data 3.525e-04 | v0 0.00e+00 | c +1.2000 | 604s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 4.067e-04 | Data 2.745e-04 | c +1.2000 | 20.4s
+  L-BFGS 10/20 | Total 3.457e-04 | Data 2.325e-04 | c +1.2000 | 42.3s
+  L-BFGS 15/20 | Total 2.982e-04 | Data 2.029e-04 | c +1.2000 | 64.0s
+  L-BFGS 20/20 | Total 2.581e-04 | Data 1.744e-04 | c +1.2000 | 85.7s
+  -> c_raw +1.2000 (E_c 50.00%) | 파동장 1.285 | 초기 변위 0.986 | E_v 0.812 | 센서 손실/잡음 분산 1.74 | ok  | 학습 690s
+
+[3/73] 누적 38.2분, 남은 약 892분
+
+===== S5-boundary  | boundary8_L2_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 8개 (boundary8_L2) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.764e-02 | PDE 2.456e-03 | Data 1.304e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.018e-03 | PDE 2.287e-04 | Data 1.681e-03 | v0 1.39e-02 | c +1.3000 | 23s, 남은 약 11.2분
+  Adam  1000/15000 | Total 2.748e-03 | PDE 1.634e-04 | Data 1.073e-03 | v0 1.15e-02 | c +1.3000 | 47s, 남은 약 11.0분
+  Adam  1500/15000 | Total 2.493e-03 | PDE 1.470e-04 | Data 9.825e-04 | v0 1.13e-02 | c +1.3000 | 70s, 남은 약 10.5분
+  Adam  2000/15000 | Total 2.316e-03 | PDE 1.351e-04 | Data 9.269e-04 | v0 1.05e-02 | c +1.2952 | 93s, 남은 약 10.1분
+  Adam  2500/15000 | Total 1.508e-03 | PDE 9.841e-05 | Data 4.514e-04 | v0 2.03e-02 | c +1.1549 | 117s, 남은 약 9.8분
+  Adam  3000/15000 | Total 1.468e-03 | PDE 9.795e-05 | Data 4.035e-04 | v0 2.36e-02 | c +1.1339 | 141s, 남은 약 9.4분
+  Adam  3500/15000 | Total 1.422e-03 | PDE 9.590e-05 | Data 3.787e-04 | v0 2.35e-02 | c +1.1212 | 164s, 남은 약 9.0분
+  Adam  4000/15000 | Total 1.378e-03 | PDE 9.415e-05 | Data 3.481e-04 | v0 2.46e-02 | c +1.1081 | 188s, 남은 약 8.6분
+  Adam  4500/15000 | Total 1.337e-03 | PDE 9.099e-05 | Data 3.406e-04 | v0 2.41e-02 | c +1.0981 | 212s, 남은 약 8.3분
+  Adam  5000/15000 | Total 1.314e-03 | PDE 9.105e-05 | Data 3.185e-04 | v0 2.36e-02 | c +1.0856 | 236s, 남은 약 7.9분
+  Adam  5500/15000 | Total 1.299e-03 | PDE 9.014e-05 | Data 3.026e-04 | v0 2.64e-02 | c +1.0729 | 259s, 남은 약 7.5분
+  Adam  6000/15000 | Total 1.253e-03 | PDE 8.701e-05 | Data 2.818e-04 | v0 2.82e-02 | c +1.0558 | 283s, 남은 약 7.1분
+  Adam  6500/15000 | Total 1.207e-03 | PDE 8.452e-05 | Data 2.654e-04 | v0 2.67e-02 | c +1.0310 | 307s, 남은 약 6.7분
+  Adam  7000/15000 | Total 1.100e-03 | PDE 7.685e-05 | Data 2.457e-04 | v0 2.39e-02 | c +0.9755 | 330s, 남은 약 6.3분
+  Adam  7500/15000 | Total 6.382e-04 | PDE 4.080e-05 | Data 2.039e-04 | v0 7.32e-03 | c +0.8517 | 354s, 남은 약 5.9분
+  Adam  8000/15000 | Total 4.184e-04 | PDE 2.453e-05 | Data 1.589e-04 | v0 3.95e-03 | c +0.8239 | 378s, 남은 약 5.5분
+  Adam  8500/15000 | Total 3.438e-04 | PDE 1.888e-05 | Data 1.441e-04 | v0 3.04e-03 | c +0.8195 | 402s, 남은 약 5.1분
+  Adam  9000/15000 | Total 3.086e-04 | PDE 1.613e-05 | Data 1.376e-04 | v0 2.70e-03 | c +0.8171 | 425s, 남은 약 4.7분
+  Adam  9500/15000 | Total 2.714e-04 | PDE 1.376e-05 | Data 1.261e-04 | v0 2.10e-03 | c +0.8161 | 449s, 남은 약 4.3분
+  Adam 10000/15000 | Total 2.547e-04 | PDE 1.270e-05 | Data 1.209e-04 | v0 1.89e-03 | c +0.8156 | 472s, 남은 약 3.9분
+  Adam 10500/15000 | Total 2.397e-04 | PDE 1.158e-05 | Data 1.173e-04 | v0 1.84e-03 | c +0.8150 | 495s, 남은 약 3.5분
+  Adam 11000/15000 | Total 2.302e-04 | PDE 1.100e-05 | Data 1.134e-04 | v0 1.90e-03 | c +0.8147 | 515s, 남은 약 3.1분
+  Adam 11500/15000 | Total 2.166e-04 | PDE 9.898e-06 | Data 1.115e-04 | v0 1.70e-03 | c +0.8143 | 537s, 남은 약 2.7분
+  Adam 12000/15000 | Total 2.125e-04 | PDE 9.770e-06 | Data 1.091e-04 | v0 1.59e-03 | c +0.8136 | 558s, 남은 약 2.3분
+  Adam 12500/15000 | Total 2.043e-04 | PDE 9.246e-06 | Data 1.066e-04 | v0 1.47e-03 | c +0.8138 | 580s, 남은 약 1.9분
+  Adam 13000/15000 | Total 1.979e-04 | PDE 8.704e-06 | Data 1.053e-04 | v0 1.55e-03 | c +0.8136 | 604s, 남은 약 1.5분
+  Adam 13500/15000 | Total 1.983e-04 | PDE 8.772e-06 | Data 1.053e-04 | v0 1.45e-03 | c +0.8134 | 627s, 남은 약 1.2분
+  Adam 14000/15000 | Total 1.909e-04 | PDE 8.300e-06 | Data 1.030e-04 | v0 1.37e-03 | c +0.8128 | 651s, 남은 약 0.8분
+  Adam 14500/15000 | Total 1.839e-04 | PDE 7.677e-06 | Data 1.027e-04 | v0 1.23e-03 | c +0.8129 | 675s, 남은 약 0.4분
+  Adam 14999/15000 | Total 1.817e-04 | PDE 7.559e-06 | Data 1.014e-04 | v0 1.28e-03 | c +0.8134 | 698s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.276e-04 | Data 8.822e-05 | c +0.8134 | 22.2s
+  L-BFGS 10/20 | Total 1.110e-04 | Data 8.464e-05 | c +0.8134 | 45.1s
+  L-BFGS 15/20 | Total 1.025e-04 | Data 8.320e-05 | c +0.8134 | 67.8s
+  L-BFGS 20/20 | Total 9.718e-05 | Data 8.238e-05 | c +0.8134 | 90.3s
+  -> c_raw +0.8134 (E_c 1.68%) | 파동장 0.371 | 초기 변위 0.363 | E_v 0.008 | 센서 손실/잡음 분산 0.82 | ok  | 학습 788s
+
+[4/73] 누적 51.5분, 남은 약 888분
+
+===== S5-uniform  | uniform12_L2_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 12개 (uniform12_L2) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.066e-02 | PDE 2.456e-03 | Data 1.606e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.999e-03 | PDE 2.046e-04 | Data 2.822e-03 | v0 3.64e-02 | c +1.3000 | 24s, 남은 약 11.6분
+  Adam  1000/15000 | Total 4.045e-03 | PDE 1.686e-04 | Data 2.223e-03 | v0 3.78e-02 | c +1.3000 | 47s, 남은 약 11.0분
+  Adam  1500/15000 | Total 3.738e-03 | PDE 1.639e-04 | Data 1.965e-03 | v0 3.73e-02 | c +1.3000 | 70s, 남은 약 10.6분
+  Adam  2000/15000 | Total 3.639e-03 | PDE 1.550e-04 | Data 1.959e-03 | v0 3.62e-02 | c +1.2952 | 93s, 남은 약 10.1분
+  Adam  2500/15000 | Total 2.402e-03 | PDE 1.350e-04 | Data 9.732e-04 | v0 2.21e-02 | c +1.0371 | 117s, 남은 약 9.7분
+  Adam  3000/15000 | Total 1.809e-03 | PDE 1.131e-04 | Data 6.147e-04 | v0 1.75e-02 | c +0.9124 | 140s, 남은 약 9.3분
+  Adam  3500/15000 | Total 1.010e-03 | PDE 6.625e-05 | Data 3.096e-04 | v0 1.05e-02 | c +0.8145 | 165s, 남은 약 9.0분
+  Adam  4000/15000 | Total 7.092e-04 | PDE 4.244e-05 | Data 2.582e-04 | v0 7.39e-03 | c +0.7986 | 189s, 남은 약 8.6분
+  Adam  4500/15000 | Total 5.208e-04 | PDE 3.234e-05 | Data 1.766e-04 | v0 5.77e-03 | c +0.7945 | 212s, 남은 약 8.3분
+  Adam  5000/15000 | Total 4.332e-04 | PDE 2.579e-05 | Data 1.584e-04 | v0 4.69e-03 | c +0.7922 | 236s, 남은 약 7.9분
+  Adam  5500/15000 | Total 4.713e-04 | PDE 2.352e-05 | Data 2.206e-04 | v0 4.29e-03 | c +0.7911 | 260s, 남은 약 7.5분
+  Adam  6000/15000 | Total 3.620e-04 | PDE 2.055e-05 | Data 1.431e-04 | v0 3.73e-03 | c +0.7916 | 284s, 남은 약 7.1분
+  Adam  6500/15000 | Total 3.348e-04 | PDE 1.857e-05 | Data 1.356e-04 | v0 3.76e-03 | c +0.7917 | 308s, 남은 약 6.7분
+  Adam  7000/15000 | Total 3.317e-04 | PDE 1.741e-05 | Data 1.444e-04 | v0 3.66e-03 | c +0.7918 | 331s, 남은 약 6.3분
+  Adam  7500/15000 | Total 3.045e-04 | PDE 1.642e-05 | Data 1.289e-04 | v0 3.17e-03 | c +0.7918 | 355s, 남은 약 5.9분
+  Adam  8000/15000 | Total 2.859e-04 | PDE 1.483e-05 | Data 1.265e-04 | v0 3.07e-03 | c +0.7922 | 379s, 남은 약 5.5분
+  Adam  8500/15000 | Total 3.090e-04 | PDE 1.471e-05 | Data 1.511e-04 | v0 3.01e-03 | c +0.7915 | 401s, 남은 약 5.1분
+  Adam  9000/15000 | Total 2.652e-04 | PDE 1.337e-05 | Data 1.219e-04 | v0 2.67e-03 | c +0.7922 | 422s, 남은 약 4.7분
+  Adam  9500/15000 | Total 2.618e-04 | PDE 1.315e-05 | Data 1.204e-04 | v0 2.76e-03 | c +0.7924 | 443s, 남은 약 4.3분
+  Adam 10000/15000 | Total 2.502e-04 | PDE 1.231e-05 | Data 1.183e-04 | v0 2.45e-03 | c +0.7924 | 464s, 남은 약 3.9분
+  Adam 10500/15000 | Total 2.502e-04 | PDE 1.242e-05 | Data 1.177e-04 | v0 2.32e-03 | c +0.7920 | 488s, 남은 약 3.5분
+  Adam 11000/15000 | Total 2.413e-04 | PDE 1.146e-05 | Data 1.183e-04 | v0 2.34e-03 | c +0.7924 | 511s, 남은 약 3.1분
+  Adam 11500/15000 | Total 2.511e-04 | PDE 1.149e-05 | Data 1.280e-04 | v0 2.28e-03 | c +0.7925 | 534s, 남은 약 2.7분
+  Adam 12000/15000 | Total 2.317e-04 | PDE 1.092e-05 | Data 1.144e-04 | v0 2.25e-03 | c +0.7928 | 557s, 남은 약 2.3분
+  Adam 12500/15000 | Total 2.305e-04 | PDE 1.085e-05 | Data 1.141e-04 | v0 2.22e-03 | c +0.7930 | 580s, 남은 약 1.9분
+  Adam 13000/15000 | Total 2.255e-04 | PDE 1.061e-05 | Data 1.123e-04 | v0 1.97e-03 | c +0.7929 | 604s, 남은 약 1.5분
+  Adam 13500/15000 | Total 2.231e-04 | PDE 1.034e-05 | Data 1.127e-04 | v0 1.97e-03 | c +0.7931 | 627s, 남은 약 1.2분
+  Adam 14000/15000 | Total 2.176e-04 | PDE 1.001e-05 | Data 1.104e-04 | v0 1.97e-03 | c +0.7935 | 649s, 남은 약 0.8분
+  Adam 14500/15000 | Total 2.148e-04 | PDE 9.819e-06 | Data 1.100e-04 | v0 1.83e-03 | c +0.7933 | 673s, 남은 약 0.4분
+  Adam 14999/15000 | Total 2.169e-04 | PDE 9.825e-06 | Data 1.113e-04 | v0 2.04e-03 | c +0.7936 | 695s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.500e-04 | Data 9.567e-05 | c +0.7936 | 21.1s
+  L-BFGS 10/20 | Total 1.321e-04 | Data 9.187e-05 | c +0.7936 | 42.3s
+  L-BFGS 15/20 | Total 1.216e-04 | Data 8.963e-05 | c +0.7936 | 63.8s
+  L-BFGS 20/20 | Total 1.148e-04 | Data 8.846e-05 | c +0.7936 | 85.6s
+  -> c_raw +0.7936 (E_c 0.80%) | 파동장 0.369 | 초기 변위 0.358 | E_v 0.010 | 센서 손실/잡음 분산 0.88 | ok  | 학습 781s
+
+[5/73] 누적 64.6분, 남은 약 879분
+
+===== S5-clustered  | clustered12_L2_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 12개 (clustered12_L2) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 5.083e-02 | PDE 2.456e-03 | Data 2.627e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 3.496e-03 | PDE 1.836e-04 | Data 1.660e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.5분
+  Adam  1000/15000 | Total 2.617e-03 | PDE 1.304e-04 | Data 1.313e-03 | v0 0.00e+00 | c +1.3000 | 40s, 남은 약 9.3분
+  Adam  1500/15000 | Total 2.206e-03 | PDE 1.033e-04 | Data 1.173e-03 | v0 0.00e+00 | c +1.3000 | 60s, 남은 약 9.0분
+  Adam  2000/15000 | Total 1.941e-03 | PDE 8.646e-05 | Data 1.076e-03 | v0 0.00e+00 | c +1.2952 | 80s, 남은 약 8.6분
+  Adam  2500/15000 | Total 1.674e-03 | PDE 7.043e-05 | Data 9.693e-04 | v0 0.00e+00 | c +1.2157 | 101s, 남은 약 8.4분
+  Adam  3000/15000 | Total 1.597e-03 | PDE 7.068e-05 | Data 8.898e-04 | v0 0.00e+00 | c +1.1872 | 121s, 남은 약 8.0분
+  Adam  3500/15000 | Total 1.416e-03 | PDE 6.298e-05 | Data 7.866e-04 | v0 0.00e+00 | c +1.1645 | 141s, 남은 약 7.7분
+  Adam  4000/15000 | Total 1.295e-03 | PDE 5.829e-05 | Data 7.118e-04 | v0 0.00e+00 | c +1.1430 | 161s, 남은 약 7.4분
+  Adam  4500/15000 | Total 1.207e-03 | PDE 5.468e-05 | Data 6.606e-04 | v0 0.00e+00 | c +1.1226 | 182s, 남은 약 7.1분
+  Adam  5000/15000 | Total 1.107e-03 | PDE 5.081e-05 | Data 5.992e-04 | v0 0.00e+00 | c +1.1041 | 203s, 남은 약 6.8분
+  Adam  5500/15000 | Total 1.022e-03 | PDE 4.581e-05 | Data 5.637e-04 | v0 0.00e+00 | c +1.0833 | 224s, 남은 약 6.4분
+  Adam  6000/15000 | Total 9.106e-04 | PDE 4.098e-05 | Data 5.008e-04 | v0 0.00e+00 | c +1.0662 | 245s, 남은 약 6.1분
+  Adam  6500/15000 | Total 8.765e-04 | PDE 3.866e-05 | Data 4.899e-04 | v0 0.00e+00 | c +1.0511 | 265s, 남은 약 5.8분
+  Adam  7000/15000 | Total 8.055e-04 | PDE 3.600e-05 | Data 4.454e-04 | v0 0.00e+00 | c +1.0398 | 286s, 남은 약 5.4분
+  Adam  7500/15000 | Total 7.522e-04 | PDE 3.293e-05 | Data 4.229e-04 | v0 0.00e+00 | c +1.0295 | 307s, 남은 약 5.1분
+  Adam  8000/15000 | Total 7.209e-04 | PDE 3.057e-05 | Data 4.152e-04 | v0 0.00e+00 | c +1.0199 | 327s, 남은 약 4.8분
+  Adam  8500/15000 | Total 6.801e-04 | PDE 3.148e-05 | Data 3.654e-04 | v0 0.00e+00 | c +1.0140 | 347s, 남은 약 4.4분
+  Adam  9000/15000 | Total 6.447e-04 | PDE 2.887e-05 | Data 3.559e-04 | v0 0.00e+00 | c +1.0067 | 367s, 남은 약 4.1분
+  Adam  9500/15000 | Total 6.078e-04 | PDE 2.669e-05 | Data 3.409e-04 | v0 0.00e+00 | c +0.9999 | 388s, 남은 약 3.7분
+  Adam 10000/15000 | Total 5.964e-04 | PDE 2.476e-05 | Data 3.487e-04 | v0 0.00e+00 | c +0.9947 | 406s, 남은 약 3.4분
+  Adam 10500/15000 | Total 5.710e-04 | PDE 2.456e-05 | Data 3.253e-04 | v0 0.00e+00 | c +0.9895 | 425s, 남은 약 3.0분
+  Adam 11000/15000 | Total 5.320e-04 | PDE 2.315e-05 | Data 3.005e-04 | v0 0.00e+00 | c +0.9852 | 443s, 남은 약 2.7분
+  Adam 11500/15000 | Total 5.276e-04 | PDE 2.266e-05 | Data 3.010e-04 | v0 0.00e+00 | c +0.9811 | 462s, 남은 약 2.3분
+  Adam 12000/15000 | Total 5.049e-04 | PDE 2.230e-05 | Data 2.820e-04 | v0 0.00e+00 | c +0.9778 | 481s, 남은 약 2.0분
+  Adam 12500/15000 | Total 4.947e-04 | PDE 2.148e-05 | Data 2.799e-04 | v0 0.00e+00 | c +0.9742 | 502s, 남은 약 1.7분
+  Adam 13000/15000 | Total 4.785e-04 | PDE 2.113e-05 | Data 2.673e-04 | v0 0.00e+00 | c +0.9704 | 523s, 남은 약 1.3분
+  Adam 13500/15000 | Total 4.770e-04 | PDE 2.035e-05 | Data 2.735e-04 | v0 0.00e+00 | c +0.9676 | 544s, 남은 약 1.0분
+  Adam 14000/15000 | Total 4.628e-04 | PDE 2.025e-05 | Data 2.602e-04 | v0 0.00e+00 | c +0.9661 | 564s, 남은 약 0.7분
+  Adam 14500/15000 | Total 4.459e-04 | PDE 1.881e-05 | Data 2.578e-04 | v0 0.00e+00 | c +0.9628 | 585s, 남은 약 0.3분
+  Adam 14999/15000 | Total 4.260e-04 | PDE 1.769e-05 | Data 2.491e-04 | v0 0.00e+00 | c +0.9607 | 605s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 2.763e-04 | Data 1.708e-04 | c +0.9607 | 19.8s
+  L-BFGS 10/20 | Total 2.241e-04 | Data 1.456e-04 | c +0.9607 | 40.2s
+  L-BFGS 15/20 | Total 1.902e-04 | Data 1.287e-04 | c +0.9607 | 61.0s
+  L-BFGS 20/20 | Total 1.670e-04 | Data 1.173e-04 | c +0.9607 | 81.9s
+  -> c_raw +0.9607 (E_c 20.08%) | 파동장 1.117 | 초기 변위 0.809 | E_v 0.624 | 센서 손실/잡음 분산 1.17 | ok c_not_settled | 학습 687s
+
+[6/73] 누적 76.2분, 남은 약 851분
+
+===== S5-boundary  | boundary12_L2_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 12개 (boundary12_L2) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.768e-02 | PDE 2.456e-03 | Data 1.312e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.972e-03 | PDE 2.175e-04 | Data 2.797e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.6분
+  Adam  1000/15000 | Total 3.618e-03 | PDE 1.573e-04 | Data 2.046e-03 | v0 0.00e+00 | c +1.3000 | 40s, 남은 약 9.3분
+  Adam  1500/15000 | Total 3.395e-03 | PDE 1.498e-04 | Data 1.896e-03 | v0 0.00e+00 | c +1.3000 | 60s, 남은 약 9.0분
+  Adam  2000/15000 | Total 3.212e-03 | PDE 1.347e-04 | Data 1.864e-03 | v0 0.00e+00 | c +1.2952 | 80s, 남은 약 8.7분
+  Adam  2500/15000 | Total 1.212e-03 | PDE 6.859e-05 | Data 5.261e-04 | v0 0.00e+00 | c +0.9981 | 101s, 남은 약 8.4분
+  Adam  3000/15000 | Total 7.493e-04 | PDE 4.218e-05 | Data 3.275e-04 | v0 0.00e+00 | c +0.9234 | 121s, 남은 약 8.0분
+  Adam  3500/15000 | Total 5.351e-04 | PDE 2.809e-05 | Data 2.541e-04 | v0 0.00e+00 | c +0.8832 | 141s, 남은 약 7.7분
+  Adam  4000/15000 | Total 4.139e-04 | PDE 2.083e-05 | Data 2.056e-04 | v0 0.00e+00 | c +0.8631 | 163s, 남은 약 7.4분
+  Adam  4500/15000 | Total 3.571e-04 | PDE 1.702e-05 | Data 1.869e-04 | v0 0.00e+00 | c +0.8510 | 183s, 남은 약 7.1분
+  Adam  5000/15000 | Total 3.274e-04 | PDE 1.477e-05 | Data 1.797e-04 | v0 0.00e+00 | c +0.8440 | 203s, 남은 약 6.8분
+  Adam  5500/15000 | Total 2.793e-04 | PDE 1.245e-05 | Data 1.548e-04 | v0 0.00e+00 | c +0.8378 | 224s, 남은 약 6.4분
+  Adam  6000/15000 | Total 2.690e-04 | PDE 1.125e-05 | Data 1.565e-04 | v0 0.00e+00 | c +0.8334 | 245s, 남은 약 6.1분
+  Adam  6500/15000 | Total 2.621e-04 | PDE 1.053e-05 | Data 1.568e-04 | v0 0.00e+00 | c +0.8302 | 265s, 남은 약 5.8분
+  Adam  7000/15000 | Total 2.237e-04 | PDE 9.030e-06 | Data 1.334e-04 | v0 0.00e+00 | c +0.8278 | 286s, 남은 약 5.5분
+  Adam  7500/15000 | Total 2.147e-04 | PDE 8.491e-06 | Data 1.298e-04 | v0 0.00e+00 | c +0.8255 | 307s, 남은 약 5.1분
+  Adam  8000/15000 | Total 2.122e-04 | PDE 8.008e-06 | Data 1.321e-04 | v0 0.00e+00 | c +0.8233 | 328s, 남은 약 4.8분
+  Adam  8500/15000 | Total 1.985e-04 | PDE 7.065e-06 | Data 1.278e-04 | v0 0.00e+00 | c +0.8225 | 348s, 남은 약 4.4분
+  Adam  9000/15000 | Total 1.938e-04 | PDE 7.083e-06 | Data 1.230e-04 | v0 0.00e+00 | c +0.8214 | 369s, 남은 약 4.1분
+  Adam  9500/15000 | Total 1.860e-04 | PDE 6.649e-06 | Data 1.195e-04 | v0 0.00e+00 | c +0.8197 | 389s, 남은 약 3.8분
+  Adam 10000/15000 | Total 1.830e-04 | PDE 6.223e-06 | Data 1.208e-04 | v0 0.00e+00 | c +0.8192 | 410s, 남은 약 3.4분
+  Adam 10500/15000 | Total 1.776e-04 | PDE 6.101e-06 | Data 1.166e-04 | v0 0.00e+00 | c +0.8184 | 431s, 남은 약 3.1분
+  Adam 11000/15000 | Total 1.735e-04 | PDE 5.752e-06 | Data 1.160e-04 | v0 0.00e+00 | c +0.8179 | 452s, 남은 약 2.7분
+  Adam 11500/15000 | Total 1.707e-04 | PDE 5.675e-06 | Data 1.140e-04 | v0 0.00e+00 | c +0.8173 | 472s, 남은 약 2.4분
+  Adam 12000/15000 | Total 1.688e-04 | PDE 5.416e-06 | Data 1.147e-04 | v0 0.00e+00 | c +0.8162 | 492s, 남은 약 2.0분
+  Adam 12500/15000 | Total 1.649e-04 | PDE 5.319e-06 | Data 1.117e-04 | v0 0.00e+00 | c +0.8158 | 510s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.641e-04 | PDE 5.103e-06 | Data 1.131e-04 | v0 0.00e+00 | c +0.8154 | 529s, 남은 약 1.4분
+  Adam 13500/15000 | Total 1.611e-04 | PDE 5.056e-06 | Data 1.105e-04 | v0 0.00e+00 | c +0.8154 | 547s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.594e-04 | PDE 4.996e-06 | Data 1.095e-04 | v0 0.00e+00 | c +0.8147 | 566s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.584e-04 | PDE 4.803e-06 | Data 1.103e-04 | v0 0.00e+00 | c +0.8140 | 585s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.544e-04 | PDE 4.527e-06 | Data 1.091e-04 | v0 0.00e+00 | c +0.8140 | 605s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.262e-04 | Data 9.991e-05 | c +0.8140 | 19.7s
+  L-BFGS 10/20 | Total 1.166e-04 | Data 9.569e-05 | c +0.8140 | 40.5s
+  L-BFGS 15/20 | Total 1.102e-04 | Data 9.353e-05 | c +0.8140 | 61.5s
+  L-BFGS 20/20 | Total 1.060e-04 | Data 9.191e-05 | c +0.8140 | 81.9s
+  -> c_raw +0.8140 (E_c 1.75%) | 파동장 0.455 | 초기 변위 0.420 | E_v 0.290 | 센서 손실/잡음 분산 0.92 | ok  | 학습 687s
+
+[7/73] 누적 87.7분, 남은 약 827분
+
+===== S5-uniform  | uniform24_L2_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 24개 (uniform24_L2) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.994e-02 | PDE 2.456e-03 | Data 1.539e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 6.791e-03 | PDE 1.634e-04 | Data 5.157e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.7분
+  Adam  1000/15000 | Total 6.206e-03 | PDE 1.600e-04 | Data 4.606e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.5분
+  Adam  1500/15000 | Total 6.018e-03 | PDE 1.657e-04 | Data 4.361e-03 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.1분
+  Adam  2000/15000 | Total 5.857e-03 | PDE 1.555e-04 | Data 4.302e-03 | v0 0.00e+00 | c +1.2952 | 81s, 남은 약 8.8분
+  Adam  2500/15000 | Total 1.210e-03 | PDE 6.606e-05 | Data 5.490e-04 | v0 0.00e+00 | c +0.7606 | 101s, 남은 약 8.4분
+  Adam  3000/15000 | Total 7.703e-04 | PDE 4.393e-05 | Data 3.310e-04 | v0 0.00e+00 | c +0.7633 | 122s, 남은 약 8.1분
+  Adam  3500/15000 | Total 6.098e-04 | PDE 3.457e-05 | Data 2.641e-04 | v0 0.00e+00 | c +0.7686 | 142s, 남은 약 7.8분
+  Adam  4000/15000 | Total 5.181e-04 | PDE 2.860e-05 | Data 2.321e-04 | v0 0.00e+00 | c +0.7724 | 163s, 남은 약 7.5분
+  Adam  4500/15000 | Total 5.478e-04 | PDE 2.537e-05 | Data 2.941e-04 | v0 0.00e+00 | c +0.7755 | 183s, 남은 약 7.1분
+  Adam  5000/15000 | Total 4.238e-04 | PDE 2.276e-05 | Data 1.962e-04 | v0 0.00e+00 | c +0.7780 | 203s, 남은 약 6.8분
+  Adam  5500/15000 | Total 3.945e-04 | PDE 2.062e-05 | Data 1.883e-04 | v0 0.00e+00 | c +0.7799 | 224s, 남은 약 6.4분
+  Adam  6000/15000 | Total 3.665e-04 | PDE 1.908e-05 | Data 1.757e-04 | v0 0.00e+00 | c +0.7815 | 244s, 남은 약 6.1분
+  Adam  6500/15000 | Total 3.518e-04 | PDE 1.781e-05 | Data 1.736e-04 | v0 0.00e+00 | c +0.7825 | 265s, 남은 약 5.8분
+  Adam  7000/15000 | Total 3.302e-04 | PDE 1.611e-05 | Data 1.691e-04 | v0 0.00e+00 | c +0.7837 | 285s, 남은 약 5.4분
+  Adam  7500/15000 | Total 3.134e-04 | PDE 1.536e-05 | Data 1.598e-04 | v0 0.00e+00 | c +0.7838 | 306s, 남은 약 5.1분
+  Adam  8000/15000 | Total 3.077e-04 | PDE 1.537e-05 | Data 1.540e-04 | v0 0.00e+00 | c +0.7847 | 326s, 남은 약 4.8분
+  Adam  8500/15000 | Total 2.971e-04 | PDE 1.440e-05 | Data 1.531e-04 | v0 0.00e+00 | c +0.7852 | 347s, 남은 약 4.4분
+  Adam  9000/15000 | Total 2.819e-04 | PDE 1.330e-05 | Data 1.488e-04 | v0 0.00e+00 | c +0.7860 | 368s, 남은 약 4.1분
+  Adam  9500/15000 | Total 2.777e-04 | PDE 1.325e-05 | Data 1.453e-04 | v0 0.00e+00 | c +0.7865 | 388s, 남은 약 3.7분
+  Adam 10000/15000 | Total 2.838e-04 | PDE 1.299e-05 | Data 1.539e-04 | v0 0.00e+00 | c +0.7872 | 409s, 남은 약 3.4분
+  Adam 10500/15000 | Total 2.654e-04 | PDE 1.227e-05 | Data 1.427e-04 | v0 0.00e+00 | c +0.7873 | 430s, 남은 약 3.1분
+  Adam 11000/15000 | Total 2.560e-04 | PDE 1.169e-05 | Data 1.391e-04 | v0 0.00e+00 | c +0.7884 | 451s, 남은 약 2.7분
+  Adam 11500/15000 | Total 2.516e-04 | PDE 1.129e-05 | Data 1.387e-04 | v0 0.00e+00 | c +0.7880 | 472s, 남은 약 2.4분
+  Adam 12000/15000 | Total 2.619e-04 | PDE 1.156e-05 | Data 1.462e-04 | v0 0.00e+00 | c +0.7888 | 492s, 남은 약 2.1분
+  Adam 12500/15000 | Total 2.488e-04 | PDE 1.095e-05 | Data 1.394e-04 | v0 0.00e+00 | c +0.7892 | 513s, 남은 약 1.7분
+  Adam 13000/15000 | Total 2.431e-04 | PDE 1.082e-05 | Data 1.349e-04 | v0 0.00e+00 | c +0.7889 | 533s, 남은 약 1.4분
+  Adam 13500/15000 | Total 2.430e-04 | PDE 1.084e-05 | Data 1.345e-04 | v0 0.00e+00 | c +0.7892 | 554s, 남은 약 1.0분
+  Adam 14000/15000 | Total 2.398e-04 | PDE 1.021e-05 | Data 1.376e-04 | v0 0.00e+00 | c +0.7892 | 574s, 남은 약 0.7분
+  Adam 14500/15000 | Total 2.314e-04 | PDE 1.002e-05 | Data 1.312e-04 | v0 0.00e+00 | c +0.7894 | 594s, 남은 약 0.3분
+  Adam 14999/15000 | Total 2.365e-04 | PDE 1.006e-05 | Data 1.359e-04 | v0 0.00e+00 | c +0.7895 | 613s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.632e-04 | Data 1.073e-04 | c +0.7895 | 17.5s
+  L-BFGS 10/20 | Total 1.417e-04 | Data 9.832e-05 | c +0.7895 | 35.6s
+  L-BFGS 15/20 | Total 1.279e-04 | Data 9.360e-05 | c +0.7895 | 53.9s
+  L-BFGS 20/20 | Total 1.186e-04 | Data 9.080e-05 | c +0.7895 | 74.1s
+  -> c_raw +0.7895 (E_c 1.32%) | 파동장 0.232 | 초기 변위 0.192 | E_v 0.207 | 센서 손실/잡음 분산 0.91 | ok  | 학습 687s
+
+[8/73] 누적 99.3분, 남은 약 807분
+
+===== S5-clustered  | clustered24_L2_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 24개 (clustered24_L2) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.886e-02 | PDE 2.456e-03 | Data 2.426e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 5.658e-03 | PDE 2.056e-04 | Data 3.474e-03 | v0 3.56e-02 | c +1.3000 | 23s, 남은 약 11.1분
+  Adam  1000/15000 | Total 4.793e-03 | PDE 1.886e-04 | Data 2.776e-03 | v0 3.65e-02 | c +1.3000 | 47s, 남은 약 10.9분
+  Adam  1500/15000 | Total 4.296e-03 | PDE 1.645e-04 | Data 2.536e-03 | v0 3.19e-02 | c +1.3000 | 71s, 남은 약 10.6분
+  Adam  2000/15000 | Total 3.902e-03 | PDE 1.458e-04 | Data 2.345e-03 | v0 2.73e-02 | c +1.2952 | 94s, 남은 약 10.2분
+  Adam  2500/15000 | Total 2.964e-03 | PDE 1.453e-04 | Data 1.415e-03 | v0 2.68e-02 | c +1.0999 | 118s, 남은 약 9.8분
+  Adam  3000/15000 | Total 2.426e-03 | PDE 1.366e-04 | Data 9.648e-04 | v0 2.64e-02 | c +0.9776 | 142s, 남은 약 9.5분
+  Adam  3500/15000 | Total 1.479e-03 | PDE 9.579e-05 | Data 4.355e-04 | v0 2.39e-02 | c +0.8185 | 165s, 남은 약 9.0분
+  Adam  4000/15000 | Total 1.018e-03 | PDE 6.723e-05 | Data 2.901e-04 | v0 1.56e-02 | c +0.7812 | 189s, 남은 약 8.7분
+  Adam  4500/15000 | Total 8.337e-04 | PDE 5.508e-05 | Data 2.403e-04 | v0 1.18e-02 | c +0.7739 | 212s, 남은 약 8.3분
+  Adam  5000/15000 | Total 7.729e-04 | PDE 5.083e-05 | Data 2.300e-04 | v0 9.59e-03 | c +0.7747 | 236s, 남은 약 7.9분
+  Adam  5500/15000 | Total 6.659e-04 | PDE 4.326e-05 | Data 2.006e-04 | v0 9.09e-03 | c +0.7733 | 259s, 남은 약 7.5분
+  Adam  6000/15000 | Total 6.130e-04 | PDE 3.840e-05 | Data 1.952e-04 | v0 9.41e-03 | c +0.7757 | 283s, 남은 약 7.1분
+  Adam  6500/15000 | Total 5.859e-04 | PDE 3.431e-05 | Data 2.149e-04 | v0 7.77e-03 | c +0.7758 | 307s, 남은 약 6.7분
+  Adam  7000/15000 | Total 5.148e-04 | PDE 3.126e-05 | Data 1.763e-04 | v0 7.18e-03 | c +0.7769 | 331s, 남은 약 6.3분
+  Adam  7500/15000 | Total 5.063e-04 | PDE 3.051e-05 | Data 1.797e-04 | v0 5.98e-03 | c +0.7769 | 355s, 남은 약 5.9분
+  Adam  8000/15000 | Total 4.721e-04 | PDE 2.823e-05 | Data 1.655e-04 | v0 6.74e-03 | c +0.7786 | 378s, 남은 약 5.5분
+  Adam  8500/15000 | Total 4.861e-04 | PDE 2.772e-05 | Data 1.878e-04 | v0 5.86e-03 | c +0.7779 | 402s, 남은 약 5.1분
+  Adam  9000/15000 | Total 4.373e-04 | PDE 2.544e-05 | Data 1.615e-04 | v0 5.97e-03 | c +0.7794 | 426s, 남은 약 4.7분
+  Adam  9500/15000 | Total 4.420e-04 | PDE 2.662e-05 | Data 1.586e-04 | v0 4.79e-03 | c +0.7798 | 449s, 남은 약 4.3분
+  Adam 10000/15000 | Total 4.214e-04 | PDE 2.273e-05 | Data 1.741e-04 | v0 5.54e-03 | c +0.7803 | 473s, 남은 약 3.9분
+  Adam 10500/15000 | Total 4.061e-04 | PDE 2.320e-05 | Data 1.571e-04 | v0 4.70e-03 | c +0.7803 | 497s, 남은 약 3.5분
+  Adam 11000/15000 | Total 3.883e-04 | PDE 2.197e-05 | Data 1.501e-04 | v0 5.14e-03 | c +0.7807 | 520s, 남은 약 3.1분
+  Adam 11500/15000 | Total 3.743e-04 | PDE 2.121e-05 | Data 1.462e-04 | v0 4.44e-03 | c +0.7813 | 544s, 남은 약 2.8분
+  Adam 12000/15000 | Total 3.734e-04 | PDE 2.050e-05 | Data 1.520e-04 | v0 4.54e-03 | c +0.7814 | 568s, 남은 약 2.4분
+  Adam 12500/15000 | Total 3.694e-04 | PDE 2.113e-05 | Data 1.426e-04 | v0 4.29e-03 | c +0.7822 | 592s, 남은 약 2.0분
+  Adam 13000/15000 | Total 3.720e-04 | PDE 2.080e-05 | Data 1.472e-04 | v0 4.66e-03 | c +0.7822 | 614s, 남은 약 1.6분
+  Adam 13500/15000 | Total 3.514e-04 | PDE 1.922e-05 | Data 1.443e-04 | v0 4.17e-03 | c +0.7821 | 635s, 남은 약 1.2분
+  Adam 14000/15000 | Total 3.468e-04 | PDE 1.908e-05 | Data 1.399e-04 | v0 4.47e-03 | c +0.7823 | 656s, 남은 약 0.8분
+  Adam 14500/15000 | Total 3.407e-04 | PDE 1.876e-05 | Data 1.388e-04 | v0 3.99e-03 | c +0.7828 | 677s, 남은 약 0.4분
+  Adam 14999/15000 | Total 3.343e-04 | PDE 1.819e-05 | Data 1.387e-04 | v0 3.82e-03 | c +0.7831 | 700s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.944e-04 | Data 1.063e-04 | c +0.7831 | 21.6s
+  L-BFGS 10/20 | Total 1.595e-04 | Data 1.000e-04 | c +0.7831 | 44.1s
+  L-BFGS 15/20 | Total 1.406e-04 | Data 9.661e-05 | c +0.7831 | 67.0s
+  L-BFGS 20/20 | Total 1.290e-04 | Data 9.459e-05 | c +0.7831 | 89.3s
+  -> c_raw +0.7831 (E_c 2.11%) | 파동장 0.371 | 초기 변위 0.344 | E_v 0.012 | 센서 손실/잡음 분산 0.95 | ok  | 학습 789s
+
+[9/73] 누적 112.6분, 남은 약 801분
+
+===== S5-boundary  | boundary24_L2_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 24개 (boundary24_L2) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.820e-02 | PDE 2.456e-03 | Data 1.364e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 6.834e-03 | PDE 2.096e-04 | Data 4.737e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.6분
+  Adam  1000/15000 | Total 5.698e-03 | PDE 1.614e-04 | Data 4.083e-03 | v0 0.00e+00 | c +1.3000 | 40s, 남은 약 9.3분
+  Adam  1500/15000 | Total 5.511e-03 | PDE 1.512e-04 | Data 3.999e-03 | v0 0.00e+00 | c +1.3000 | 60s, 남은 약 9.0분
+  Adam  2000/15000 | Total 5.352e-03 | PDE 1.415e-04 | Data 3.937e-03 | v0 0.00e+00 | c +1.2952 | 80s, 남은 약 8.7분
+  Adam  2500/15000 | Total 1.068e-03 | PDE 4.905e-05 | Data 5.779e-04 | v0 0.00e+00 | c +0.8350 | 101s, 남은 약 8.4분
+  Adam  3000/15000 | Total 7.175e-04 | PDE 2.655e-05 | Data 4.519e-04 | v0 0.00e+00 | c +0.8049 | 121s, 남은 약 8.1분
+  Adam  3500/15000 | Total 4.674e-04 | PDE 2.034e-05 | Data 2.641e-04 | v0 0.00e+00 | c +0.7986 | 141s, 남은 약 7.7분
+  Adam  4000/15000 | Total 4.046e-04 | PDE 1.703e-05 | Data 2.344e-04 | v0 0.00e+00 | c +0.7960 | 162s, 남은 약 7.4분
+  Adam  4500/15000 | Total 3.456e-04 | PDE 1.430e-05 | Data 2.026e-04 | v0 0.00e+00 | c +0.7950 | 183s, 남은 약 7.1분
+  Adam  5000/15000 | Total 3.137e-04 | PDE 1.263e-05 | Data 1.874e-04 | v0 0.00e+00 | c +0.7945 | 203s, 남은 약 6.8분
+  Adam  5500/15000 | Total 2.977e-04 | PDE 1.186e-05 | Data 1.792e-04 | v0 0.00e+00 | c +0.7942 | 223s, 남은 약 6.4분
+  Adam  6000/15000 | Total 2.890e-04 | PDE 1.163e-05 | Data 1.727e-04 | v0 0.00e+00 | c +0.7931 | 243s, 남은 약 6.1분
+  Adam  6500/15000 | Total 2.735e-04 | PDE 1.047e-05 | Data 1.687e-04 | v0 0.00e+00 | c +0.7932 | 264s, 남은 약 5.8분
+  Adam  7000/15000 | Total 2.564e-04 | PDE 9.635e-06 | Data 1.601e-04 | v0 0.00e+00 | c +0.7935 | 285s, 남은 약 5.4분
+  Adam  7500/15000 | Total 2.522e-04 | PDE 9.864e-06 | Data 1.536e-04 | v0 0.00e+00 | c +0.7940 | 305s, 남은 약 5.1분
+  Adam  8000/15000 | Total 2.441e-04 | PDE 9.464e-06 | Data 1.494e-04 | v0 0.00e+00 | c +0.7932 | 325s, 남은 약 4.7분
+  Adam  8500/15000 | Total 2.361e-04 | PDE 8.408e-06 | Data 1.521e-04 | v0 0.00e+00 | c +0.7935 | 346s, 남은 약 4.4분
+  Adam  9000/15000 | Total 2.329e-04 | PDE 8.645e-06 | Data 1.464e-04 | v0 0.00e+00 | c +0.7936 | 367s, 남은 약 4.1분
+  Adam  9500/15000 | Total 2.226e-04 | PDE 8.090e-06 | Data 1.417e-04 | v0 0.00e+00 | c +0.7934 | 387s, 남은 약 3.7분
+  Adam 10000/15000 | Total 2.186e-04 | PDE 7.688e-06 | Data 1.417e-04 | v0 0.00e+00 | c +0.7936 | 407s, 남은 약 3.4분
+  Adam 10500/15000 | Total 2.143e-04 | PDE 7.843e-06 | Data 1.358e-04 | v0 0.00e+00 | c +0.7935 | 428s, 남은 약 3.1분
+  Adam 11000/15000 | Total 2.104e-04 | PDE 7.457e-06 | Data 1.358e-04 | v0 0.00e+00 | c +0.7936 | 448s, 남은 약 2.7분
+  Adam 11500/15000 | Total 2.072e-04 | PDE 7.391e-06 | Data 1.333e-04 | v0 0.00e+00 | c +0.7938 | 468s, 남은 약 2.4분
+  Adam 12000/15000 | Total 2.003e-04 | PDE 6.947e-06 | Data 1.308e-04 | v0 0.00e+00 | c +0.7937 | 489s, 남은 약 2.0분
+  Adam 12500/15000 | Total 1.969e-04 | PDE 6.752e-06 | Data 1.294e-04 | v0 0.00e+00 | c +0.7935 | 510s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.933e-04 | PDE 6.534e-06 | Data 1.280e-04 | v0 0.00e+00 | c +0.7935 | 530s, 남은 약 1.4분
+  Adam 13500/15000 | Total 1.923e-04 | PDE 6.564e-06 | Data 1.267e-04 | v0 0.00e+00 | c +0.7941 | 551s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.896e-04 | PDE 6.375e-06 | Data 1.259e-04 | v0 0.00e+00 | c +0.7941 | 571s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.874e-04 | PDE 6.303e-06 | Data 1.243e-04 | v0 0.00e+00 | c +0.7941 | 592s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.836e-04 | PDE 6.025e-06 | Data 1.234e-04 | v0 0.00e+00 | c +0.7940 | 611s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.419e-04 | Data 1.053e-04 | c +0.7940 | 17.4s
+  L-BFGS 10/20 | Total 1.271e-04 | Data 9.694e-05 | c +0.7940 | 35.6s
+  L-BFGS 15/20 | Total 1.173e-04 | Data 9.332e-05 | c +0.7940 | 53.9s
+  L-BFGS 20/20 | Total 1.108e-04 | Data 9.075e-05 | c +0.7940 | 72.7s
+  -> c_raw +0.7940 (E_c 0.75%) | 파동장 0.203 | 초기 변위 0.172 | E_v 0.186 | 센서 손실/잡음 분산 0.91 | ok  | 학습 683s
+
+[10/73] 누적 124.1분, 남은 약 782분
+
+===== S5-uniform  | uniform8_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 8개 (uniform8_L3) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.777e-02 | PDE 2.456e-03 | Data 1.321e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 2.824e-03 | PDE 1.554e-04 | Data 1.270e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.8분
+  Adam  1000/15000 | Total 1.970e-03 | PDE 1.146e-04 | Data 8.240e-04 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.5분
+  Adam  1500/15000 | Total 1.734e-03 | PDE 9.946e-05 | Data 7.393e-04 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.1분
+  Adam  2000/15000 | Total 1.567e-03 | PDE 9.087e-05 | Data 6.588e-04 | v0 0.00e+00 | c +1.2952 | 81s, 남은 약 8.8분
+  Adam  2500/15000 | Total 1.324e-03 | PDE 8.124e-05 | Data 5.113e-04 | v0 0.00e+00 | c +1.2161 | 101s, 남은 약 8.4분
+  Adam  3000/15000 | Total 1.199e-03 | PDE 7.577e-05 | Data 4.411e-04 | v0 0.00e+00 | c +1.1874 | 122s, 남은 약 8.1분
+  Adam  3500/15000 | Total 1.080e-03 | PDE 6.746e-05 | Data 4.057e-04 | v0 0.00e+00 | c +1.1658 | 142s, 남은 약 7.8분
+  Adam  4000/15000 | Total 9.731e-04 | PDE 6.028e-05 | Data 3.703e-04 | v0 0.00e+00 | c +1.1453 | 163s, 남은 약 7.5분
+  Adam  4500/15000 | Total 8.931e-04 | PDE 5.595e-05 | Data 3.336e-04 | v0 0.00e+00 | c +1.1286 | 183s, 남은 약 7.1분
+  Adam  5000/15000 | Total 8.455e-04 | PDE 5.158e-05 | Data 3.298e-04 | v0 0.00e+00 | c +1.1121 | 204s, 남은 약 6.8분
+  Adam  5500/15000 | Total 7.834e-04 | PDE 5.103e-05 | Data 2.731e-04 | v0 0.00e+00 | c +1.0998 | 224s, 남은 약 6.4분
+  Adam  6000/15000 | Total 7.120e-04 | PDE 4.531e-05 | Data 2.588e-04 | v0 0.00e+00 | c +1.0851 | 244s, 남은 약 6.1분
+  Adam  6500/15000 | Total 6.697e-04 | PDE 4.298e-05 | Data 2.399e-04 | v0 0.00e+00 | c +1.0730 | 264s, 남은 약 5.8분
+  Adam  7000/15000 | Total 6.492e-04 | PDE 4.154e-05 | Data 2.337e-04 | v0 0.00e+00 | c +1.0603 | 285s, 남은 약 5.4분
+  Adam  7500/15000 | Total 5.935e-04 | PDE 3.775e-05 | Data 2.160e-04 | v0 0.00e+00 | c +1.0498 | 305s, 남은 약 5.1분
+  Adam  8000/15000 | Total 5.678e-04 | PDE 3.627e-05 | Data 2.051e-04 | v0 0.00e+00 | c +1.0385 | 325s, 남은 약 4.7분
+  Adam  8500/15000 | Total 5.297e-04 | PDE 3.253e-05 | Data 2.044e-04 | v0 0.00e+00 | c +1.0276 | 346s, 남은 약 4.4분
+  Adam  9000/15000 | Total 4.871e-04 | PDE 3.055e-05 | Data 1.816e-04 | v0 0.00e+00 | c +1.0181 | 366s, 남은 약 4.1분
+  Adam  9500/15000 | Total 4.820e-04 | PDE 2.975e-05 | Data 1.846e-04 | v0 0.00e+00 | c +1.0105 | 387s, 남은 약 3.7분
+  Adam 10000/15000 | Total 4.423e-04 | PDE 2.644e-05 | Data 1.779e-04 | v0 0.00e+00 | c +1.0027 | 407s, 남은 약 3.4분
+  Adam 10500/15000 | Total 4.211e-04 | PDE 2.566e-05 | Data 1.646e-04 | v0 0.00e+00 | c +0.9963 | 427s, 남은 약 3.0분
+  Adam 11000/15000 | Total 4.120e-04 | PDE 2.459e-05 | Data 1.661e-04 | v0 0.00e+00 | c +0.9901 | 447s, 남은 약 2.7분
+  Adam 11500/15000 | Total 3.846e-04 | PDE 2.291e-05 | Data 1.555e-04 | v0 0.00e+00 | c +0.9847 | 467s, 남은 약 2.4분
+  Adam 12000/15000 | Total 3.752e-04 | PDE 2.295e-05 | Data 1.458e-04 | v0 0.00e+00 | c +0.9798 | 487s, 남은 약 2.0분
+  Adam 12500/15000 | Total 3.575e-04 | PDE 2.100e-05 | Data 1.475e-04 | v0 0.00e+00 | c +0.9757 | 508s, 남은 약 1.7분
+  Adam 13000/15000 | Total 3.380e-04 | PDE 1.902e-05 | Data 1.478e-04 | v0 0.00e+00 | c +0.9714 | 529s, 남은 약 1.4분
+  Adam 13500/15000 | Total 3.210e-04 | PDE 1.811e-05 | Data 1.399e-04 | v0 0.00e+00 | c +0.9670 | 550s, 남은 약 1.0분
+  Adam 14000/15000 | Total 3.168e-04 | PDE 1.798e-05 | Data 1.371e-04 | v0 0.00e+00 | c +0.9642 | 570s, 남은 약 0.7분
+  Adam 14500/15000 | Total 3.188e-04 | PDE 1.822e-05 | Data 1.366e-04 | v0 0.00e+00 | c +0.9615 | 590s, 남은 약 0.3분
+  Adam 14999/15000 | Total 2.989e-04 | PDE 1.643e-05 | Data 1.346e-04 | v0 0.00e+00 | c +0.9588 | 610s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.842e-04 | Data 1.027e-04 | c +0.9588 | 20.0s
+  L-BFGS 10/20 | Total 1.512e-04 | Data 9.526e-05 | c +0.9588 | 41.1s
+  L-BFGS 15/20 | Total 1.327e-04 | Data 9.099e-05 | c +0.9588 | 61.5s
+  L-BFGS 20/20 | Total 1.212e-04 | Data 8.901e-05 | c +0.9588 | 82.0s
+  -> c_raw +0.9588 (E_c 19.85%) | 파동장 1.316 | 초기 변위 1.177 | E_v 0.689 | 센서 손실/잡음 분산 0.89 | ok c_not_settled | 학습 692s
+
+[11/73] 누적 135.8분, 남은 약 765분
+
+===== S5-clustered  | clustered8_L3_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 8개 (clustered8_L3) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.694e-02 | PDE 2.456e-03 | Data 2.233e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 3.205e-03 | PDE 1.566e-04 | Data 1.545e-03 | v0 2.64e-02 | c +1.3000 | 21s, 남은 약 10.2분
+  Adam  1000/15000 | Total 2.608e-03 | PDE 1.310e-04 | Data 1.205e-03 | v0 2.59e-02 | c +1.3000 | 42s, 남은 약 9.9분
+  Adam  1500/15000 | Total 2.144e-03 | PDE 1.097e-04 | Data 9.621e-04 | v0 2.36e-02 | c +1.3000 | 63s, 남은 약 9.5분
+  Adam  2000/15000 | Total 1.823e-03 | PDE 9.136e-05 | Data 8.438e-04 | v0 1.82e-02 | c +1.2952 | 84s, 남은 약 9.0분
+  Adam  2500/15000 | Total 1.365e-03 | PDE 7.050e-05 | Data 6.087e-04 | v0 1.43e-02 | c +1.1809 | 106s, 남은 약 8.8분
+  Adam  3000/15000 | Total 1.171e-03 | PDE 6.058e-05 | Data 5.150e-04 | v0 1.38e-02 | c +1.1574 | 129s, 남은 약 8.6분
+  Adam  3500/15000 | Total 1.126e-03 | PDE 5.918e-05 | Data 4.937e-04 | v0 1.12e-02 | c +1.1471 | 153s, 남은 약 8.4분
+  Adam  4000/15000 | Total 1.012e-03 | PDE 5.153e-05 | Data 4.561e-04 | v0 1.14e-02 | c +1.1362 | 176s, 남은 약 8.1분
+  Adam  4500/15000 | Total 9.821e-04 | PDE 4.971e-05 | Data 4.439e-04 | v0 1.14e-02 | c +1.1307 | 200s, 남은 약 7.8분
+  Adam  5000/15000 | Total 9.185e-04 | PDE 4.706e-05 | Data 4.118e-04 | v0 1.00e-02 | c +1.1253 | 223s, 남은 약 7.4분
+  Adam  5500/15000 | Total 9.072e-04 | PDE 4.327e-05 | Data 4.378e-04 | v0 1.02e-02 | c +1.1197 | 247s, 남은 약 7.1분
+  Adam  6000/15000 | Total 8.967e-04 | PDE 4.693e-05 | Data 3.936e-04 | v0 9.37e-03 | c +1.1140 | 271s, 남은 약 6.8분
+  Adam  6500/15000 | Total 8.639e-04 | PDE 4.437e-05 | Data 3.870e-04 | v0 9.24e-03 | c +1.1109 | 295s, 남은 약 6.4분
+  Adam  7000/15000 | Total 8.075e-04 | PDE 4.020e-05 | Data 3.714e-04 | v0 9.47e-03 | c +1.1085 | 318s, 남은 약 6.1분
+  Adam  7500/15000 | Total 7.783e-04 | PDE 3.670e-05 | Data 3.829e-04 | v0 7.91e-03 | c +1.1051 | 341s, 남은 약 5.7분
+  Adam  8000/15000 | Total 7.561e-04 | PDE 3.691e-05 | Data 3.563e-04 | v0 8.54e-03 | c +1.1014 | 365s, 남은 약 5.3분
+  Adam  8500/15000 | Total 7.590e-04 | PDE 3.782e-05 | Data 3.520e-04 | v0 8.01e-03 | c +1.0990 | 388s, 남은 약 4.9분
+  Adam  9000/15000 | Total 7.500e-04 | PDE 3.624e-05 | Data 3.597e-04 | v0 7.76e-03 | c +1.0963 | 412s, 남은 약 4.6분
+  Adam  9500/15000 | Total 7.159e-04 | PDE 3.395e-05 | Data 3.493e-04 | v0 7.56e-03 | c +1.0944 | 436s, 남은 약 4.2분
+  Adam 10000/15000 | Total 7.115e-04 | PDE 3.373e-05 | Data 3.421e-04 | v0 8.92e-03 | c +1.0925 | 460s, 남은 약 3.8분
+  Adam 10500/15000 | Total 7.021e-04 | PDE 3.327e-05 | Data 3.414e-04 | v0 7.78e-03 | c +1.0911 | 484s, 남은 약 3.5분
+  Adam 11000/15000 | Total 6.775e-04 | PDE 3.105e-05 | Data 3.396e-04 | v0 7.61e-03 | c +1.0902 | 507s, 남은 약 3.1분
+  Adam 11500/15000 | Total 6.822e-04 | PDE 3.228e-05 | Data 3.324e-04 | v0 7.51e-03 | c +1.0877 | 530s, 남은 약 2.7분
+  Adam 12000/15000 | Total 6.725e-04 | PDE 3.170e-05 | Data 3.319e-04 | v0 6.55e-03 | c +1.0861 | 554s, 남은 약 2.3분
+  Adam 12500/15000 | Total 6.676e-04 | PDE 3.199e-05 | Data 3.227e-04 | v0 6.95e-03 | c +1.0852 | 577s, 남은 약 1.9분
+  Adam 13000/15000 | Total 6.664e-04 | PDE 3.158e-05 | Data 3.238e-04 | v0 7.42e-03 | c +1.0837 | 601s, 남은 약 1.5분
+  Adam 13500/15000 | Total 6.661e-04 | PDE 3.153e-05 | Data 3.256e-04 | v0 7.01e-03 | c +1.0831 | 624s, 남은 약 1.2분
+  Adam 14000/15000 | Total 6.432e-04 | PDE 2.976e-05 | Data 3.196e-04 | v0 7.23e-03 | c +1.0811 | 647s, 남은 약 0.8분
+  Adam 14500/15000 | Total 6.440e-04 | PDE 3.040e-05 | Data 3.148e-04 | v0 6.99e-03 | c +1.0803 | 671s, 남은 약 0.4분
+  Adam 14999/15000 | Total 6.297e-04 | PDE 2.922e-05 | Data 3.138e-04 | v0 6.59e-03 | c +1.0788 | 694s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 3.757e-04 | Data 1.881e-04 | c +1.0788 | 21.4s
+  L-BFGS 10/20 | Total 2.816e-04 | Data 1.454e-04 | c +1.0788 | 40.6s
+  L-BFGS 15/20 | Total 2.219e-04 | Data 1.212e-04 | c +1.0788 | 60.3s
+  L-BFGS 20/20 | Total 1.833e-04 | Data 1.072e-04 | c +1.0788 | 79.9s
+  -> c_raw +1.0788 (E_c 34.85%) | 파동장 1.061 | 초기 변위 0.954 | E_v 0.018 | 센서 손실/잡음 분산 1.07 | ok c_not_settled | 학습 774s
+
+[12/73] 누적 148.8분, 남은 약 756분
+
+===== S5-boundary  | boundary8_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 8개 (boundary8_L3) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.751e-02 | PDE 2.456e-03 | Data 1.295e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.003e-03 | PDE 2.229e-04 | Data 1.774e-03 | v0 0.00e+00 | c +1.3000 | 19s, 남은 약 9.3분
+  Adam  1000/15000 | Total 2.622e-03 | PDE 1.581e-04 | Data 1.041e-03 | v0 0.00e+00 | c +1.3000 | 39s, 남은 약 9.1분
+  Adam  1500/15000 | Total 2.215e-03 | PDE 1.343e-04 | Data 8.718e-04 | v0 0.00e+00 | c +1.3000 | 59s, 남은 약 8.8분
+  Adam  2000/15000 | Total 2.022e-03 | PDE 1.223e-04 | Data 7.986e-04 | v0 0.00e+00 | c +1.2952 | 79s, 남은 약 8.5분
+  Adam  2500/15000 | Total 1.038e-03 | PDE 6.374e-05 | Data 4.010e-04 | v0 0.00e+00 | c +1.1232 | 99s, 남은 약 8.3분
+  Adam  3000/15000 | Total 8.440e-04 | PDE 5.241e-05 | Data 3.199e-04 | v0 0.00e+00 | c +1.0823 | 120s, 남은 약 8.0분
+  Adam  3500/15000 | Total 7.226e-04 | PDE 4.480e-05 | Data 2.745e-04 | v0 0.00e+00 | c +1.0531 | 140s, 남은 약 7.7분
+  Adam  4000/15000 | Total 6.231e-04 | PDE 3.775e-05 | Data 2.455e-04 | v0 0.00e+00 | c +1.0276 | 161s, 남은 약 7.4분
+  Adam  4500/15000 | Total 5.388e-04 | PDE 3.287e-05 | Data 2.101e-04 | v0 0.00e+00 | c +1.0057 | 181s, 남은 약 7.1분
+  Adam  5000/15000 | Total 5.209e-04 | PDE 2.907e-05 | Data 2.302e-04 | v0 0.00e+00 | c +0.9900 | 202s, 남은 약 6.7분
+  Adam  5500/15000 | Total 4.330e-04 | PDE 2.484e-05 | Data 1.846e-04 | v0 0.00e+00 | c +0.9753 | 222s, 남은 약 6.4분
+  Adam  6000/15000 | Total 3.703e-04 | PDE 2.100e-05 | Data 1.603e-04 | v0 0.00e+00 | c +0.9658 | 242s, 남은 약 6.0분
+  Adam  6500/15000 | Total 3.461e-04 | PDE 1.949e-05 | Data 1.512e-04 | v0 0.00e+00 | c +0.9570 | 262s, 남은 약 5.7분
+  Adam  7000/15000 | Total 3.246e-04 | PDE 1.819e-05 | Data 1.427e-04 | v0 0.00e+00 | c +0.9504 | 283s, 남은 약 5.4분
+  Adam  7500/15000 | Total 2.951e-04 | PDE 1.596e-05 | Data 1.356e-04 | v0 0.00e+00 | c +0.9449 | 303s, 남은 약 5.1분
+  Adam  8000/15000 | Total 2.812e-04 | PDE 1.530e-05 | Data 1.283e-04 | v0 0.00e+00 | c +0.9414 | 324s, 남은 약 4.7분
+  Adam  8500/15000 | Total 2.683e-04 | PDE 1.428e-05 | Data 1.255e-04 | v0 0.00e+00 | c +0.9374 | 344s, 남은 약 4.4분
+  Adam  9000/15000 | Total 2.466e-04 | PDE 1.200e-05 | Data 1.266e-04 | v0 0.00e+00 | c +0.9352 | 365s, 남은 약 4.1분
+  Adam  9500/15000 | Total 2.424e-04 | PDE 1.248e-05 | Data 1.176e-04 | v0 0.00e+00 | c +0.9324 | 385s, 남은 약 3.7분
+  Adam 10000/15000 | Total 2.308e-04 | PDE 1.145e-05 | Data 1.163e-04 | v0 0.00e+00 | c +0.9295 | 406s, 남은 약 3.4분
+  Adam 10500/15000 | Total 2.267e-04 | PDE 1.134e-05 | Data 1.134e-04 | v0 0.00e+00 | c +0.9272 | 427s, 남은 약 3.0분
+  Adam 11000/15000 | Total 2.151e-04 | PDE 1.023e-05 | Data 1.128e-04 | v0 0.00e+00 | c +0.9256 | 447s, 남은 약 2.7분
+  Adam 11500/15000 | Total 2.119e-04 | PDE 1.006e-05 | Data 1.113e-04 | v0 0.00e+00 | c +0.9239 | 467s, 남은 약 2.4분
+  Adam 12000/15000 | Total 2.054e-04 | PDE 9.663e-06 | Data 1.088e-04 | v0 0.00e+00 | c +0.9226 | 488s, 남은 약 2.0분
+  Adam 12500/15000 | Total 2.030e-04 | PDE 9.286e-06 | Data 1.101e-04 | v0 0.00e+00 | c +0.9206 | 508s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.954e-04 | PDE 8.843e-06 | Data 1.069e-04 | v0 0.00e+00 | c +0.9196 | 529s, 남은 약 1.4분
+  Adam 13500/15000 | Total 1.914e-04 | PDE 8.403e-06 | Data 1.073e-04 | v0 0.00e+00 | c +0.9186 | 549s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.887e-04 | PDE 8.189e-06 | Data 1.068e-04 | v0 0.00e+00 | c +0.9175 | 569s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.829e-04 | PDE 7.942e-06 | Data 1.035e-04 | v0 0.00e+00 | c +0.9161 | 589s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.810e-04 | PDE 7.739e-06 | Data 1.036e-04 | v0 0.00e+00 | c +0.9156 | 610s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.293e-04 | Data 9.134e-05 | c +0.9156 | 20.0s
+  L-BFGS 10/20 | Total 1.143e-04 | Data 8.717e-05 | c +0.9156 | 40.3s
+  L-BFGS 15/20 | Total 1.057e-04 | Data 8.521e-05 | c +0.9156 | 60.9s
+  L-BFGS 20/20 | Total 1.002e-04 | Data 8.390e-05 | c +0.9156 | 81.6s
+  -> c_raw +0.9156 (E_c 14.45%) | 파동장 0.855 | 초기 변위 0.863 | E_v 0.554 | 센서 손실/잡음 분산 0.84 | ok  | 학습 691s
+
+[13/73] 누적 160.4분, 남은 약 740분
+
+===== S5-uniform  | uniform12_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 12개 (uniform12_L3) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.097e-02 | PDE 2.456e-03 | Data 1.641e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.171e-03 | PDE 1.973e-04 | Data 2.198e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.6분
+  Adam  1000/15000 | Total 3.146e-03 | PDE 1.555e-04 | Data 1.591e-03 | v0 0.00e+00 | c +1.3000 | 38s, 남은 약 8.9분
+  Adam  1500/15000 | Total 2.901e-03 | PDE 1.490e-04 | Data 1.411e-03 | v0 0.00e+00 | c +1.3000 | 56s, 남은 약 8.4분
+  Adam  2000/15000 | Total 2.720e-03 | PDE 1.351e-04 | Data 1.369e-03 | v0 0.00e+00 | c +1.2952 | 74s, 남은 약 8.0분
+  Adam  2500/15000 | Total 1.996e-03 | PDE 1.225e-04 | Data 7.711e-04 | v0 0.00e+00 | c +1.0892 | 93s, 남은 약 7.7분
+  Adam  3000/15000 | Total 1.351e-03 | PDE 8.665e-05 | Data 4.843e-04 | v0 0.00e+00 | c +0.9580 | 111s, 남은 약 7.4분
+  Adam  3500/15000 | Total 7.537e-04 | PDE 4.873e-05 | Data 2.663e-04 | v0 0.00e+00 | c +0.8883 | 132s, 남은 약 7.2분
+  Adam  4000/15000 | Total 5.457e-04 | PDE 3.018e-05 | Data 2.439e-04 | v0 0.00e+00 | c +0.8640 | 152s, 남은 약 7.0분
+  Adam  4500/15000 | Total 4.048e-04 | PDE 2.323e-05 | Data 1.726e-04 | v0 0.00e+00 | c +0.8513 | 172s, 남은 약 6.7분
+  Adam  5000/15000 | Total 3.517e-04 | PDE 1.954e-05 | Data 1.563e-04 | v0 0.00e+00 | c +0.8446 | 193s, 남은 약 6.4분
+  Adam  5500/15000 | Total 3.102e-04 | PDE 1.661e-05 | Data 1.440e-04 | v0 0.00e+00 | c +0.8405 | 214s, 남은 약 6.2분
+  Adam  6000/15000 | Total 3.031e-04 | PDE 1.499e-05 | Data 1.532e-04 | v0 0.00e+00 | c +0.8368 | 234s, 남은 약 5.8분
+  Adam  6500/15000 | Total 2.625e-04 | PDE 1.344e-05 | Data 1.281e-04 | v0 0.00e+00 | c +0.8348 | 255s, 남은 약 5.6분
+  Adam  7000/15000 | Total 2.460e-04 | PDE 1.203e-05 | Data 1.257e-04 | v0 0.00e+00 | c +0.8332 | 275s, 남은 약 5.2분
+  Adam  7500/15000 | Total 2.283e-04 | PDE 1.085e-05 | Data 1.198e-04 | v0 0.00e+00 | c +0.8314 | 296s, 남은 약 4.9분
+  Adam  8000/15000 | Total 2.403e-04 | PDE 1.042e-05 | Data 1.361e-04 | v0 0.00e+00 | c +0.8310 | 317s, 남은 약 4.6분
+  Adam  8500/15000 | Total 2.123e-04 | PDE 9.755e-06 | Data 1.147e-04 | v0 0.00e+00 | c +0.8294 | 337s, 남은 약 4.3분
+  Adam  9000/15000 | Total 2.124e-04 | PDE 9.034e-06 | Data 1.220e-04 | v0 0.00e+00 | c +0.8283 | 357s, 남은 약 4.0분
+  Adam  9500/15000 | Total 2.045e-04 | PDE 8.696e-06 | Data 1.176e-04 | v0 0.00e+00 | c +0.8273 | 377s, 남은 약 3.6분
+  Adam 10000/15000 | Total 1.932e-04 | PDE 8.284e-06 | Data 1.104e-04 | v0 0.00e+00 | c +0.8271 | 398s, 남은 약 3.3분
+  Adam 10500/15000 | Total 1.896e-04 | PDE 7.987e-06 | Data 1.097e-04 | v0 0.00e+00 | c +0.8267 | 419s, 남은 약 3.0분
+  Adam 11000/15000 | Total 1.855e-04 | PDE 7.728e-06 | Data 1.082e-04 | v0 0.00e+00 | c +0.8260 | 439s, 남은 약 2.7분
+  Adam 11500/15000 | Total 1.852e-04 | PDE 7.658e-06 | Data 1.087e-04 | v0 0.00e+00 | c +0.8251 | 459s, 남은 약 2.3분
+  Adam 12000/15000 | Total 1.830e-04 | PDE 7.235e-06 | Data 1.106e-04 | v0 0.00e+00 | c +0.8248 | 480s, 남은 약 2.0분
+  Adam 12500/15000 | Total 1.756e-04 | PDE 6.999e-06 | Data 1.057e-04 | v0 0.00e+00 | c +0.8244 | 500s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.725e-04 | PDE 6.788e-06 | Data 1.047e-04 | v0 0.00e+00 | c +0.8246 | 520s, 남은 약 1.3분
+  Adam 13500/15000 | Total 1.705e-04 | PDE 6.498e-06 | Data 1.055e-04 | v0 0.00e+00 | c +0.8243 | 540s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.706e-04 | PDE 6.451e-06 | Data 1.061e-04 | v0 0.00e+00 | c +0.8240 | 561s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.653e-04 | PDE 6.054e-06 | Data 1.048e-04 | v0 0.00e+00 | c +0.8233 | 582s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.645e-04 | PDE 6.211e-06 | Data 1.023e-04 | v0 0.00e+00 | c +0.8232 | 602s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.243e-04 | Data 9.131e-05 | c +0.8232 | 19.9s
+  L-BFGS 10/20 | Total 1.121e-04 | Data 8.777e-05 | c +0.8232 | 40.3s
+  L-BFGS 15/20 | Total 1.045e-04 | Data 8.580e-05 | c +0.8232 | 60.6s
+  L-BFGS 20/20 | Total 9.956e-05 | Data 8.456e-05 | c +0.8232 | 82.0s
+  -> c_raw +0.8232 (E_c 2.90%) | 파동장 0.530 | 초기 변위 0.503 | E_v 0.332 | 센서 손실/잡음 분산 0.85 | ok  | 학습 684s
+
+[14/73] 누적 172.0분, 남은 약 725분
+
+===== S5-clustered  | clustered12_L3_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 12개 (clustered12_L3) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.929e-02 | PDE 2.456e-03 | Data 1.469e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 2.928e-03 | PDE 1.251e-04 | Data 1.634e-03 | v0 1.20e-02 | c +1.3000 | 23s, 남은 약 11.0분
+  Adam  1000/15000 | Total 2.485e-03 | PDE 1.115e-04 | Data 1.314e-03 | v0 1.56e-02 | c +1.3000 | 46s, 남은 약 10.8분
+  Adam  1500/15000 | Total 2.293e-03 | PDE 1.064e-04 | Data 1.172e-03 | v0 1.59e-02 | c +1.3000 | 70s, 남은 약 10.5분
+  Adam  2000/15000 | Total 2.202e-03 | PDE 1.037e-04 | Data 1.116e-03 | v0 1.37e-02 | c +1.2952 | 93s, 남은 약 10.0분
+  Adam  2500/15000 | Total 1.123e-03 | PDE 6.749e-05 | Data 4.102e-04 | v0 1.04e-02 | c +0.8982 | 115s, 남은 약 9.6분
+  Adam  3000/15000 | Total 6.714e-04 | PDE 4.089e-05 | Data 2.418e-04 | v0 5.73e-03 | c +0.7860 | 138s, 남은 약 9.2분
+  Adam  3500/15000 | Total 5.184e-04 | PDE 3.244e-05 | Data 1.738e-04 | v0 5.61e-03 | c +0.7691 | 159s, 남은 약 8.7분
+  Adam  4000/15000 | Total 4.546e-04 | PDE 2.839e-05 | Data 1.543e-04 | v0 4.57e-03 | c +0.7666 | 180s, 남은 약 8.3분
+  Adam  4500/15000 | Total 4.179e-04 | PDE 2.558e-05 | Data 1.476e-04 | v0 4.04e-03 | c +0.7650 | 202s, 남은 약 7.8분
+  Adam  5000/15000 | Total 4.057e-04 | PDE 2.386e-05 | Data 1.514e-04 | v0 4.36e-03 | c +0.7663 | 223s, 남은 약 7.4분
+  Adam  5500/15000 | Total 3.794e-04 | PDE 2.314e-05 | Data 1.337e-04 | v0 3.97e-03 | c +0.7655 | 246s, 남은 약 7.1분
+  Adam  6000/15000 | Total 3.727e-04 | PDE 2.281e-05 | Data 1.310e-04 | v0 3.80e-03 | c +0.7658 | 270s, 남은 약 6.8분
+  Adam  6500/15000 | Total 3.688e-04 | PDE 2.130e-05 | Data 1.411e-04 | v0 4.11e-03 | c +0.7673 | 294s, 남은 약 6.4분
+  Adam  7000/15000 | Total 3.304e-04 | PDE 1.914e-05 | Data 1.265e-04 | v0 3.47e-03 | c +0.7676 | 317s, 남은 약 6.0분
+  Adam  7500/15000 | Total 3.274e-04 | PDE 1.847e-05 | Data 1.291e-04 | v0 3.77e-03 | c +0.7678 | 341s, 남은 약 5.7분
+  Adam  8000/15000 | Total 3.158e-04 | PDE 1.815e-05 | Data 1.214e-04 | v0 3.60e-03 | c +0.7685 | 365s, 남은 약 5.3분
+  Adam  8500/15000 | Total 3.570e-04 | PDE 1.776e-05 | Data 1.694e-04 | v0 2.76e-03 | c +0.7684 | 388s, 남은 약 4.9분
+  Adam  9000/15000 | Total 3.072e-04 | PDE 1.642e-05 | Data 1.322e-04 | v0 2.99e-03 | c +0.7686 | 412s, 남은 약 4.6분
+  Adam  9500/15000 | Total 2.879e-04 | PDE 1.599e-05 | Data 1.163e-04 | v0 3.27e-03 | c +0.7699 | 435s, 남은 약 4.2분
+  Adam 10000/15000 | Total 2.793e-04 | PDE 1.513e-05 | Data 1.170e-04 | v0 3.06e-03 | c +0.7702 | 459s, 남은 약 3.8분
+  Adam 10500/15000 | Total 2.720e-04 | PDE 1.469e-05 | Data 1.149e-04 | v0 2.84e-03 | c +0.7708 | 483s, 남은 약 3.4분
+  Adam 11000/15000 | Total 2.724e-04 | PDE 1.474e-05 | Data 1.135e-04 | v0 3.19e-03 | c +0.7707 | 506s, 남은 약 3.1분
+  Adam 11500/15000 | Total 2.587e-04 | PDE 1.364e-05 | Data 1.125e-04 | v0 2.70e-03 | c +0.7713 | 530s, 남은 약 2.7분
+  Adam 12000/15000 | Total 2.550e-04 | PDE 1.315e-05 | Data 1.134e-04 | v0 2.83e-03 | c +0.7713 | 554s, 남은 약 2.3분
+  Adam 12500/15000 | Total 2.571e-04 | PDE 1.362e-05 | Data 1.108e-04 | v0 2.80e-03 | c +0.7715 | 577s, 남은 약 1.9분
+  Adam 13000/15000 | Total 2.466e-04 | PDE 1.271e-05 | Data 1.098e-04 | v0 2.69e-03 | c +0.7720 | 600s, 남은 약 1.5분
+  Adam 13500/15000 | Total 2.416e-04 | PDE 1.230e-05 | Data 1.099e-04 | v0 2.42e-03 | c +0.7720 | 624s, 남은 약 1.2분
+  Adam 14000/15000 | Total 2.408e-04 | PDE 1.218e-05 | Data 1.101e-04 | v0 2.48e-03 | c +0.7722 | 649s, 남은 약 0.8분
+  Adam 14500/15000 | Total 2.347e-04 | PDE 1.181e-05 | Data 1.085e-04 | v0 2.25e-03 | c +0.7727 | 672s, 남은 약 0.4분
+  Adam 14999/15000 | Total 2.318e-04 | PDE 1.151e-05 | Data 1.081e-04 | v0 2.39e-03 | c +0.7726 | 695s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.369e-04 | Data 9.031e-05 | c +0.7726 | 22.2s
+  L-BFGS 10/20 | Total 1.150e-04 | Data 8.628e-05 | c +0.7726 | 46.0s
+  L-BFGS 15/20 | Total 1.039e-04 | Data 8.402e-05 | c +0.7726 | 69.3s
+  L-BFGS 20/20 | Total 9.738e-05 | Data 8.280e-05 | c +0.7726 | 92.8s
+  -> c_raw +0.7726 (E_c 3.43%) | 파동장 0.664 | 초기 변위 0.666 | E_v 0.008 | 센서 손실/잡음 분산 0.83 | ok  | 학습 788s
+
+[15/73] 누적 185.2분, 남은 약 716분
+
+===== S5-boundary  | boundary12_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 12개 (boundary12_L3) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.740e-02 | PDE 2.456e-03 | Data 1.284e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 5.091e-03 | PDE 2.301e-04 | Data 2.791e-03 | v0 0.00e+00 | c +1.3000 | 21s, 남은 약 9.9분
+  Adam  1000/15000 | Total 3.501e-03 | PDE 1.699e-04 | Data 1.802e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.5분
+  Adam  1500/15000 | Total 3.107e-03 | PDE 1.478e-04 | Data 1.629e-03 | v0 0.00e+00 | c +1.3000 | 59s, 남은 약 8.8분
+  Adam  2000/15000 | Total 2.965e-03 | PDE 1.398e-04 | Data 1.567e-03 | v0 0.00e+00 | c +1.2952 | 77s, 남은 약 8.4분
+  Adam  2500/15000 | Total 1.129e-03 | PDE 6.488e-05 | Data 4.801e-04 | v0 0.00e+00 | c +1.0538 | 96s, 남은 약 8.0분
+  Adam  3000/15000 | Total 7.822e-04 | PDE 4.492e-05 | Data 3.330e-04 | v0 0.00e+00 | c +0.9970 | 115s, 남은 약 7.7분
+  Adam  3500/15000 | Total 6.076e-04 | PDE 3.239e-05 | Data 2.837e-04 | v0 0.00e+00 | c +0.9610 | 135s, 남은 약 7.4분
+  Adam  4000/15000 | Total 4.810e-04 | PDE 2.612e-05 | Data 2.197e-04 | v0 0.00e+00 | c +0.9337 | 156s, 남은 약 7.1분
+  Adam  4500/15000 | Total 3.958e-04 | PDE 2.057e-05 | Data 1.901e-04 | v0 0.00e+00 | c +0.9123 | 176s, 남은 약 6.8분
+  Adam  5000/15000 | Total 3.388e-04 | PDE 1.744e-05 | Data 1.645e-04 | v0 0.00e+00 | c +0.8982 | 196s, 남은 약 6.5분
+  Adam  5500/15000 | Total 3.108e-04 | PDE 1.389e-05 | Data 1.719e-04 | v0 0.00e+00 | c +0.8868 | 216s, 남은 약 6.2분
+  Adam  6000/15000 | Total 2.638e-04 | PDE 1.202e-05 | Data 1.436e-04 | v0 0.00e+00 | c +0.8782 | 237s, 남은 약 5.9분
+  Adam  6500/15000 | Total 2.348e-04 | PDE 1.021e-05 | Data 1.327e-04 | v0 0.00e+00 | c +0.8722 | 257s, 남은 약 5.6분
+  Adam  7000/15000 | Total 2.204e-04 | PDE 9.262e-06 | Data 1.278e-04 | v0 0.00e+00 | c +0.8678 | 277s, 남은 약 5.3분
+  Adam  7500/15000 | Total 2.091e-04 | PDE 8.394e-06 | Data 1.251e-04 | v0 0.00e+00 | c +0.8642 | 298s, 남은 약 5.0분
+  Adam  8000/15000 | Total 1.970e-04 | PDE 7.463e-06 | Data 1.224e-04 | v0 0.00e+00 | c +0.8616 | 318s, 남은 약 4.6분
+  Adam  8500/15000 | Total 1.867e-04 | PDE 6.739e-06 | Data 1.193e-04 | v0 0.00e+00 | c +0.8591 | 339s, 남은 약 4.3분
+  Adam  9000/15000 | Total 1.823e-04 | PDE 6.711e-06 | Data 1.152e-04 | v0 0.00e+00 | c +0.8570 | 359s, 남은 약 4.0분
+  Adam  9500/15000 | Total 1.815e-04 | PDE 6.346e-06 | Data 1.180e-04 | v0 0.00e+00 | c +0.8555 | 380s, 남은 약 3.7분
+  Adam 10000/15000 | Total 1.695e-04 | PDE 5.811e-06 | Data 1.114e-04 | v0 0.00e+00 | c +0.8546 | 400s, 남은 약 3.3분
+  Adam 10500/15000 | Total 1.676e-04 | PDE 5.675e-06 | Data 1.108e-04 | v0 0.00e+00 | c +0.8531 | 421s, 남은 약 3.0분
+  Adam 11000/15000 | Total 1.601e-04 | PDE 5.158e-06 | Data 1.085e-04 | v0 0.00e+00 | c +0.8519 | 442s, 남은 약 2.7분
+  Adam 11500/15000 | Total 1.601e-04 | PDE 5.203e-06 | Data 1.081e-04 | v0 0.00e+00 | c +0.8512 | 463s, 남은 약 2.3분
+  Adam 12000/15000 | Total 1.554e-04 | PDE 4.835e-06 | Data 1.071e-04 | v0 0.00e+00 | c +0.8500 | 484s, 남은 약 2.0분
+  Adam 12500/15000 | Total 1.540e-04 | PDE 4.776e-06 | Data 1.063e-04 | v0 0.00e+00 | c +0.8499 | 504s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.510e-04 | PDE 4.491e-06 | Data 1.061e-04 | v0 0.00e+00 | c +0.8492 | 525s, 남은 약 1.3분
+  Adam 13500/15000 | Total 1.478e-04 | PDE 4.303e-06 | Data 1.048e-04 | v0 0.00e+00 | c +0.8486 | 545s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.475e-04 | PDE 4.324e-06 | Data 1.042e-04 | v0 0.00e+00 | c +0.8479 | 566s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.445e-04 | PDE 4.092e-06 | Data 1.036e-04 | v0 0.00e+00 | c +0.8475 | 586s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.439e-04 | PDE 4.068e-06 | Data 1.032e-04 | v0 0.00e+00 | c +0.8472 | 606s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.171e-04 | Data 9.359e-05 | c +0.8472 | 20.0s
+  L-BFGS 10/20 | Total 1.081e-04 | Data 8.919e-05 | c +0.8472 | 40.7s
+  L-BFGS 15/20 | Total 1.021e-04 | Data 8.659e-05 | c +0.8472 | 61.3s
+  L-BFGS 20/20 | Total 9.801e-05 | Data 8.495e-05 | c +0.8472 | 82.4s
+  -> c_raw +0.8472 (E_c 5.90%) | 파동장 0.482 | 초기 변위 0.431 | E_v 0.424 | 센서 손실/잡음 분산 0.85 | ok  | 학습 689s
+
+[16/73] 누적 196.8분, 남은 약 701분
+
+===== S5-uniform  | uniform24_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 24개 (uniform24_L3) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.960e-02 | PDE 2.456e-03 | Data 1.505e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 7.342e-03 | PDE 1.556e-04 | Data 5.786e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.8분
+  Adam  1000/15000 | Total 6.732e-03 | PDE 1.642e-04 | Data 5.090e-03 | v0 0.00e+00 | c +1.3000 | 40s, 남은 약 9.4분
+  Adam  1500/15000 | Total 6.515e-03 | PDE 1.711e-04 | Data 4.804e-03 | v0 0.00e+00 | c +1.3000 | 60s, 남은 약 9.0분
+  Adam  2000/15000 | Total 6.346e-03 | PDE 1.638e-04 | Data 4.708e-03 | v0 0.00e+00 | c +1.2952 | 80s, 남은 약 8.7분
+  Adam  2500/15000 | Total 1.854e-03 | PDE 6.390e-05 | Data 1.215e-03 | v0 0.00e+00 | c +0.7669 | 101s, 남은 약 8.4분
+  Adam  3000/15000 | Total 7.124e-04 | PDE 3.898e-05 | Data 3.227e-04 | v0 0.00e+00 | c +0.7728 | 121s, 남은 약 8.1분
+  Adam  3500/15000 | Total 5.615e-04 | PDE 3.050e-05 | Data 2.565e-04 | v0 0.00e+00 | c +0.7772 | 141s, 남은 약 7.7분
+  Adam  4000/15000 | Total 4.739e-04 | PDE 2.525e-05 | Data 2.214e-04 | v0 0.00e+00 | c +0.7802 | 160s, 남은 약 7.3분
+  Adam  4500/15000 | Total 4.428e-04 | PDE 2.178e-05 | Data 2.250e-04 | v0 0.00e+00 | c +0.7817 | 178s, 남은 약 6.9분
+  Adam  5000/15000 | Total 3.782e-04 | PDE 1.937e-05 | Data 1.845e-04 | v0 0.00e+00 | c +0.7834 | 198s, 남은 약 6.6분
+  Adam  5500/15000 | Total 3.466e-04 | PDE 1.727e-05 | Data 1.739e-04 | v0 0.00e+00 | c +0.7851 | 216s, 남은 약 6.2분
+  Adam  6000/15000 | Total 3.628e-04 | PDE 1.622e-05 | Data 2.006e-04 | v0 0.00e+00 | c +0.7854 | 236s, 남은 약 5.9분
+  Adam  6500/15000 | Total 3.114e-04 | PDE 1.524e-05 | Data 1.590e-04 | v0 0.00e+00 | c +0.7864 | 256s, 남은 약 5.6분
+  Adam  7000/15000 | Total 2.952e-04 | PDE 1.399e-05 | Data 1.553e-04 | v0 0.00e+00 | c +0.7870 | 276s, 남은 약 5.3분
+  Adam  7500/15000 | Total 2.897e-04 | PDE 1.379e-05 | Data 1.517e-04 | v0 0.00e+00 | c +0.7874 | 297s, 남은 약 5.0분
+  Adam  8000/15000 | Total 2.752e-04 | PDE 1.296e-05 | Data 1.457e-04 | v0 0.00e+00 | c +0.7878 | 318s, 남은 약 4.6분
+  Adam  8500/15000 | Total 2.726e-04 | PDE 1.268e-05 | Data 1.459e-04 | v0 0.00e+00 | c +0.7880 | 339s, 남은 약 4.3분
+  Adam  9000/15000 | Total 2.620e-04 | PDE 1.149e-05 | Data 1.471e-04 | v0 0.00e+00 | c +0.7883 | 359s, 남은 약 4.0분
+  Adam  9500/15000 | Total 2.575e-04 | PDE 1.162e-05 | Data 1.412e-04 | v0 0.00e+00 | c +0.7889 | 379s, 남은 약 3.7분
+  Adam 10000/15000 | Total 2.493e-04 | PDE 1.132e-05 | Data 1.361e-04 | v0 0.00e+00 | c +0.7892 | 399s, 남은 약 3.3분
+  Adam 10500/15000 | Total 2.432e-04 | PDE 1.087e-05 | Data 1.345e-04 | v0 0.00e+00 | c +0.7889 | 419s, 남은 약 3.0분
+  Adam 11000/15000 | Total 2.378e-04 | PDE 1.041e-05 | Data 1.337e-04 | v0 0.00e+00 | c +0.7894 | 440s, 남은 약 2.7분
+  Adam 11500/15000 | Total 2.343e-04 | PDE 1.011e-05 | Data 1.332e-04 | v0 0.00e+00 | c +0.7899 | 461s, 남은 약 2.3분
+  Adam 12000/15000 | Total 2.324e-04 | PDE 1.008e-05 | Data 1.316e-04 | v0 0.00e+00 | c +0.7895 | 481s, 남은 약 2.0분
+  Adam 12500/15000 | Total 2.249e-04 | PDE 9.522e-06 | Data 1.297e-04 | v0 0.00e+00 | c +0.7901 | 501s, 남은 약 1.7분
+  Adam 13000/15000 | Total 2.286e-04 | PDE 9.389e-06 | Data 1.347e-04 | v0 0.00e+00 | c +0.7901 | 522s, 남은 약 1.3분
+  Adam 13500/15000 | Total 2.232e-04 | PDE 9.645e-06 | Data 1.267e-04 | v0 0.00e+00 | c +0.7901 | 542s, 남은 약 1.0분
+  Adam 14000/15000 | Total 2.151e-04 | PDE 8.839e-06 | Data 1.267e-04 | v0 0.00e+00 | c +0.7904 | 562s, 남은 약 0.7분
+  Adam 14500/15000 | Total 2.127e-04 | PDE 8.715e-06 | Data 1.255e-04 | v0 0.00e+00 | c +0.7903 | 583s, 남은 약 0.3분
+  Adam 14999/15000 | Total 2.124e-04 | PDE 8.691e-06 | Data 1.255e-04 | v0 0.00e+00 | c +0.7905 | 604s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.524e-04 | Data 1.043e-04 | c +0.7905 | 19.5s
+  L-BFGS 10/20 | Total 1.349e-04 | Data 9.699e-05 | c +0.7905 | 40.2s
+  L-BFGS 15/20 | Total 1.239e-04 | Data 9.323e-05 | c +0.7905 | 60.9s
+  L-BFGS 20/20 | Total 1.158e-04 | Data 9.073e-05 | c +0.7905 | 81.7s
+  -> c_raw +0.7905 (E_c 1.18%) | 파동장 0.255 | 초기 변위 0.217 | E_v 0.217 | 센서 손실/잡음 분산 0.91 | ok  | 학습 686s
+
+[17/73] 누적 208.4분, 남은 약 686분
+
+===== S5-clustered  | clustered24_L3_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 24개 (clustered24_L3) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 5.072e-02 | PDE 2.456e-03 | Data 2.612e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 3.763e-03 | PDE 1.340e-04 | Data 2.353e-03 | v0 1.98e-02 | c +1.3000 | 23s, 남은 약 11.2분
+  Adam  1000/15000 | Total 3.243e-03 | PDE 1.139e-04 | Data 2.044e-03 | v0 1.68e-02 | c +1.3000 | 47s, 남은 약 10.8분
+  Adam  1500/15000 | Total 2.913e-03 | PDE 9.502e-05 | Data 1.902e-03 | v0 1.66e-02 | c +1.3000 | 70s, 남은 약 10.5분
+  Adam  2000/15000 | Total 2.708e-03 | PDE 7.874e-05 | Data 1.868e-03 | v0 1.45e-02 | c +1.2952 | 93s, 남은 약 10.1분
+  Adam  2500/15000 | Total 1.291e-03 | PDE 7.304e-05 | Data 4.917e-04 | v0 1.91e-02 | c +0.7697 | 116s, 남은 약 9.7분
+  Adam  3000/15000 | Total 8.408e-04 | PDE 5.096e-05 | Data 2.849e-04 | v0 1.29e-02 | c +0.6910 | 139s, 남은 약 9.3분
+  Adam  3500/15000 | Total 7.559e-04 | PDE 4.303e-05 | Data 2.806e-04 | v0 1.25e-02 | c +0.6827 | 162s, 남은 약 8.9분
+  Adam  4000/15000 | Total 6.575e-04 | PDE 3.996e-05 | Data 2.230e-04 | v0 9.69e-03 | c +0.6819 | 185s, 남은 약 8.5분
+  Adam  4500/15000 | Total 6.487e-04 | PDE 3.869e-05 | Data 2.304e-04 | v0 8.70e-03 | c +0.6812 | 209s, 남은 약 8.1분
+  Adam  5000/15000 | Total 5.718e-04 | PDE 3.333e-05 | Data 2.096e-04 | v0 8.03e-03 | c +0.6849 | 232s, 남은 약 7.7분
+  Adam  5500/15000 | Total 5.702e-04 | PDE 3.216e-05 | Data 2.167e-04 | v0 8.89e-03 | c +0.6841 | 254s, 남은 약 7.3분
+  Adam  6000/15000 | Total 5.406e-04 | PDE 3.106e-05 | Data 1.993e-04 | v0 8.53e-03 | c +0.6869 | 276s, 남은 약 6.9분
+  Adam  6500/15000 | Total 5.171e-04 | PDE 2.961e-05 | Data 1.933e-04 | v0 7.71e-03 | c +0.6887 | 297s, 남은 약 6.5분
+  Adam  7000/15000 | Total 4.814e-04 | PDE 2.703e-05 | Data 1.862e-04 | v0 6.94e-03 | c +0.6890 | 318s, 남은 약 6.1분
+  Adam  7500/15000 | Total 4.916e-04 | PDE 2.711e-05 | Data 1.966e-04 | v0 6.64e-03 | c +0.6891 | 340s, 남은 약 5.7분
+  Adam  8000/15000 | Total 4.758e-04 | PDE 2.595e-05 | Data 1.914e-04 | v0 6.91e-03 | c +0.6933 | 364s, 남은 약 5.3분
+  Adam  8500/15000 | Total 4.406e-04 | PDE 2.449e-05 | Data 1.762e-04 | v0 5.43e-03 | c +0.6920 | 388s, 남은 약 4.9분
+  Adam  9000/15000 | Total 5.055e-04 | PDE 2.485e-05 | Data 2.348e-04 | v0 6.16e-03 | c +0.6943 | 412s, 남은 약 4.6분
+  Adam  9500/15000 | Total 4.424e-04 | PDE 2.514e-05 | Data 1.707e-04 | v0 5.63e-03 | c +0.6950 | 435s, 남은 약 4.2분
+  Adam 10000/15000 | Total 4.352e-04 | PDE 2.418e-05 | Data 1.712e-04 | v0 6.18e-03 | c +0.6961 | 459s, 남은 약 3.8분
+  Adam 10500/15000 | Total 4.255e-04 | PDE 2.357e-05 | Data 1.701e-04 | v0 5.46e-03 | c +0.6964 | 483s, 남은 약 3.5분
+  Adam 11000/15000 | Total 4.175e-04 | PDE 2.253e-05 | Data 1.713e-04 | v0 5.81e-03 | c +0.6967 | 507s, 남은 약 3.1분
+  Adam 11500/15000 | Total 4.217e-04 | PDE 2.255e-05 | Data 1.776e-04 | v0 5.15e-03 | c +0.6975 | 530s, 남은 약 2.7분
+  Adam 12000/15000 | Total 4.138e-04 | PDE 2.253e-05 | Data 1.699e-04 | v0 5.16e-03 | c +0.6978 | 553s, 남은 약 2.3분
+  Adam 12500/15000 | Total 4.151e-04 | PDE 2.246e-05 | Data 1.716e-04 | v0 5.25e-03 | c +0.6990 | 577s, 남은 약 1.9분
+  Adam 13000/15000 | Total 4.022e-04 | PDE 2.182e-05 | Data 1.655e-04 | v0 5.13e-03 | c +0.6993 | 600s, 남은 약 1.5분
+  Adam 13500/15000 | Total 3.950e-04 | PDE 2.137e-05 | Data 1.644e-04 | v0 4.70e-03 | c +0.6990 | 625s, 남은 약 1.2분
+  Adam 14000/15000 | Total 3.940e-04 | PDE 2.157e-05 | Data 1.617e-04 | v0 4.63e-03 | c +0.7002 | 649s, 남은 약 0.8분
+  Adam 14500/15000 | Total 3.837e-04 | PDE 2.041e-05 | Data 1.636e-04 | v0 4.46e-03 | c +0.6997 | 673s, 남은 약 0.4분
+  Adam 14999/15000 | Total 3.839e-04 | PDE 2.008e-05 | Data 1.657e-04 | v0 4.85e-03 | c +0.7010 | 697s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 2.157e-04 | Data 1.179e-04 | c +0.7010 | 22.6s
+  L-BFGS 10/20 | Total 1.707e-04 | Data 1.067e-04 | c +0.7010 | 46.6s
+  L-BFGS 15/20 | Total 1.470e-04 | Data 1.022e-04 | c +0.7010 | 70.2s
+  L-BFGS 20/20 | Total 1.324e-04 | Data 9.902e-05 | c +0.7010 | 93.5s
+  -> c_raw +0.7010 (E_c 12.38%) | 파동장 0.708 | 초기 변위 0.619 | E_v 0.012 | 센서 손실/잡음 분산 0.99 | ok  | 학습 790s
+
+[18/73] 누적 221.7분, 남은 약 677분
+
+===== S5-boundary  | boundary24_L3_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 24개 (boundary24_L3) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.853e-02 | PDE 2.456e-03 | Data 1.398e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 6.093e-03 | PDE 2.173e-04 | Data 3.920e-03 | v0 0.00e+00 | c +1.3000 | 21s, 남은 약 10.1분
+  Adam  1000/15000 | Total 4.903e-03 | PDE 1.643e-04 | Data 3.261e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.6분
+  Adam  1500/15000 | Total 4.749e-03 | PDE 1.578e-04 | Data 3.171e-03 | v0 0.00e+00 | c +1.3000 | 62s, 남은 약 9.3분
+  Adam  2000/15000 | Total 4.586e-03 | PDE 1.455e-04 | Data 3.131e-03 | v0 0.00e+00 | c +1.2952 | 83s, 남은 약 9.0분
+  Adam  2500/15000 | Total 1.347e-03 | PDE 6.041e-05 | Data 7.426e-04 | v0 0.00e+00 | c +0.8999 | 104s, 남은 약 8.6분
+  Adam  3000/15000 | Total 6.600e-04 | PDE 2.706e-05 | Data 3.894e-04 | v0 0.00e+00 | c +0.8285 | 124s, 남은 약 8.3분
+  Adam  3500/15000 | Total 4.922e-04 | PDE 1.963e-05 | Data 2.959e-04 | v0 0.00e+00 | c +0.8146 | 145s, 남은 약 7.9분
+  Adam  4000/15000 | Total 4.460e-04 | PDE 1.724e-05 | Data 2.736e-04 | v0 0.00e+00 | c +0.8086 | 164s, 남은 약 7.5분
+  Adam  4500/15000 | Total 3.689e-04 | PDE 1.421e-05 | Data 2.268e-04 | v0 0.00e+00 | c +0.8052 | 183s, 남은 약 7.1분
+  Adam  5000/15000 | Total 3.381e-04 | PDE 1.271e-05 | Data 2.109e-04 | v0 0.00e+00 | c +0.8035 | 202s, 남은 약 6.7분
+  Adam  5500/15000 | Total 3.232e-04 | PDE 1.208e-05 | Data 2.023e-04 | v0 0.00e+00 | c +0.8024 | 221s, 남은 약 6.4분
+  Adam  6000/15000 | Total 2.982e-04 | PDE 1.108e-05 | Data 1.874e-04 | v0 0.00e+00 | c +0.8004 | 240s, 남은 약 6.0분
+  Adam  6500/15000 | Total 2.866e-04 | PDE 1.039e-05 | Data 1.827e-04 | v0 0.00e+00 | c +0.7997 | 261s, 남은 약 5.7분
+  Adam  7000/15000 | Total 2.719e-04 | PDE 9.851e-06 | Data 1.734e-04 | v0 0.00e+00 | c +0.7998 | 281s, 남은 약 5.4분
+  Adam  7500/15000 | Total 2.661e-04 | PDE 9.503e-06 | Data 1.711e-04 | v0 0.00e+00 | c +0.7987 | 302s, 남은 약 5.0분
+  Adam  8000/15000 | Total 2.581e-04 | PDE 9.227e-06 | Data 1.658e-04 | v0 0.00e+00 | c +0.7984 | 322s, 남은 약 4.7분
+  Adam  8500/15000 | Total 2.528e-04 | PDE 8.727e-06 | Data 1.655e-04 | v0 0.00e+00 | c +0.7984 | 343s, 남은 약 4.4분
+  Adam  9000/15000 | Total 2.440e-04 | PDE 8.534e-06 | Data 1.587e-04 | v0 0.00e+00 | c +0.7977 | 363s, 남은 약 4.0분
+  Adam  9500/15000 | Total 2.404e-04 | PDE 8.535e-06 | Data 1.551e-04 | v0 0.00e+00 | c +0.7973 | 383s, 남은 약 3.7분
+  Adam 10000/15000 | Total 2.332e-04 | PDE 8.081e-06 | Data 1.524e-04 | v0 0.00e+00 | c +0.7966 | 404s, 남은 약 3.4분
+  Adam 10500/15000 | Total 2.315e-04 | PDE 7.895e-06 | Data 1.526e-04 | v0 0.00e+00 | c +0.7970 | 425s, 남은 약 3.0분
+  Adam 11000/15000 | Total 2.281e-04 | PDE 7.774e-06 | Data 1.504e-04 | v0 0.00e+00 | c +0.7969 | 445s, 남은 약 2.7분
+  Adam 11500/15000 | Total 2.215e-04 | PDE 7.289e-06 | Data 1.486e-04 | v0 0.00e+00 | c +0.7966 | 465s, 남은 약 2.4분
+  Adam 12000/15000 | Total 2.188e-04 | PDE 7.287e-06 | Data 1.459e-04 | v0 0.00e+00 | c +0.7963 | 486s, 남은 약 2.0분
+  Adam 12500/15000 | Total 2.143e-04 | PDE 7.075e-06 | Data 1.435e-04 | v0 0.00e+00 | c +0.7964 | 506s, 남은 약 1.7분
+  Adam 13000/15000 | Total 2.128e-04 | PDE 6.871e-06 | Data 1.441e-04 | v0 0.00e+00 | c +0.7961 | 527s, 남은 약 1.3분
+  Adam 13500/15000 | Total 2.113e-04 | PDE 7.056e-06 | Data 1.407e-04 | v0 0.00e+00 | c +0.7962 | 547s, 남은 약 1.0분
+  Adam 14000/15000 | Total 2.067e-04 | PDE 6.638e-06 | Data 1.403e-04 | v0 0.00e+00 | c +0.7959 | 568s, 남은 약 0.7분
+  Adam 14500/15000 | Total 2.077e-04 | PDE 6.865e-06 | Data 1.391e-04 | v0 0.00e+00 | c +0.7958 | 589s, 남은 약 0.3분
+  Adam 14999/15000 | Total 2.040e-04 | PDE 6.632e-06 | Data 1.376e-04 | v0 0.00e+00 | c +0.7957 | 609s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.595e-04 | Data 1.166e-04 | c +0.7957 | 19.8s
+  L-BFGS 10/20 | Total 1.415e-04 | Data 1.053e-04 | c +0.7957 | 40.1s
+  L-BFGS 15/20 | Total 1.293e-04 | Data 9.941e-05 | c +0.7957 | 60.4s
+  L-BFGS 20/20 | Total 1.214e-04 | Data 9.585e-05 | c +0.7957 | 81.1s
+  -> c_raw +0.7957 (E_c 0.53%) | 파동장 0.231 | 초기 변위 0.196 | E_v 0.201 | 센서 손실/잡음 분산 0.96 | ok  | 학습 690s
+
+[19/73] 누적 233.3분, 남은 약 663분
+
+===== S5-uniform  | uniform8_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 8개 (uniform8_L4) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.159e-02 | PDE 2.456e-03 | Data 1.704e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.321e-03 | PDE 2.498e-04 | Data 1.823e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.9분
+  Adam  1000/15000 | Total 3.286e-03 | PDE 2.068e-04 | Data 1.218e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.5분
+  Adam  1500/15000 | Total 2.716e-03 | PDE 1.779e-04 | Data 9.379e-04 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.1분
+  Adam  2000/15000 | Total 2.295e-03 | PDE 1.434e-04 | Data 8.605e-04 | v0 0.00e+00 | c +1.2952 | 81s, 남은 약 8.8분
+  Adam  2500/15000 | Total 1.745e-03 | PDE 1.084e-04 | Data 6.616e-04 | v0 0.00e+00 | c +1.2034 | 101s, 남은 약 8.4분
+  Adam  3000/15000 | Total 1.456e-03 | PDE 9.265e-05 | Data 5.297e-04 | v0 0.00e+00 | c +1.1774 | 122s, 남은 약 8.1분
+  Adam  3500/15000 | Total 1.339e-03 | PDE 8.508e-05 | Data 4.886e-04 | v0 0.00e+00 | c +1.1573 | 143s, 남은 약 7.8분
+  Adam  4000/15000 | Total 1.240e-03 | PDE 7.900e-05 | Data 4.497e-04 | v0 0.00e+00 | c +1.1424 | 163s, 남은 약 7.5분
+  Adam  4500/15000 | Total 1.157e-03 | PDE 7.467e-05 | Data 4.106e-04 | v0 0.00e+00 | c +1.1252 | 183s, 남은 약 7.1분
+  Adam  5000/15000 | Total 1.099e-03 | PDE 7.070e-05 | Data 3.921e-04 | v0 0.00e+00 | c +1.1083 | 204s, 남은 약 6.8분
+  Adam  5500/15000 | Total 9.856e-04 | PDE 6.429e-05 | Data 3.427e-04 | v0 0.00e+00 | c +1.0948 | 224s, 남은 약 6.4분
+  Adam  6000/15000 | Total 9.177e-04 | PDE 5.918e-05 | Data 3.259e-04 | v0 0.00e+00 | c +1.0799 | 244s, 남은 약 6.1분
+  Adam  6500/15000 | Total 8.624e-04 | PDE 5.659e-05 | Data 2.966e-04 | v0 0.00e+00 | c +1.0657 | 263s, 남은 약 5.7분
+  Adam  7000/15000 | Total 8.098e-04 | PDE 5.403e-05 | Data 2.695e-04 | v0 0.00e+00 | c +1.0543 | 282s, 남은 약 5.4분
+  Adam  7500/15000 | Total 7.391e-04 | PDE 4.746e-05 | Data 2.645e-04 | v0 0.00e+00 | c +1.0436 | 301s, 남은 약 5.0분
+  Adam  8000/15000 | Total 6.869e-04 | PDE 4.342e-05 | Data 2.527e-04 | v0 0.00e+00 | c +1.0339 | 319s, 남은 약 4.6분
+  Adam  8500/15000 | Total 6.352e-04 | PDE 3.999e-05 | Data 2.353e-04 | v0 0.00e+00 | c +1.0258 | 338s, 남은 약 4.3분
+  Adam  9000/15000 | Total 5.865e-04 | PDE 3.641e-05 | Data 2.224e-04 | v0 0.00e+00 | c +1.0184 | 357s, 남은 약 4.0분
+  Adam  9500/15000 | Total 5.607e-04 | PDE 3.534e-05 | Data 2.073e-04 | v0 0.00e+00 | c +1.0135 | 378s, 남은 약 3.6분
+  Adam 10000/15000 | Total 5.364e-04 | PDE 3.322e-05 | Data 2.041e-04 | v0 0.00e+00 | c +1.0075 | 399s, 남은 약 3.3분
+  Adam 10500/15000 | Total 4.976e-04 | PDE 3.052e-05 | Data 1.925e-04 | v0 0.00e+00 | c +1.0033 | 419s, 남은 약 3.0분
+  Adam 11000/15000 | Total 5.028e-04 | PDE 2.944e-05 | Data 2.084e-04 | v0 0.00e+00 | c +0.9989 | 439s, 남은 약 2.7분
+  Adam 11500/15000 | Total 4.578e-04 | PDE 2.784e-05 | Data 1.794e-04 | v0 0.00e+00 | c +0.9957 | 460s, 남은 약 2.3분
+  Adam 12000/15000 | Total 4.554e-04 | PDE 2.785e-05 | Data 1.769e-04 | v0 0.00e+00 | c +0.9924 | 481s, 남은 약 2.0분
+  Adam 12500/15000 | Total 4.670e-04 | PDE 2.573e-05 | Data 2.097e-04 | v0 0.00e+00 | c +0.9891 | 502s, 남은 약 1.7분
+  Adam 13000/15000 | Total 4.104e-04 | PDE 2.416e-05 | Data 1.688e-04 | v0 0.00e+00 | c +0.9864 | 522s, 남은 약 1.3분
+  Adam 13500/15000 | Total 4.009e-04 | PDE 2.345e-05 | Data 1.663e-04 | v0 0.00e+00 | c +0.9835 | 542s, 남은 약 1.0분
+  Adam 14000/15000 | Total 3.912e-04 | PDE 2.307e-05 | Data 1.604e-04 | v0 0.00e+00 | c +0.9815 | 563s, 남은 약 0.7분
+  Adam 14500/15000 | Total 3.758e-04 | PDE 2.182e-05 | Data 1.576e-04 | v0 0.00e+00 | c +0.9791 | 584s, 남은 약 0.3분
+  Adam 14999/15000 | Total 3.681e-04 | PDE 2.123e-05 | Data 1.558e-04 | v0 0.00e+00 | c +0.9776 | 604s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 2.289e-04 | Data 1.136e-04 | c +0.9776 | 19.5s
+  L-BFGS 10/20 | Total 1.866e-04 | Data 1.038e-04 | c +0.9776 | 40.5s
+  L-BFGS 15/20 | Total 1.610e-04 | Data 9.915e-05 | c +0.9776 | 61.5s
+  L-BFGS 20/20 | Total 1.441e-04 | Data 9.621e-05 | c +0.9776 | 82.1s
+  -> c_raw +0.9776 (E_c 22.20%) | 파동장 1.286 | 초기 변위 1.057 | E_v 0.729 | 센서 손실/잡음 분산 0.96 | ok c_not_settled | 학습 686s
+
+[20/73] 누적 244.8분, 남은 약 649분
+
+===== S5-clustered  | clustered8_L4_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 8개 (clustered8_L4) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.621e-02 | PDE 2.456e-03 | Data 2.161e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.685e-03 | PDE 2.100e-04 | Data 2.502e-03 | v0 2.29e-02 | c +1.3000 | 23s, 남은 약 11.2분
+  Adam  1000/15000 | Total 4.052e-03 | PDE 1.891e-04 | Data 2.070e-03 | v0 2.54e-02 | c +1.3000 | 47s, 남은 약 10.9분
+  Adam  1500/15000 | Total 3.806e-03 | PDE 1.775e-04 | Data 1.958e-03 | v0 2.05e-02 | c +1.3000 | 70s, 남은 약 10.5분
+  Adam  2000/15000 | Total 3.626e-03 | PDE 1.659e-04 | Data 1.893e-03 | v0 2.06e-02 | c +1.2952 | 93s, 남은 약 10.0분
+  Adam  2500/15000 | Total 1.269e-03 | PDE 7.958e-05 | Data 4.154e-04 | v0 1.62e-02 | c +0.8851 | 116s, 남은 약 9.6분
+  Adam  3000/15000 | Total 7.755e-04 | PDE 5.058e-05 | Data 2.350e-04 | v0 9.63e-03 | c +0.7821 | 139s, 남은 약 9.3분
+  Adam  3500/15000 | Total 6.210e-04 | PDE 4.076e-05 | Data 1.840e-04 | v0 8.17e-03 | c +0.7588 | 162s, 남은 약 8.9분
+  Adam  4000/15000 | Total 5.750e-04 | PDE 3.375e-05 | Data 2.132e-04 | v0 6.74e-03 | c +0.7503 | 185s, 남은 약 8.5분
+  Adam  4500/15000 | Total 4.908e-04 | PDE 3.016e-05 | Data 1.667e-04 | v0 6.27e-03 | c +0.7467 | 208s, 남은 약 8.1분
+  Adam  5000/15000 | Total 4.693e-04 | PDE 2.818e-05 | Data 1.684e-04 | v0 5.31e-03 | c +0.7458 | 231s, 남은 약 7.7분
+  Adam  5500/15000 | Total 4.275e-04 | PDE 2.567e-05 | Data 1.531e-04 | v0 4.93e-03 | c +0.7433 | 254s, 남은 약 7.3분
+  Adam  6000/15000 | Total 3.896e-04 | PDE 2.369e-05 | Data 1.377e-04 | v0 4.16e-03 | c +0.7424 | 278s, 남은 약 6.9분
+  Adam  6500/15000 | Total 3.818e-04 | PDE 2.203e-05 | Data 1.459e-04 | v0 4.31e-03 | c +0.7416 | 301s, 남은 약 6.6분
+  Adam  7000/15000 | Total 3.459e-04 | PDE 1.987e-05 | Data 1.318e-04 | v0 4.26e-03 | c +0.7414 | 324s, 남은 약 6.2분
+  Adam  7500/15000 | Total 3.541e-04 | PDE 1.979e-05 | Data 1.412e-04 | v0 4.16e-03 | c +0.7405 | 347s, 남은 약 5.8분
+  Adam  8000/15000 | Total 3.403e-04 | PDE 1.899e-05 | Data 1.372e-04 | v0 3.64e-03 | c +0.7415 | 368s, 남은 약 5.4분
+  Adam  8500/15000 | Total 3.079e-04 | PDE 1.694e-05 | Data 1.255e-04 | v0 3.60e-03 | c +0.7408 | 389s, 남은 약 5.0분
+  Adam  9000/15000 | Total 3.044e-04 | PDE 1.726e-05 | Data 1.223e-04 | v0 2.64e-03 | c +0.7411 | 410s, 남은 약 4.6분
+  Adam  9500/15000 | Total 2.936e-04 | PDE 1.595e-05 | Data 1.225e-04 | v0 3.24e-03 | c +0.7402 | 431s, 남은 약 4.2분
+  Adam 10000/15000 | Total 2.866e-04 | PDE 1.536e-05 | Data 1.196e-04 | v0 3.75e-03 | c +0.7412 | 454s, 남은 약 3.8분
+  Adam 10500/15000 | Total 2.818e-04 | PDE 1.448e-05 | Data 1.265e-04 | v0 2.90e-03 | c +0.7411 | 478s, 남은 약 3.4분
+  Adam 11000/15000 | Total 2.776e-04 | PDE 1.469e-05 | Data 1.192e-04 | v0 3.21e-03 | c +0.7415 | 502s, 남은 약 3.0분
+  Adam 11500/15000 | Total 2.727e-04 | PDE 1.426e-05 | Data 1.200e-04 | v0 2.80e-03 | c +0.7407 | 525s, 남은 약 2.7분
+  Adam 12000/15000 | Total 2.601e-04 | PDE 1.318e-05 | Data 1.188e-04 | v0 2.64e-03 | c +0.7408 | 548s, 남은 약 2.3분
+  Adam 12500/15000 | Total 2.658e-04 | PDE 1.361e-05 | Data 1.211e-04 | v0 2.39e-03 | c +0.7413 | 571s, 남은 약 1.9분
+  Adam 13000/15000 | Total 2.545e-04 | PDE 1.293e-05 | Data 1.156e-04 | v0 2.64e-03 | c +0.7414 | 596s, 남은 약 1.5분
+  Adam 13500/15000 | Total 2.536e-04 | PDE 1.285e-05 | Data 1.162e-04 | v0 2.48e-03 | c +0.7415 | 620s, 남은 약 1.1분
+  Adam 14000/15000 | Total 2.532e-04 | PDE 1.275e-05 | Data 1.175e-04 | v0 2.26e-03 | c +0.7415 | 643s, 남은 약 0.8분
+  Adam 14500/15000 | Total 2.471e-04 | PDE 1.217e-05 | Data 1.165e-04 | v0 2.48e-03 | c +0.7417 | 667s, 남은 약 0.4분
+  Adam 14999/15000 | Total 2.396e-04 | PDE 1.173e-05 | Data 1.142e-04 | v0 2.25e-03 | c +0.7417 | 691s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.458e-04 | Data 9.443e-05 | c +0.7417 | 22.9s
+  L-BFGS 10/20 | Total 1.230e-04 | Data 9.042e-05 | c +0.7417 | 46.5s
+  L-BFGS 15/20 | Total 1.111e-04 | Data 8.841e-05 | c +0.7417 | 70.1s
+  L-BFGS 20/20 | Total 1.037e-04 | Data 8.679e-05 | c +0.7417 | 93.7s
+  -> c_raw +0.7417 (E_c 7.28%) | 파동장 0.675 | 초기 변위 0.622 | E_v 0.007 | 센서 손실/잡음 분산 0.87 | ok  | 학습 785s
+
+[21/73] 누적 258.0분, 남은 약 639분
+
+===== S5-boundary  | boundary8_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 8개 (boundary8_L4) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.802e-02 | PDE 2.456e-03 | Data 1.346e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.232e-03 | PDE 2.437e-04 | Data 1.796e-03 | v0 0.00e+00 | c +1.3000 | 21s, 남은 약 10.0분
+  Adam  1000/15000 | Total 2.369e-03 | PDE 1.421e-04 | Data 9.475e-04 | v0 0.00e+00 | c +1.3000 | 42s, 남은 약 9.7분
+  Adam  1500/15000 | Total 2.050e-03 | PDE 1.232e-04 | Data 8.176e-04 | v0 0.00e+00 | c +1.3000 | 62s, 남은 약 9.3분
+  Adam  2000/15000 | Total 1.856e-03 | PDE 1.061e-04 | Data 7.942e-04 | v0 0.00e+00 | c +1.2952 | 82s, 남은 약 8.9분
+  Adam  2500/15000 | Total 8.420e-04 | PDE 5.053e-05 | Data 3.367e-04 | v0 0.00e+00 | c +1.1314 | 103s, 남은 약 8.6분
+  Adam  3000/15000 | Total 6.245e-04 | PDE 3.588e-05 | Data 2.657e-04 | v0 0.00e+00 | c +1.0883 | 124s, 남은 약 8.3분
+  Adam  3500/15000 | Total 5.256e-04 | PDE 2.908e-05 | Data 2.348e-04 | v0 0.00e+00 | c +1.0642 | 146s, 남은 약 8.0분
+  Adam  4000/15000 | Total 4.601e-04 | PDE 2.528e-05 | Data 2.073e-04 | v0 0.00e+00 | c +1.0470 | 167s, 남은 약 7.6분
+  Adam  4500/15000 | Total 4.141e-04 | PDE 2.170e-05 | Data 1.971e-04 | v0 0.00e+00 | c +1.0321 | 187s, 남은 약 7.3분
+  Adam  5000/15000 | Total 3.765e-04 | PDE 1.988e-05 | Data 1.777e-04 | v0 0.00e+00 | c +1.0189 | 208s, 남은 약 6.9분
+  Adam  5500/15000 | Total 3.450e-04 | PDE 1.793e-05 | Data 1.657e-04 | v0 0.00e+00 | c +1.0090 | 229s, 남은 약 6.6분
+  Adam  6000/15000 | Total 3.220e-04 | PDE 1.671e-05 | Data 1.549e-04 | v0 0.00e+00 | c +0.9999 | 250s, 남은 약 6.3분
+  Adam  6500/15000 | Total 3.059e-04 | PDE 1.570e-05 | Data 1.489e-04 | v0 0.00e+00 | c +0.9925 | 271s, 남은 약 5.9분
+  Adam  7000/15000 | Total 2.792e-04 | PDE 1.372e-05 | Data 1.420e-04 | v0 0.00e+00 | c +0.9849 | 289s, 남은 약 5.5분
+  Adam  7500/15000 | Total 2.668e-04 | PDE 1.304e-05 | Data 1.363e-04 | v0 0.00e+00 | c +0.9792 | 308s, 남은 약 5.1분
+  Adam  8000/15000 | Total 2.560e-04 | PDE 1.225e-05 | Data 1.335e-04 | v0 0.00e+00 | c +0.9743 | 327s, 남은 약 4.8분
+  Adam  8500/15000 | Total 2.445e-04 | PDE 1.147e-05 | Data 1.298e-04 | v0 0.00e+00 | c +0.9712 | 346s, 남은 약 4.4분
+  Adam  9000/15000 | Total 2.413e-04 | PDE 1.045e-05 | Data 1.368e-04 | v0 0.00e+00 | c +0.9671 | 366s, 남은 약 4.1분
+  Adam  9500/15000 | Total 2.254e-04 | PDE 1.054e-05 | Data 1.199e-04 | v0 0.00e+00 | c +0.9636 | 386s, 남은 약 3.7분
+  Adam 10000/15000 | Total 2.167e-04 | PDE 9.498e-06 | Data 1.217e-04 | v0 0.00e+00 | c +0.9598 | 407s, 남은 약 3.4분
+  Adam 10500/15000 | Total 2.152e-04 | PDE 9.657e-06 | Data 1.186e-04 | v0 0.00e+00 | c +0.9582 | 429s, 남은 약 3.1분
+  Adam 11000/15000 | Total 2.054e-04 | PDE 8.731e-06 | Data 1.180e-04 | v0 0.00e+00 | c +0.9555 | 450s, 남은 약 2.7분
+  Adam 11500/15000 | Total 1.981e-04 | PDE 8.508e-06 | Data 1.130e-04 | v0 0.00e+00 | c +0.9532 | 471s, 남은 약 2.4분
+  Adam 12000/15000 | Total 1.941e-04 | PDE 8.179e-06 | Data 1.123e-04 | v0 0.00e+00 | c +0.9513 | 492s, 남은 약 2.0분
+  Adam 12500/15000 | Total 1.906e-04 | PDE 7.760e-06 | Data 1.130e-04 | v0 0.00e+00 | c +0.9496 | 512s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.868e-04 | PDE 7.755e-06 | Data 1.092e-04 | v0 0.00e+00 | c +0.9485 | 532s, 남은 약 1.4분
+  Adam 13500/15000 | Total 1.846e-04 | PDE 7.383e-06 | Data 1.108e-04 | v0 0.00e+00 | c +0.9465 | 553s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.841e-04 | PDE 7.427e-06 | Data 1.098e-04 | v0 0.00e+00 | c +0.9452 | 573s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.779e-04 | PDE 6.952e-06 | Data 1.084e-04 | v0 0.00e+00 | c +0.9442 | 593s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.748e-04 | PDE 6.841e-06 | Data 1.063e-04 | v0 0.00e+00 | c +0.9432 | 613s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.283e-04 | Data 9.190e-05 | c +0.9432 | 20.0s
+  L-BFGS 10/20 | Total 1.138e-04 | Data 8.660e-05 | c +0.9432 | 40.7s
+  L-BFGS 15/20 | Total 1.053e-04 | Data 8.442e-05 | c +0.9432 | 61.7s
+  L-BFGS 20/20 | Total 9.955e-05 | Data 8.272e-05 | c +0.9432 | 81.9s
+  -> c_raw +0.9432 (E_c 17.90%) | 파동장 0.794 | 초기 변위 0.865 | E_v 0.749 | 센서 손실/잡음 분산 0.83 | ok c_not_settled | 학습 695s
+
+[22/73] 누적 269.7분, 남은 약 625분
+
+===== S5-uniform  | uniform12_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 12개 (uniform12_L4) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.969e-02 | PDE 2.456e-03 | Data 1.514e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.302e-03 | PDE 1.867e-04 | Data 2.435e-03 | v0 0.00e+00 | c +1.3000 | 21s, 남은 약 10.0분
+  Adam  1000/15000 | Total 3.386e-03 | PDE 1.621e-04 | Data 1.765e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.5분
+  Adam  1500/15000 | Total 3.096e-03 | PDE 1.487e-04 | Data 1.609e-03 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.1분
+  Adam  2000/15000 | Total 2.922e-03 | PDE 1.396e-04 | Data 1.527e-03 | v0 0.00e+00 | c +1.2952 | 81s, 남은 약 8.8분
+  Adam  2500/15000 | Total 2.580e-03 | PDE 1.358e-04 | Data 1.222e-03 | v0 0.00e+00 | c +1.1888 | 102s, 남은 약 8.5분
+  Adam  3000/15000 | Total 2.435e-03 | PDE 1.339e-04 | Data 1.096e-03 | v0 0.00e+00 | c +1.1346 | 122s, 남은 약 8.2분
+  Adam  3500/15000 | Total 2.206e-03 | PDE 1.336e-04 | Data 8.699e-04 | v0 0.00e+00 | c +1.0387 | 143s, 남은 약 7.8분
+  Adam  4000/15000 | Total 1.227e-03 | PDE 8.137e-05 | Data 4.136e-04 | v0 0.00e+00 | c +0.8552 | 163s, 남은 약 7.5분
+  Adam  4500/15000 | Total 6.920e-04 | PDE 4.468e-05 | Data 2.453e-04 | v0 0.00e+00 | c +0.8104 | 183s, 남은 약 7.1분
+  Adam  5000/15000 | Total 6.751e-04 | PDE 3.277e-05 | Data 3.474e-04 | v0 0.00e+00 | c +0.7978 | 204s, 남은 약 6.8분
+  Adam  5500/15000 | Total 4.478e-04 | PDE 2.650e-05 | Data 1.828e-04 | v0 0.00e+00 | c +0.7902 | 225s, 남은 약 6.5분
+  Adam  6000/15000 | Total 3.658e-04 | PDE 2.220e-05 | Data 1.438e-04 | v0 0.00e+00 | c +0.7867 | 245s, 남은 약 6.1분
+  Adam  6500/15000 | Total 3.387e-04 | PDE 1.952e-05 | Data 1.435e-04 | v0 0.00e+00 | c +0.7856 | 266s, 남은 약 5.8분
+  Adam  7000/15000 | Total 3.136e-04 | PDE 1.727e-05 | Data 1.410e-04 | v0 0.00e+00 | c +0.7843 | 286s, 남은 약 5.5분
+  Adam  7500/15000 | Total 2.778e-04 | PDE 1.539e-05 | Data 1.240e-04 | v0 0.00e+00 | c +0.7837 | 307s, 남은 약 5.1분
+  Adam  8000/15000 | Total 2.649e-04 | PDE 1.448e-05 | Data 1.201e-04 | v0 0.00e+00 | c +0.7828 | 327s, 남은 약 4.8분
+  Adam  8500/15000 | Total 2.422e-04 | PDE 1.266e-05 | Data 1.157e-04 | v0 0.00e+00 | c +0.7831 | 348s, 남은 약 4.4분
+  Adam  9000/15000 | Total 2.855e-04 | PDE 1.207e-05 | Data 1.648e-04 | v0 0.00e+00 | c +0.7824 | 367s, 남은 약 4.1분
+  Adam  9500/15000 | Total 2.574e-04 | PDE 1.138e-05 | Data 1.436e-04 | v0 0.00e+00 | c +0.7830 | 386s, 남은 약 3.7분
+  Adam 10000/15000 | Total 2.214e-04 | PDE 1.124e-05 | Data 1.090e-04 | v0 0.00e+00 | c +0.7829 | 404s, 남은 약 3.4분
+  Adam 10500/15000 | Total 2.122e-04 | PDE 1.043e-05 | Data 1.079e-04 | v0 0.00e+00 | c +0.7828 | 423s, 남은 약 3.0분
+  Adam 11000/15000 | Total 2.057e-04 | PDE 1.000e-05 | Data 1.057e-04 | v0 0.00e+00 | c +0.7833 | 442s, 남은 약 2.7분
+  Adam 11500/15000 | Total 1.958e-04 | PDE 9.039e-06 | Data 1.054e-04 | v0 0.00e+00 | c +0.7825 | 463s, 남은 약 2.3분
+  Adam 12000/15000 | Total 2.027e-04 | PDE 9.219e-06 | Data 1.105e-04 | v0 0.00e+00 | c +0.7826 | 484s, 남은 약 2.0분
+  Adam 12500/15000 | Total 1.924e-04 | PDE 8.934e-06 | Data 1.031e-04 | v0 0.00e+00 | c +0.7827 | 504s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.892e-04 | PDE 8.442e-06 | Data 1.048e-04 | v0 0.00e+00 | c +0.7827 | 525s, 남은 약 1.3분
+  Adam 13500/15000 | Total 1.876e-04 | PDE 8.603e-06 | Data 1.016e-04 | v0 0.00e+00 | c +0.7829 | 545s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.837e-04 | PDE 8.308e-06 | Data 1.006e-04 | v0 0.00e+00 | c +0.7832 | 566s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.807e-04 | PDE 8.097e-06 | Data 9.969e-05 | v0 0.00e+00 | c +0.7831 | 586s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.782e-04 | PDE 7.584e-06 | Data 1.023e-04 | v0 0.00e+00 | c +0.7829 | 606s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.271e-04 | Data 8.826e-05 | c +0.7829 | 20.5s
+  L-BFGS 10/20 | Total 1.125e-04 | Data 8.520e-05 | c +0.7829 | 41.6s
+  L-BFGS 15/20 | Total 1.041e-04 | Data 8.361e-05 | c +0.7829 | 61.7s
+  L-BFGS 20/20 | Total 9.892e-05 | Data 8.288e-05 | c +0.7829 | 82.6s
+  -> c_raw +0.7829 (E_c 2.14%) | 파동장 0.495 | 초기 변위 0.453 | E_v 0.297 | 센서 손실/잡음 분산 0.83 | ok  | 학습 689s
+
+[23/73] 누적 281.4분, 남은 약 612분
+
+===== S5-clustered  | clustered12_L4_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 12개 (clustered12_L4) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.740e-02 | PDE 2.456e-03 | Data 2.280e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.081e-03 | PDE 1.844e-04 | Data 2.145e-03 | v0 2.56e-02 | c +1.3000 | 23s, 남은 약 11.2분
+  Adam  1000/15000 | Total 3.420e-03 | PDE 1.575e-04 | Data 1.731e-03 | v0 3.18e-02 | c +1.3000 | 47s, 남은 약 10.9분
+  Adam  1500/15000 | Total 3.045e-03 | PDE 1.433e-04 | Data 1.524e-03 | v0 2.45e-02 | c +1.3000 | 70s, 남은 약 10.4분
+  Adam  2000/15000 | Total 2.684e-03 | PDE 1.215e-04 | Data 1.398e-03 | v0 1.99e-02 | c +1.2952 | 92s, 남은 약 10.0분
+  Adam  2500/15000 | Total 2.008e-03 | PDE 1.031e-04 | Data 8.965e-04 | v0 2.25e-02 | c +1.1199 | 116s, 남은 약 9.6분
+  Adam  3000/15000 | Total 1.677e-03 | PDE 9.312e-05 | Data 6.759e-04 | v0 1.95e-02 | c +1.0414 | 139s, 남은 약 9.3분
+  Adam  3500/15000 | Total 1.379e-03 | PDE 7.677e-05 | Data 5.364e-04 | v0 2.08e-02 | c +0.9798 | 162s, 남은 약 8.9분
+  Adam  4000/15000 | Total 1.068e-03 | PDE 6.259e-05 | Data 3.795e-04 | v0 1.73e-02 | c +0.9366 | 186s, 남은 약 8.5분
+  Adam  4500/15000 | Total 1.107e-03 | PDE 6.123e-05 | Data 4.476e-04 | v0 1.31e-02 | c +0.9092 | 208s, 남은 약 8.1분
+  Adam  5000/15000 | Total 7.854e-04 | PDE 4.817e-05 | Data 2.628e-04 | v0 1.14e-02 | c +0.8939 | 231s, 남은 약 7.7분
+  Adam  5500/15000 | Total 6.826e-04 | PDE 4.070e-05 | Data 2.358e-04 | v0 1.11e-02 | c +0.8827 | 254s, 남은 약 7.3분
+  Adam  6000/15000 | Total 6.453e-04 | PDE 3.913e-05 | Data 2.201e-04 | v0 9.41e-03 | c +0.8735 | 277s, 남은 약 6.9분
+  Adam  6500/15000 | Total 5.838e-04 | PDE 3.509e-05 | Data 2.057e-04 | v0 7.58e-03 | c +0.8683 | 300s, 남은 약 6.5분
+  Adam  7000/15000 | Total 5.625e-04 | PDE 3.224e-05 | Data 2.114e-04 | v0 7.96e-03 | c +0.8637 | 323s, 남은 약 6.2분
+  Adam  7500/15000 | Total 5.358e-04 | PDE 3.106e-05 | Data 2.007e-04 | v0 6.81e-03 | c +0.8590 | 346s, 남은 약 5.8분
+  Adam  8000/15000 | Total 4.832e-04 | PDE 2.818e-05 | Data 1.793e-04 | v0 6.13e-03 | c +0.8573 | 369s, 남은 약 5.4분
+  Adam  8500/15000 | Total 4.672e-04 | PDE 2.739e-05 | Data 1.744e-04 | v0 5.23e-03 | c +0.8538 | 393s, 남은 약 5.0분
+  Adam  9000/15000 | Total 4.703e-04 | PDE 2.631e-05 | Data 1.889e-04 | v0 5.10e-03 | c +0.8514 | 416s, 남은 약 4.6분
+  Adam  9500/15000 | Total 6.101e-04 | PDE 2.468e-05 | Data 3.438e-04 | v0 5.45e-03 | c +0.8504 | 439s, 남은 약 4.2분
+  Adam 10000/15000 | Total 4.146e-04 | PDE 2.273e-05 | Data 1.663e-04 | v0 5.83e-03 | c +0.8481 | 461s, 남은 약 3.8분
+  Adam 10500/15000 | Total 4.261e-04 | PDE 2.205e-05 | Data 1.892e-04 | v0 4.57e-03 | c +0.8468 | 482s, 남은 약 3.4분
+  Adam 11000/15000 | Total 3.797e-04 | PDE 2.085e-05 | Data 1.546e-04 | v0 4.61e-03 | c +0.8453 | 503s, 남은 약 3.0분
+  Adam 11500/15000 | Total 3.798e-04 | PDE 2.121e-05 | Data 1.526e-04 | v0 4.21e-03 | c +0.8439 | 524s, 남은 약 2.7분
+  Adam 12000/15000 | Total 3.916e-04 | PDE 2.075e-05 | Data 1.685e-04 | v0 4.32e-03 | c +0.8431 | 547s, 남은 약 2.3분
+  Adam 12500/15000 | Total 3.521e-04 | PDE 1.904e-05 | Data 1.481e-04 | v0 3.75e-03 | c +0.8427 | 570s, 남은 약 1.9분
+  Adam 13000/15000 | Total 3.449e-04 | PDE 1.819e-05 | Data 1.486e-04 | v0 4.00e-03 | c +0.8414 | 594s, 남은 약 1.5분
+  Adam 13500/15000 | Total 3.413e-04 | PDE 1.787e-05 | Data 1.492e-04 | v0 3.74e-03 | c +0.8401 | 618s, 남은 약 1.1분
+  Adam 14000/15000 | Total 3.348e-04 | PDE 1.751e-05 | Data 1.448e-04 | v0 4.12e-03 | c +0.8400 | 641s, 남은 약 0.8분
+  Adam 14500/15000 | Total 3.302e-04 | PDE 1.740e-05 | Data 1.431e-04 | v0 3.65e-03 | c +0.8395 | 665s, 남은 약 0.4분
+  Adam 14999/15000 | Total 3.207e-04 | PDE 1.674e-05 | Data 1.410e-04 | v0 3.43e-03 | c +0.8392 | 688s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.994e-04 | Data 1.078e-04 | c +0.8392 | 23.2s
+  L-BFGS 10/20 | Total 1.617e-04 | Data 1.004e-04 | c +0.8392 | 46.6s
+  L-BFGS 15/20 | Total 1.404e-04 | Data 9.636e-05 | c +0.8392 | 69.9s
+  L-BFGS 20/20 | Total 1.269e-04 | Data 9.344e-05 | c +0.8392 | 93.5s
+  -> c_raw +0.8392 (E_c 4.90%) | 파동장 0.602 | 초기 변위 0.558 | E_v 0.011 | 센서 손실/잡음 분산 0.93 | ok  | 학습 782s
+
+[24/73] 누적 294.5분, 남은 약 601분
+
+===== S5-boundary  | boundary12_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 12개 (boundary12_L4) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.874e-02 | PDE 2.456e-03 | Data 1.418e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 5.952e-03 | PDE 2.583e-04 | Data 3.369e-03 | v0 0.00e+00 | c +1.3000 | 19s, 남은 약 9.4분
+  Adam  1000/15000 | Total 4.418e-03 | PDE 2.075e-04 | Data 2.342e-03 | v0 0.00e+00 | c +1.3000 | 40s, 남은 약 9.2분
+  Adam  1500/15000 | Total 4.186e-03 | PDE 1.894e-04 | Data 2.292e-03 | v0 0.00e+00 | c +1.3000 | 60s, 남은 약 9.1분
+  Adam  2000/15000 | Total 4.036e-03 | PDE 1.882e-04 | Data 2.154e-03 | v0 0.00e+00 | c +1.2952 | 81s, 남은 약 8.7분
+  Adam  2500/15000 | Total 1.247e-03 | PDE 6.628e-05 | Data 5.842e-04 | v0 0.00e+00 | c +0.9746 | 102s, 남은 약 8.5분
+  Adam  3000/15000 | Total 8.128e-04 | PDE 4.309e-05 | Data 3.819e-04 | v0 0.00e+00 | c +0.9196 | 123s, 남은 약 8.2분
+  Adam  3500/15000 | Total 5.898e-04 | PDE 3.142e-05 | Data 2.756e-04 | v0 0.00e+00 | c +0.8871 | 143s, 남은 약 7.8분
+  Adam  4000/15000 | Total 4.722e-04 | PDE 2.320e-05 | Data 2.402e-04 | v0 0.00e+00 | c +0.8662 | 164s, 남은 약 7.5분
+  Adam  4500/15000 | Total 3.687e-04 | PDE 1.854e-05 | Data 1.834e-04 | v0 0.00e+00 | c +0.8526 | 185s, 남은 약 7.2분
+  Adam  5000/15000 | Total 3.186e-04 | PDE 1.516e-05 | Data 1.670e-04 | v0 0.00e+00 | c +0.8441 | 206s, 남은 약 6.9분
+  Adam  5500/15000 | Total 2.798e-04 | PDE 1.277e-05 | Data 1.521e-04 | v0 0.00e+00 | c +0.8393 | 227s, 남은 약 6.5분
+  Adam  6000/15000 | Total 2.646e-04 | PDE 1.144e-05 | Data 1.502e-04 | v0 0.00e+00 | c +0.8354 | 248s, 남은 약 6.2분
+  Adam  6500/15000 | Total 2.479e-04 | PDE 1.051e-05 | Data 1.428e-04 | v0 0.00e+00 | c +0.8331 | 268s, 남은 약 5.9분
+  Adam  7000/15000 | Total 2.327e-04 | PDE 9.238e-06 | Data 1.403e-04 | v0 0.00e+00 | c +0.8308 | 290s, 남은 약 5.5분
+  Adam  7500/15000 | Total 2.148e-04 | PDE 8.502e-06 | Data 1.298e-04 | v0 0.00e+00 | c +0.8292 | 311s, 남은 약 5.2분
+  Adam  8000/15000 | Total 2.073e-04 | PDE 8.096e-06 | Data 1.263e-04 | v0 0.00e+00 | c +0.8277 | 332s, 남은 약 4.8분
+  Adam  8500/15000 | Total 2.341e-04 | PDE 7.814e-06 | Data 1.559e-04 | v0 0.00e+00 | c +0.8273 | 352s, 남은 약 4.5분
+  Adam  9000/15000 | Total 1.959e-04 | PDE 7.340e-06 | Data 1.225e-04 | v0 0.00e+00 | c +0.8263 | 373s, 남은 약 4.1분
+  Adam  9500/15000 | Total 1.884e-04 | PDE 6.897e-06 | Data 1.195e-04 | v0 0.00e+00 | c +0.8253 | 392s, 남은 약 3.8분
+  Adam 10000/15000 | Total 1.842e-04 | PDE 6.595e-06 | Data 1.183e-04 | v0 0.00e+00 | c +0.8247 | 410s, 남은 약 3.4분
+  Adam 10500/15000 | Total 1.799e-04 | PDE 6.262e-06 | Data 1.172e-04 | v0 0.00e+00 | c +0.8244 | 429s, 남은 약 3.1분
+  Adam 11000/15000 | Total 1.762e-04 | PDE 5.980e-06 | Data 1.164e-04 | v0 0.00e+00 | c +0.8239 | 448s, 남은 약 2.7분
+  Adam 11500/15000 | Total 1.806e-04 | PDE 5.843e-06 | Data 1.222e-04 | v0 0.00e+00 | c +0.8233 | 467s, 남은 약 2.4분
+  Adam 12000/15000 | Total 1.691e-04 | PDE 5.435e-06 | Data 1.148e-04 | v0 0.00e+00 | c +0.8229 | 487s, 남은 약 2.0분
+  Adam 12500/15000 | Total 1.680e-04 | PDE 5.351e-06 | Data 1.145e-04 | v0 0.00e+00 | c +0.8229 | 508s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.644e-04 | PDE 5.147e-06 | Data 1.129e-04 | v0 0.00e+00 | c +0.8223 | 529s, 남은 약 1.4분
+  Adam 13500/15000 | Total 1.636e-04 | PDE 5.093e-06 | Data 1.126e-04 | v0 0.00e+00 | c +0.8221 | 549s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.611e-04 | PDE 4.876e-06 | Data 1.124e-04 | v0 0.00e+00 | c +0.8220 | 570s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.599e-04 | PDE 4.888e-06 | Data 1.110e-04 | v0 0.00e+00 | c +0.8218 | 591s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.582e-04 | PDE 4.719e-06 | Data 1.110e-04 | v0 0.00e+00 | c +0.8218 | 611s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.277e-04 | Data 1.028e-04 | c +0.8218 | 19.6s
+  L-BFGS 10/20 | Total 1.189e-04 | Data 9.975e-05 | c +0.8218 | 40.7s
+  L-BFGS 15/20 | Total 1.133e-04 | Data 9.758e-05 | c +0.8218 | 60.9s
+  L-BFGS 20/20 | Total 1.095e-04 | Data 9.635e-05 | c +0.8218 | 81.1s
+  -> c_raw +0.8218 (E_c 2.73%) | 파동장 0.371 | 초기 변위 0.319 | E_v 0.335 | 센서 손실/잡음 분산 0.96 | ok  | 학습 692s
+
+[25/73] 누적 306.2분, 남은 약 588분
+
+===== S5-uniform  | uniform24_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 24개 (uniform24_L4) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.811e-02 | PDE 2.456e-03 | Data 1.355e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 6.109e-03 | PDE 1.369e-04 | Data 4.741e-03 | v0 0.00e+00 | c +1.3000 | 21s, 남은 약 10.1분
+  Adam  1000/15000 | Total 5.620e-03 | PDE 1.421e-04 | Data 4.199e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.6분
+  Adam  1500/15000 | Total 5.368e-03 | PDE 1.387e-04 | Data 3.981e-03 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.2분
+  Adam  2000/15000 | Total 5.218e-03 | PDE 1.347e-04 | Data 3.871e-03 | v0 0.00e+00 | c +1.2952 | 81s, 남은 약 8.8분
+  Adam  2500/15000 | Total 1.371e-03 | PDE 7.305e-05 | Data 6.403e-04 | v0 0.00e+00 | c +0.7584 | 102s, 남은 약 8.5분
+  Adam  3000/15000 | Total 8.139e-04 | PDE 4.554e-05 | Data 3.585e-04 | v0 0.00e+00 | c +0.7638 | 122s, 남은 약 8.1분
+  Adam  3500/15000 | Total 6.204e-04 | PDE 3.389e-05 | Data 2.815e-04 | v0 0.00e+00 | c +0.7706 | 143s, 남은 약 7.8분
+  Adam  4000/15000 | Total 6.134e-04 | PDE 2.852e-05 | Data 3.282e-04 | v0 0.00e+00 | c +0.7745 | 163s, 남은 약 7.5분
+  Adam  4500/15000 | Total 4.599e-04 | PDE 2.414e-05 | Data 2.185e-04 | v0 0.00e+00 | c +0.7777 | 184s, 남은 약 7.2분
+  Adam  5000/15000 | Total 4.234e-04 | PDE 2.165e-05 | Data 2.069e-04 | v0 0.00e+00 | c +0.7799 | 205s, 남은 약 6.8분
+  Adam  5500/15000 | Total 3.858e-04 | PDE 1.940e-05 | Data 1.918e-04 | v0 0.00e+00 | c +0.7812 | 225s, 남은 약 6.5분
+  Adam  6000/15000 | Total 3.658e-04 | PDE 1.830e-05 | Data 1.828e-04 | v0 0.00e+00 | c +0.7826 | 245s, 남은 약 6.1분
+  Adam  6500/15000 | Total 3.475e-04 | PDE 1.682e-05 | Data 1.793e-04 | v0 0.00e+00 | c +0.7836 | 266s, 남은 약 5.8분
+  Adam  7000/15000 | Total 3.366e-04 | PDE 1.617e-05 | Data 1.749e-04 | v0 0.00e+00 | c +0.7847 | 286s, 남은 약 5.4분
+  Adam  7500/15000 | Total 3.226e-04 | PDE 1.523e-05 | Data 1.704e-04 | v0 0.00e+00 | c +0.7859 | 307s, 남은 약 5.1분
+  Adam  8000/15000 | Total 3.035e-04 | PDE 1.425e-05 | Data 1.610e-04 | v0 0.00e+00 | c +0.7867 | 328s, 남은 약 4.8분
+  Adam  8500/15000 | Total 3.027e-04 | PDE 1.419e-05 | Data 1.608e-04 | v0 0.00e+00 | c +0.7867 | 348s, 남은 약 4.4분
+  Adam  9000/15000 | Total 2.941e-04 | PDE 1.379e-05 | Data 1.562e-04 | v0 0.00e+00 | c +0.7873 | 369s, 남은 약 4.1분
+  Adam  9500/15000 | Total 2.858e-04 | PDE 1.302e-05 | Data 1.556e-04 | v0 0.00e+00 | c +0.7884 | 389s, 남은 약 3.8분
+  Adam 10000/15000 | Total 2.833e-04 | PDE 1.324e-05 | Data 1.510e-04 | v0 0.00e+00 | c +0.7888 | 410s, 남은 약 3.4분
+  Adam 10500/15000 | Total 2.692e-04 | PDE 1.222e-05 | Data 1.470e-04 | v0 0.00e+00 | c +0.7889 | 431s, 남은 약 3.1분
+  Adam 11000/15000 | Total 2.654e-04 | PDE 1.191e-05 | Data 1.463e-04 | v0 0.00e+00 | c +0.7893 | 451s, 남은 약 2.7분
+  Adam 11500/15000 | Total 2.599e-04 | PDE 1.155e-05 | Data 1.444e-04 | v0 0.00e+00 | c +0.7895 | 471s, 남은 약 2.4분
+  Adam 12000/15000 | Total 2.648e-04 | PDE 1.133e-05 | Data 1.514e-04 | v0 0.00e+00 | c +0.7899 | 490s, 남은 약 2.0분
+  Adam 12500/15000 | Total 2.525e-04 | PDE 1.123e-05 | Data 1.402e-04 | v0 0.00e+00 | c +0.7901 | 509s, 남은 약 1.7분
+  Adam 13000/15000 | Total 2.469e-04 | PDE 1.083e-05 | Data 1.386e-04 | v0 0.00e+00 | c +0.7902 | 527s, 남은 약 1.4분
+  Adam 13500/15000 | Total 2.437e-04 | PDE 1.064e-05 | Data 1.374e-04 | v0 0.00e+00 | c +0.7902 | 546s, 남은 약 1.0분
+  Adam 14000/15000 | Total 2.347e-04 | PDE 9.901e-06 | Data 1.357e-04 | v0 0.00e+00 | c +0.7906 | 565s, 남은 약 0.7분
+  Adam 14500/15000 | Total 2.368e-04 | PDE 1.017e-05 | Data 1.351e-04 | v0 0.00e+00 | c +0.7908 | 586s, 남은 약 0.3분
+  Adam 14999/15000 | Total 2.329e-04 | PDE 9.803e-06 | Data 1.348e-04 | v0 0.00e+00 | c +0.7911 | 606s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.671e-04 | Data 1.081e-04 | c +0.7911 | 20.5s
+  L-BFGS 10/20 | Total 1.447e-04 | Data 9.849e-05 | c +0.7911 | 41.1s
+  L-BFGS 15/20 | Total 1.303e-04 | Data 9.351e-05 | c +0.7911 | 61.6s
+  L-BFGS 20/20 | Total 1.205e-04 | Data 9.048e-05 | c +0.7911 | 82.6s
+  -> c_raw +0.7911 (E_c 1.11%) | 파동장 0.289 | 초기 변위 0.267 | E_v 0.195 | 센서 손실/잡음 분산 0.90 | ok  | 학습 689s
+
+[26/73] 누적 317.8분, 남은 약 574분
+
+===== S5-clustered  | clustered24_L4_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 24개 (clustered24_L4) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.688e-02 | PDE 2.456e-03 | Data 2.228e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 3.365e-03 | PDE 1.211e-04 | Data 2.089e-03 | v0 1.82e-02 | c +1.3000 | 23s, 남은 약 10.9분
+  Adam  1000/15000 | Total 2.833e-03 | PDE 1.044e-04 | Data 1.727e-03 | v0 1.74e-02 | c +1.3000 | 46s, 남은 약 10.7분
+  Adam  1500/15000 | Total 2.517e-03 | PDE 9.291e-05 | Data 1.527e-03 | v0 1.68e-02 | c +1.3000 | 69s, 남은 약 10.3분
+  Adam  2000/15000 | Total 2.275e-03 | PDE 8.283e-05 | Data 1.389e-03 | v0 1.61e-02 | c +1.2952 | 92s, 남은 약 9.9분
+  Adam  2500/15000 | Total 1.685e-03 | PDE 6.990e-05 | Data 9.330e-04 | v0 1.46e-02 | c +1.0706 | 115s, 남은 약 9.5분
+  Adam  3000/15000 | Total 1.212e-03 | PDE 6.731e-05 | Data 4.897e-04 | v0 1.37e-02 | c +0.8775 | 138s, 남은 약 9.2분
+  Adam  3500/15000 | Total 8.276e-04 | PDE 4.977e-05 | Data 2.836e-04 | v0 1.29e-02 | c +0.7776 | 161s, 남은 약 8.8분
+  Adam  4000/15000 | Total 7.220e-04 | PDE 3.937e-05 | Data 2.939e-04 | v0 9.54e-03 | c +0.7559 | 184s, 남은 약 8.4분
+  Adam  4500/15000 | Total 5.825e-04 | PDE 3.511e-05 | Data 2.024e-04 | v0 8.04e-03 | c +0.7521 | 207s, 남은 약 8.0분
+  Adam  5000/15000 | Total 5.059e-04 | PDE 2.869e-05 | Data 1.926e-04 | v0 7.31e-03 | c +0.7542 | 229s, 남은 약 7.6분
+  Adam  5500/15000 | Total 4.688e-04 | PDE 2.701e-05 | Data 1.742e-04 | v0 6.79e-03 | c +0.7542 | 253s, 남은 약 7.3분
+  Adam  6000/15000 | Total 4.626e-04 | PDE 2.474e-05 | Data 1.918e-04 | v0 6.50e-03 | c +0.7560 | 276s, 남은 약 6.9분
+  Adam  6500/15000 | Total 4.175e-04 | PDE 2.214e-05 | Data 1.756e-04 | v0 5.70e-03 | c +0.7561 | 299s, 남은 약 6.5분
+  Adam  7000/15000 | Total 3.878e-04 | PDE 2.097e-05 | Data 1.583e-04 | v0 5.51e-03 | c +0.7568 | 323s, 남은 약 6.1분
+  Adam  7500/15000 | Total 3.779e-04 | PDE 1.951e-05 | Data 1.639e-04 | v0 5.25e-03 | c +0.7574 | 346s, 남은 약 5.8분
+  Adam  8000/15000 | Total 3.783e-04 | PDE 1.887e-05 | Data 1.723e-04 | v0 4.81e-03 | c +0.7588 | 370s, 남은 약 5.4분
+  Adam  8500/15000 | Total 3.473e-04 | PDE 1.814e-05 | Data 1.508e-04 | v0 4.19e-03 | c +0.7588 | 393s, 남은 약 5.0분
+  Adam  9000/15000 | Total 3.341e-04 | PDE 1.684e-05 | Data 1.491e-04 | v0 4.58e-03 | c +0.7601 | 416s, 남은 약 4.6분
+  Adam  9500/15000 | Total 3.343e-04 | PDE 1.712e-05 | Data 1.493e-04 | v0 3.82e-03 | c +0.7604 | 439s, 남은 약 4.2분
+  Adam 10000/15000 | Total 3.229e-04 | PDE 1.607e-05 | Data 1.466e-04 | v0 4.33e-03 | c +0.7608 | 462s, 남은 약 3.8분
+  Adam 10500/15000 | Total 3.164e-04 | PDE 1.567e-05 | Data 1.455e-04 | v0 3.95e-03 | c +0.7602 | 485s, 남은 약 3.5분
+  Adam 11000/15000 | Total 3.071e-04 | PDE 1.501e-05 | Data 1.424e-04 | v0 4.05e-03 | c +0.7609 | 508s, 남은 약 3.1분
+  Adam 11500/15000 | Total 3.001e-04 | PDE 1.431e-05 | Data 1.431e-04 | v0 3.85e-03 | c +0.7622 | 531s, 남은 약 2.7분
+  Adam 12000/15000 | Total 3.017e-04 | PDE 1.471e-05 | Data 1.406e-04 | v0 3.91e-03 | c +0.7632 | 555s, 남은 약 2.3분
+  Adam 12500/15000 | Total 2.988e-04 | PDE 1.469e-05 | Data 1.391e-04 | v0 3.58e-03 | c +0.7632 | 577s, 남은 약 1.9분
+  Adam 13000/15000 | Total 2.916e-04 | PDE 1.383e-05 | Data 1.399e-04 | v0 3.73e-03 | c +0.7641 | 598s, 남은 약 1.5분
+  Adam 13500/15000 | Total 2.861e-04 | PDE 1.372e-05 | Data 1.372e-04 | v0 3.23e-03 | c +0.7640 | 619s, 남은 약 1.1분
+  Adam 14000/15000 | Total 2.853e-04 | PDE 1.349e-05 | Data 1.381e-04 | v0 3.42e-03 | c +0.7641 | 640s, 남은 약 0.8분
+  Adam 14500/15000 | Total 2.813e-04 | PDE 1.344e-05 | Data 1.355e-04 | v0 3.17e-03 | c +0.7645 | 664s, 남은 약 0.4분
+  Adam 14999/15000 | Total 2.836e-04 | PDE 1.332e-05 | Data 1.391e-04 | v0 3.15e-03 | c +0.7650 | 688s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.760e-04 | Data 1.073e-04 | c +0.7650 | 22.9s
+  L-BFGS 10/20 | Total 1.465e-04 | Data 9.967e-05 | c +0.7650 | 46.1s
+  L-BFGS 15/20 | Total 1.309e-04 | Data 9.610e-05 | c +0.7650 | 69.3s
+  L-BFGS 20/20 | Total 1.203e-04 | Data 9.347e-05 | c +0.7650 | 92.9s
+  -> c_raw +0.7650 (E_c 4.37%) | 파동장 0.539 | 초기 변위 0.504 | E_v 0.010 | 센서 손실/잡음 분산 0.93 | ok  | 학습 781s
+
+[27/73] 누적 330.9분, 남은 약 564분
+
+===== S5-boundary  | boundary24_L4_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 24개 (boundary24_L4) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.743e-02 | PDE 2.456e-03 | Data 1.288e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 6.397e-03 | PDE 2.007e-04 | Data 4.390e-03 | v0 0.00e+00 | c +1.3000 | 21s, 남은 약 9.9분
+  Adam  1000/15000 | Total 5.305e-03 | PDE 1.481e-04 | Data 3.824e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.6분
+  Adam  1500/15000 | Total 5.173e-03 | PDE 1.421e-04 | Data 3.752e-03 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.2분
+  Adam  2000/15000 | Total 5.081e-03 | PDE 1.347e-04 | Data 3.735e-03 | v0 0.00e+00 | c +1.2952 | 82s, 남은 약 8.9분
+  Adam  2500/15000 | Total 1.033e-03 | PDE 4.338e-05 | Data 5.991e-04 | v0 0.00e+00 | c +0.8350 | 103s, 남은 약 8.6분
+  Adam  3000/15000 | Total 5.560e-04 | PDE 2.283e-05 | Data 3.277e-04 | v0 0.00e+00 | c +0.8028 | 124s, 남은 약 8.3분
+  Adam  3500/15000 | Total 4.249e-04 | PDE 1.611e-05 | Data 2.638e-04 | v0 0.00e+00 | c +0.7964 | 145s, 남은 약 7.9분
+  Adam  4000/15000 | Total 3.656e-04 | PDE 1.429e-05 | Data 2.227e-04 | v0 0.00e+00 | c +0.7944 | 166s, 남은 약 7.6분
+  Adam  4500/15000 | Total 3.360e-04 | PDE 1.294e-05 | Data 2.065e-04 | v0 0.00e+00 | c +0.7935 | 187s, 남은 약 7.3분
+  Adam  5000/15000 | Total 2.989e-04 | PDE 1.116e-05 | Data 1.873e-04 | v0 0.00e+00 | c +0.7934 | 208s, 남은 약 6.9분
+  Adam  5500/15000 | Total 2.960e-04 | PDE 1.097e-05 | Data 1.862e-04 | v0 0.00e+00 | c +0.7928 | 229s, 남은 약 6.6분
+  Adam  6000/15000 | Total 2.804e-04 | PDE 1.047e-05 | Data 1.756e-04 | v0 0.00e+00 | c +0.7927 | 250s, 남은 약 6.3분
+  Adam  6500/15000 | Total 2.616e-04 | PDE 9.242e-06 | Data 1.691e-04 | v0 0.00e+00 | c +0.7926 | 272s, 남은 약 5.9분
+  Adam  7000/15000 | Total 2.543e-04 | PDE 9.095e-06 | Data 1.634e-04 | v0 0.00e+00 | c +0.7928 | 293s, 남은 약 5.6분
+  Adam  7500/15000 | Total 2.661e-04 | PDE 8.967e-06 | Data 1.764e-04 | v0 0.00e+00 | c +0.7925 | 313s, 남은 약 5.2분
+  Adam  8000/15000 | Total 2.362e-04 | PDE 8.714e-06 | Data 1.490e-04 | v0 0.00e+00 | c +0.7925 | 334s, 남은 약 4.9분
+  Adam  8500/15000 | Total 2.288e-04 | PDE 7.941e-06 | Data 1.493e-04 | v0 0.00e+00 | c +0.7926 | 355s, 남은 약 4.5분
+  Adam  9000/15000 | Total 2.235e-04 | PDE 7.831e-06 | Data 1.452e-04 | v0 0.00e+00 | c +0.7929 | 376s, 남은 약 4.2분
+  Adam  9500/15000 | Total 2.186e-04 | PDE 7.853e-06 | Data 1.400e-04 | v0 0.00e+00 | c +0.7925 | 397s, 남은 약 3.8분
+  Adam 10000/15000 | Total 2.182e-04 | PDE 7.459e-06 | Data 1.436e-04 | v0 0.00e+00 | c +0.7927 | 418s, 남은 약 3.5분
+  Adam 10500/15000 | Total 2.098e-04 | PDE 7.208e-06 | Data 1.378e-04 | v0 0.00e+00 | c +0.7929 | 439s, 남은 약 3.1분
+  Adam 11000/15000 | Total 2.045e-04 | PDE 6.934e-06 | Data 1.351e-04 | v0 0.00e+00 | c +0.7926 | 460s, 남은 약 2.8분
+  Adam 11500/15000 | Total 2.035e-04 | PDE 7.007e-06 | Data 1.334e-04 | v0 0.00e+00 | c +0.7928 | 481s, 남은 약 2.4분
+  Adam 12000/15000 | Total 1.990e-04 | PDE 6.719e-06 | Data 1.318e-04 | v0 0.00e+00 | c +0.7927 | 500s, 남은 약 2.1분
+  Adam 12500/15000 | Total 1.953e-04 | PDE 6.449e-06 | Data 1.308e-04 | v0 0.00e+00 | c +0.7927 | 518s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.938e-04 | PDE 6.395e-06 | Data 1.299e-04 | v0 0.00e+00 | c +0.7928 | 537s, 남은 약 1.4분
+  Adam 13500/15000 | Total 1.919e-04 | PDE 6.265e-06 | Data 1.292e-04 | v0 0.00e+00 | c +0.7928 | 556s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.889e-04 | PDE 6.055e-06 | Data 1.283e-04 | v0 0.00e+00 | c +0.7928 | 575s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.890e-04 | PDE 6.181e-06 | Data 1.272e-04 | v0 0.00e+00 | c +0.7928 | 595s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.867e-04 | PDE 6.093e-06 | Data 1.258e-04 | v0 0.00e+00 | c +0.7927 | 615s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.466e-04 | Data 1.078e-04 | c +0.7927 | 19.5s
+  L-BFGS 10/20 | Total 1.318e-04 | Data 9.995e-05 | c +0.7927 | 40.5s
+  L-BFGS 15/20 | Total 1.221e-04 | Data 9.572e-05 | c +0.7927 | 60.8s
+  L-BFGS 20/20 | Total 1.151e-04 | Data 9.291e-05 | c +0.7927 | 81.3s
+  -> c_raw +0.7927 (E_c 0.91%) | 파동장 0.237 | 초기 변위 0.194 | E_v 0.220 | 센서 손실/잡음 분산 0.93 | ok  | 학습 697s
+
+[28/73] 누적 342.6분, 남은 약 551분
+
+===== S5-uniform  | uniform8_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 8개 (uniform8_L5) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.212e-02 | PDE 2.456e-03 | Data 1.756e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.217e-03 | PDE 2.236e-04 | Data 1.981e-03 | v0 0.00e+00 | c +1.3000 | 21s, 남은 약 10.0분
+  Adam  1000/15000 | Total 3.284e-03 | PDE 1.919e-04 | Data 1.365e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.6분
+  Adam  1500/15000 | Total 2.825e-03 | PDE 1.768e-04 | Data 1.057e-03 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.2분
+  Adam  2000/15000 | Total 2.513e-03 | PDE 1.546e-04 | Data 9.677e-04 | v0 0.00e+00 | c +1.2952 | 81s, 남은 약 8.8분
+  Adam  2500/15000 | Total 1.912e-03 | PDE 1.226e-04 | Data 6.860e-04 | v0 0.00e+00 | c +1.1823 | 101s, 남은 약 8.4분
+  Adam  3000/15000 | Total 1.594e-03 | PDE 1.064e-04 | Data 5.299e-04 | v0 0.00e+00 | c +1.1431 | 122s, 남은 약 8.1분
+  Adam  3500/15000 | Total 1.435e-03 | PDE 9.747e-05 | Data 4.604e-04 | v0 0.00e+00 | c +1.1091 | 143s, 남은 약 7.8분
+  Adam  4000/15000 | Total 1.230e-03 | PDE 8.456e-05 | Data 3.847e-04 | v0 0.00e+00 | c +1.0773 | 164s, 남은 약 7.5분
+  Adam  4500/15000 | Total 1.213e-03 | PDE 7.584e-05 | Data 4.544e-04 | v0 0.00e+00 | c +1.0489 | 184s, 남은 약 7.2분
+  Adam  5000/15000 | Total 9.201e-04 | PDE 6.321e-05 | Data 2.880e-04 | v0 0.00e+00 | c +1.0249 | 205s, 남은 약 6.8분
+  Adam  5500/15000 | Total 7.770e-04 | PDE 5.338e-05 | Data 2.432e-04 | v0 0.00e+00 | c +1.0077 | 225s, 남은 약 6.5분
+  Adam  6000/15000 | Total 6.941e-04 | PDE 4.804e-05 | Data 2.136e-04 | v0 0.00e+00 | c +0.9924 | 246s, 남은 약 6.1분
+  Adam  6500/15000 | Total 6.078e-04 | PDE 4.243e-05 | Data 1.835e-04 | v0 0.00e+00 | c +0.9819 | 266s, 남은 약 5.8분
+  Adam  7000/15000 | Total 5.279e-04 | PDE 3.547e-05 | Data 1.732e-04 | v0 0.00e+00 | c +0.9715 | 287s, 남은 약 5.5분
+  Adam  7500/15000 | Total 4.818e-04 | PDE 3.081e-05 | Data 1.737e-04 | v0 0.00e+00 | c +0.9641 | 307s, 남은 약 5.1분
+  Adam  8000/15000 | Total 4.348e-04 | PDE 2.784e-05 | Data 1.565e-04 | v0 0.00e+00 | c +0.9589 | 327s, 남은 약 4.8분
+  Adam  8500/15000 | Total 4.089e-04 | PDE 2.607e-05 | Data 1.483e-04 | v0 0.00e+00 | c +0.9539 | 347s, 남은 약 4.4분
+  Adam  9000/15000 | Total 4.175e-04 | PDE 2.272e-05 | Data 1.903e-04 | v0 0.00e+00 | c +0.9506 | 368s, 남은 약 4.1분
+  Adam  9500/15000 | Total 3.609e-04 | PDE 2.252e-05 | Data 1.358e-04 | v0 0.00e+00 | c +0.9471 | 389s, 남은 약 3.8분
+  Adam 10000/15000 | Total 3.332e-04 | PDE 2.031e-05 | Data 1.301e-04 | v0 0.00e+00 | c +0.9448 | 410s, 남은 약 3.4분
+  Adam 10500/15000 | Total 3.220e-04 | PDE 1.919e-05 | Data 1.301e-04 | v0 0.00e+00 | c +0.9427 | 431s, 남은 약 3.1분
+  Adam 11000/15000 | Total 3.195e-04 | PDE 1.830e-05 | Data 1.365e-04 | v0 0.00e+00 | c +0.9407 | 451s, 남은 약 2.7분
+  Adam 11500/15000 | Total 2.971e-04 | PDE 1.711e-05 | Data 1.260e-04 | v0 0.00e+00 | c +0.9394 | 472s, 남은 약 2.4분
+  Adam 12000/15000 | Total 2.900e-04 | PDE 1.680e-05 | Data 1.220e-04 | v0 0.00e+00 | c +0.9382 | 492s, 남은 약 2.0분
+  Adam 12500/15000 | Total 2.824e-04 | PDE 1.610e-05 | Data 1.214e-04 | v0 0.00e+00 | c +0.9373 | 513s, 남은 약 1.7분
+  Adam 13000/15000 | Total 2.702e-04 | PDE 1.500e-05 | Data 1.202e-04 | v0 0.00e+00 | c +0.9357 | 533s, 남은 약 1.4분
+  Adam 13500/15000 | Total 2.697e-04 | PDE 1.442e-05 | Data 1.255e-04 | v0 0.00e+00 | c +0.9347 | 554s, 남은 약 1.0분
+  Adam 14000/15000 | Total 2.625e-04 | PDE 1.395e-05 | Data 1.230e-04 | v0 0.00e+00 | c +0.9339 | 574s, 남은 약 0.7분
+  Adam 14500/15000 | Total 2.549e-04 | PDE 1.373e-05 | Data 1.175e-04 | v0 0.00e+00 | c +0.9327 | 594s, 남은 약 0.3분
+  Adam 14999/15000 | Total 2.687e-04 | PDE 1.326e-05 | Data 1.362e-04 | v0 0.00e+00 | c +0.9321 | 612s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.619e-04 | Data 9.496e-05 | c +0.9321 | 17.5s
+  L-BFGS 10/20 | Total 1.380e-04 | Data 8.976e-05 | c +0.9321 | 35.9s
+  L-BFGS 15/20 | Total 1.232e-04 | Data 8.673e-05 | c +0.9321 | 56.1s
+  L-BFGS 20/20 | Total 1.138e-04 | Data 8.467e-05 | c +0.9321 | 77.1s
+  -> c_raw +0.9321 (E_c 16.51%) | 파동장 1.217 | 초기 변위 0.905 | E_v 0.833 | 센서 손실/잡음 분산 0.85 | ok  | 학습 689s
+
+[29/73] 누적 354.3분, 남은 약 537분
+
+===== S5-clustered  | clustered8_L5_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 8개 (clustered8_L5) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.806e-02 | PDE 2.456e-03 | Data 1.346e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 2.338e-03 | PDE 1.010e-04 | Data 1.283e-03 | v0 1.25e-02 | c +1.3000 | 23s, 남은 약 11.0분
+  Adam  1000/15000 | Total 1.725e-03 | PDE 6.916e-05 | Data 9.872e-04 | v0 1.29e-02 | c +1.3000 | 45s, 남은 약 10.5분
+  Adam  1500/15000 | Total 1.586e-03 | PDE 6.146e-05 | Data 9.264e-04 | v0 1.25e-02 | c +1.3000 | 68s, 남은 약 10.2분
+  Adam  2000/15000 | Total 1.446e-03 | PDE 5.931e-05 | Data 8.130e-04 | v0 1.12e-02 | c +1.2952 | 92s, 남은 약 9.9분
+  Adam  2500/15000 | Total 1.107e-03 | PDE 4.939e-05 | Data 5.832e-04 | v0 8.42e-03 | c +1.1241 | 115s, 남은 약 9.6분
+  Adam  3000/15000 | Total 9.759e-04 | PDE 4.806e-05 | Data 4.624e-04 | v0 9.14e-03 | c +1.0395 | 138s, 남은 약 9.2분
+  Adam  3500/15000 | Total 7.623e-04 | PDE 3.978e-05 | Data 3.258e-04 | v0 1.08e-02 | c +0.9485 | 161s, 남은 약 8.8분
+  Adam  4000/15000 | Total 6.557e-04 | PDE 3.324e-05 | Data 2.921e-04 | v0 8.64e-03 | c +0.8903 | 184s, 남은 약 8.4분
+  Adam  4500/15000 | Total 5.340e-04 | PDE 2.976e-05 | Data 2.115e-04 | v0 6.92e-03 | c +0.8580 | 207s, 남은 약 8.0분
+  Adam  5000/15000 | Total 5.716e-04 | PDE 2.725e-05 | Data 2.679e-04 | v0 8.68e-03 | c +0.8364 | 230s, 남은 약 7.7분
+  Adam  5500/15000 | Total 4.404e-04 | PDE 2.425e-05 | Data 1.702e-04 | v0 7.69e-03 | c +0.8214 | 253s, 남은 약 7.3분
+  Adam  6000/15000 | Total 4.268e-04 | PDE 2.248e-05 | Data 1.808e-04 | v0 5.86e-03 | c +0.8108 | 277s, 남은 약 6.9분
+  Adam  6500/15000 | Total 3.826e-04 | PDE 2.034e-05 | Data 1.575e-04 | v0 6.06e-03 | c +0.8011 | 300s, 남은 약 6.5분
+  Adam  7000/15000 | Total 3.811e-04 | PDE 1.980e-05 | Data 1.607e-04 | v0 6.19e-03 | c +0.7962 | 324s, 남은 약 6.2분
+  Adam  7500/15000 | Total 3.600e-04 | PDE 1.865e-05 | Data 1.524e-04 | v0 5.88e-03 | c +0.7896 | 347s, 남은 약 5.8분
+  Adam  8000/15000 | Total 3.528e-04 | PDE 1.875e-05 | Data 1.470e-04 | v0 5.08e-03 | c +0.7861 | 370s, 남은 약 5.4분
+  Adam  8500/15000 | Total 3.426e-04 | PDE 1.817e-05 | Data 1.419e-04 | v0 5.28e-03 | c +0.7839 | 394s, 남은 약 5.0분
+  Adam  9000/15000 | Total 3.206e-04 | PDE 1.655e-05 | Data 1.398e-04 | v0 4.26e-03 | c +0.7810 | 417s, 남은 약 4.6분
+  Adam  9500/15000 | Total 3.211e-04 | PDE 1.645e-05 | Data 1.414e-04 | v0 4.21e-03 | c +0.7802 | 441s, 남은 약 4.3분
+  Adam 10000/15000 | Total 3.137e-04 | PDE 1.572e-05 | Data 1.392e-04 | v0 4.82e-03 | c +0.7779 | 464s, 남은 약 3.9분
+  Adam 10500/15000 | Total 2.988e-04 | PDE 1.508e-05 | Data 1.328e-04 | v0 4.22e-03 | c +0.7757 | 486s, 남은 약 3.5분
+  Adam 11000/15000 | Total 2.967e-04 | PDE 1.507e-05 | Data 1.310e-04 | v0 4.19e-03 | c +0.7760 | 510s, 남은 약 3.1분
+  Adam 11500/15000 | Total 2.902e-04 | PDE 1.466e-05 | Data 1.295e-04 | v0 3.91e-03 | c +0.7746 | 533s, 남은 약 2.7분
+  Adam 12000/15000 | Total 2.792e-04 | PDE 1.379e-05 | Data 1.280e-04 | v0 3.67e-03 | c +0.7741 | 556s, 남은 약 2.3분
+  Adam 12500/15000 | Total 2.768e-04 | PDE 1.363e-05 | Data 1.279e-04 | v0 3.52e-03 | c +0.7744 | 580s, 남은 약 1.9분
+  Adam 13000/15000 | Total 2.681e-04 | PDE 1.294e-05 | Data 1.259e-04 | v0 3.57e-03 | c +0.7736 | 603s, 남은 약 1.5분
+  Adam 13500/15000 | Total 2.635e-04 | PDE 1.278e-05 | Data 1.249e-04 | v0 3.02e-03 | c +0.7723 | 626s, 남은 약 1.2분
+  Adam 14000/15000 | Total 2.632e-04 | PDE 1.253e-05 | Data 1.266e-04 | v0 3.16e-03 | c +0.7729 | 649s, 남은 약 0.8분
+  Adam 14500/15000 | Total 2.592e-04 | PDE 1.247e-05 | Data 1.232e-04 | v0 3.16e-03 | c +0.7730 | 671s, 남은 약 0.4분
+  Adam 14999/15000 | Total 2.515e-04 | PDE 1.189e-05 | Data 1.227e-04 | v0 2.73e-03 | c +0.7722 | 692s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.485e-04 | Data 9.691e-05 | c +0.7722 | 19.1s
+  L-BFGS 10/20 | Total 1.225e-04 | Data 9.245e-05 | c +0.7722 | 39.0s
+  L-BFGS 15/20 | Total 1.097e-04 | Data 9.041e-05 | c +0.7722 | 60.9s
+  L-BFGS 20/20 | Total 1.025e-04 | Data 8.884e-05 | c +0.7722 | 84.5s
+  -> c_raw +0.7722 (E_c 3.47%) | 파동장 0.627 | 초기 변위 0.613 | E_v 0.008 | 센서 손실/잡음 분산 0.89 | ok  | 학습 777s
+
+[30/73] 누적 367.3분, 남은 약 526분
+
+===== S5-boundary  | boundary8_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 8개 (boundary8_L5) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.600e-02 | PDE 2.456e-03 | Data 1.144e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 3.538e-03 | PDE 1.887e-04 | Data 1.651e-03 | v0 0.00e+00 | c +1.3000 | 21s, 남은 약 10.0분
+  Adam  1000/15000 | Total 2.224e-03 | PDE 1.299e-04 | Data 9.256e-04 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.6분
+  Adam  1500/15000 | Total 1.870e-03 | PDE 1.024e-04 | Data 8.462e-04 | v0 0.00e+00 | c +1.3000 | 62s, 남은 약 9.3분
+  Adam  2000/15000 | Total 1.740e-03 | PDE 9.673e-05 | Data 7.725e-04 | v0 0.00e+00 | c +1.2952 | 83s, 남은 약 9.0분
+  Adam  2500/15000 | Total 9.238e-04 | PDE 5.660e-05 | Data 3.578e-04 | v0 0.00e+00 | c +1.1327 | 104s, 남은 약 8.6분
+  Adam  3000/15000 | Total 7.577e-04 | PDE 4.727e-05 | Data 2.851e-04 | v0 0.00e+00 | c +1.0938 | 125s, 남은 약 8.3분
+  Adam  3500/15000 | Total 6.497e-04 | PDE 4.016e-05 | Data 2.482e-04 | v0 0.00e+00 | c +1.0641 | 146s, 남은 약 8.0분
+  Adam  4000/15000 | Total 5.649e-04 | PDE 3.426e-05 | Data 2.223e-04 | v0 0.00e+00 | c +1.0349 | 167s, 남은 약 7.7분
+  Adam  4500/15000 | Total 4.904e-04 | PDE 2.892e-05 | Data 2.012e-04 | v0 0.00e+00 | c +1.0084 | 188s, 남은 약 7.3분
+  Adam  5000/15000 | Total 4.304e-04 | PDE 2.421e-05 | Data 1.884e-04 | v0 0.00e+00 | c +0.9862 | 210s, 남은 약 7.0분
+  Adam  5500/15000 | Total 3.712e-04 | PDE 2.008e-05 | Data 1.704e-04 | v0 0.00e+00 | c +0.9689 | 231s, 남은 약 6.6분
+  Adam  6000/15000 | Total 3.406e-04 | PDE 1.791e-05 | Data 1.615e-04 | v0 0.00e+00 | c +0.9562 | 252s, 남은 약 6.3분
+  Adam  6500/15000 | Total 3.143e-04 | PDE 1.579e-05 | Data 1.563e-04 | v0 0.00e+00 | c +0.9477 | 273s, 남은 약 6.0분
+  Adam  7000/15000 | Total 2.878e-04 | PDE 1.439e-05 | Data 1.440e-04 | v0 0.00e+00 | c +0.9404 | 294s, 남은 약 5.6분
+  Adam  7500/15000 | Total 2.707e-04 | PDE 1.306e-05 | Data 1.402e-04 | v0 0.00e+00 | c +0.9334 | 315s, 남은 약 5.3분
+  Adam  8000/15000 | Total 2.505e-04 | PDE 1.165e-05 | Data 1.339e-04 | v0 0.00e+00 | c +0.9291 | 336s, 남은 약 4.9분
+  Adam  8500/15000 | Total 2.380e-04 | PDE 1.093e-05 | Data 1.286e-04 | v0 0.00e+00 | c +0.9247 | 358s, 남은 약 4.6분
+  Adam  9000/15000 | Total 2.265e-04 | PDE 9.941e-06 | Data 1.271e-04 | v0 0.00e+00 | c +0.9216 | 379s, 남은 약 4.2분
+  Adam  9500/15000 | Total 2.217e-04 | PDE 9.667e-06 | Data 1.251e-04 | v0 0.00e+00 | c +0.9180 | 400s, 남은 약 3.9분
+  Adam 10000/15000 | Total 2.155e-04 | PDE 9.278e-06 | Data 1.227e-04 | v0 0.00e+00 | c +0.9157 | 421s, 남은 약 3.5분
+  Adam 10500/15000 | Total 2.011e-04 | PDE 8.311e-06 | Data 1.180e-04 | v0 0.00e+00 | c +0.9133 | 441s, 남은 약 3.2분
+  Adam 11000/15000 | Total 1.982e-04 | PDE 8.101e-06 | Data 1.172e-04 | v0 0.00e+00 | c +0.9124 | 462s, 남은 약 2.8분
+  Adam 11500/15000 | Total 1.943e-04 | PDE 7.857e-06 | Data 1.158e-04 | v0 0.00e+00 | c +0.9104 | 484s, 남은 약 2.5분
+  Adam 12000/15000 | Total 1.897e-04 | PDE 7.563e-06 | Data 1.140e-04 | v0 0.00e+00 | c +0.9091 | 505s, 남은 약 2.1분
+  Adam 12500/15000 | Total 1.839e-04 | PDE 7.007e-06 | Data 1.138e-04 | v0 0.00e+00 | c +0.9075 | 526s, 남은 약 1.8분
+  Adam 13000/15000 | Total 1.804e-04 | PDE 6.859e-06 | Data 1.118e-04 | v0 0.00e+00 | c +0.9064 | 547s, 남은 약 1.4분
+  Adam 13500/15000 | Total 1.785e-04 | PDE 6.643e-06 | Data 1.121e-04 | v0 0.00e+00 | c +0.9054 | 568s, 남은 약 1.1분
+  Adam 14000/15000 | Total 1.735e-04 | PDE 6.392e-06 | Data 1.096e-04 | v0 0.00e+00 | c +0.9043 | 588s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.698e-04 | PDE 5.950e-06 | Data 1.103e-04 | v0 0.00e+00 | c +0.9033 | 606s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.706e-04 | PDE 6.139e-06 | Data 1.092e-04 | v0 0.00e+00 | c +0.9033 | 625s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.290e-04 | Data 9.637e-05 | c +0.9033 | 17.7s
+  L-BFGS 10/20 | Total 1.164e-04 | Data 9.180e-05 | c +0.9033 | 36.0s
+  L-BFGS 15/20 | Total 1.090e-04 | Data 8.948e-05 | c +0.9033 | 56.8s
+  L-BFGS 20/20 | Total 1.037e-04 | Data 8.795e-05 | c +0.9033 | 77.8s
+  -> c_raw +0.9033 (E_c 12.91%) | 파동장 0.779 | 초기 변위 0.741 | E_v 0.492 | 센서 손실/잡음 분산 0.88 | ok  | 학습 703s
+
+[31/73] 누적 379.2분, 남은 약 514분
+
+===== S5-uniform  | uniform12_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 12개 (uniform12_L5) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.808e-02 | PDE 2.456e-03 | Data 1.352e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 4.202e-03 | PDE 1.670e-04 | Data 2.531e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.7분
+  Adam  1000/15000 | Total 3.456e-03 | PDE 1.534e-04 | Data 1.921e-03 | v0 0.00e+00 | c +1.3000 | 40s, 남은 약 9.3분
+  Adam  1500/15000 | Total 3.227e-03 | PDE 1.526e-04 | Data 1.701e-03 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.1분
+  Adam  2000/15000 | Total 3.061e-03 | PDE 1.424e-04 | Data 1.637e-03 | v0 0.00e+00 | c +1.2952 | 81s, 남은 약 8.8분
+  Adam  2500/15000 | Total 1.130e-03 | PDE 6.754e-05 | Data 4.544e-04 | v0 0.00e+00 | c +0.8958 | 102s, 남은 약 8.5분
+  Adam  3000/15000 | Total 7.171e-04 | PDE 4.219e-05 | Data 2.951e-04 | v0 0.00e+00 | c +0.8289 | 122s, 남은 약 8.1분
+  Adam  3500/15000 | Total 5.368e-04 | PDE 3.041e-05 | Data 2.328e-04 | v0 0.00e+00 | c +0.8080 | 143s, 남은 약 7.8분
+  Adam  4000/15000 | Total 3.958e-04 | PDE 2.234e-05 | Data 1.724e-04 | v0 0.00e+00 | c +0.8013 | 164s, 남은 약 7.5분
+  Adam  4500/15000 | Total 3.330e-04 | PDE 1.855e-05 | Data 1.475e-04 | v0 0.00e+00 | c +0.7985 | 184s, 남은 약 7.2분
+  Adam  5000/15000 | Total 4.660e-04 | PDE 1.570e-05 | Data 3.089e-04 | v0 0.00e+00 | c +0.7961 | 204s, 남은 약 6.8분
+  Adam  5500/15000 | Total 2.681e-04 | PDE 1.329e-05 | Data 1.353e-04 | v0 0.00e+00 | c +0.7953 | 225s, 남은 약 6.5분
+  Adam  6000/15000 | Total 2.407e-04 | PDE 1.200e-05 | Data 1.207e-04 | v0 0.00e+00 | c +0.7946 | 246s, 남은 약 6.1분
+  Adam  6500/15000 | Total 2.239e-04 | PDE 1.075e-05 | Data 1.164e-04 | v0 0.00e+00 | c +0.7940 | 266s, 남은 약 5.8분
+  Adam  7000/15000 | Total 2.173e-04 | PDE 9.801e-06 | Data 1.193e-04 | v0 0.00e+00 | c +0.7933 | 287s, 남은 약 5.5분
+  Adam  7500/15000 | Total 2.759e-04 | PDE 9.559e-06 | Data 1.803e-04 | v0 0.00e+00 | c +0.7928 | 308s, 남은 약 5.1분
+  Adam  8000/15000 | Total 1.993e-04 | PDE 8.941e-06 | Data 1.099e-04 | v0 0.00e+00 | c +0.7925 | 329s, 남은 약 4.8분
+  Adam  8500/15000 | Total 1.915e-04 | PDE 8.103e-06 | Data 1.104e-04 | v0 0.00e+00 | c +0.7928 | 349s, 남은 약 4.5분
+  Adam  9000/15000 | Total 1.811e-04 | PDE 7.669e-06 | Data 1.044e-04 | v0 0.00e+00 | c +0.7923 | 369s, 남은 약 4.1분
+  Adam  9500/15000 | Total 1.782e-04 | PDE 7.112e-06 | Data 1.071e-04 | v0 0.00e+00 | c +0.7923 | 390s, 남은 약 3.8분
+  Adam 10000/15000 | Total 1.741e-04 | PDE 7.056e-06 | Data 1.035e-04 | v0 0.00e+00 | c +0.7926 | 411s, 남은 약 3.4분
+  Adam 10500/15000 | Total 1.752e-04 | PDE 6.517e-06 | Data 1.100e-04 | v0 0.00e+00 | c +0.7925 | 431s, 남은 약 3.1분
+  Adam 11000/15000 | Total 1.731e-04 | PDE 6.377e-06 | Data 1.094e-04 | v0 0.00e+00 | c +0.7925 | 452s, 남은 약 2.7분
+  Adam 11500/15000 | Total 1.662e-04 | PDE 6.294e-06 | Data 1.033e-04 | v0 0.00e+00 | c +0.7924 | 472s, 남은 약 2.4분
+  Adam 12000/15000 | Total 1.584e-04 | PDE 5.721e-06 | Data 1.012e-04 | v0 0.00e+00 | c +0.7923 | 493s, 남은 약 2.1분
+  Adam 12500/15000 | Total 1.586e-04 | PDE 5.946e-06 | Data 9.916e-05 | v0 0.00e+00 | c +0.7924 | 514s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.546e-04 | PDE 5.555e-06 | Data 9.907e-05 | v0 0.00e+00 | c +0.7928 | 534s, 남은 약 1.4분
+  Adam 13500/15000 | Total 1.550e-04 | PDE 5.669e-06 | Data 9.835e-05 | v0 0.00e+00 | c +0.7930 | 555s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.516e-04 | PDE 5.315e-06 | Data 9.841e-05 | v0 0.00e+00 | c +0.7927 | 575s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.500e-04 | PDE 5.232e-06 | Data 9.763e-05 | v0 0.00e+00 | c +0.7929 | 595s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.495e-04 | PDE 5.172e-06 | Data 9.780e-05 | v0 0.00e+00 | c +0.7928 | 616s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.161e-04 | Data 8.867e-05 | c +0.7928 | 20.4s
+  L-BFGS 10/20 | Total 1.063e-04 | Data 8.574e-05 | c +0.7928 | 40.3s
+  L-BFGS 15/20 | Total 1.002e-04 | Data 8.409e-05 | c +0.7928 | 58.3s
+  L-BFGS 20/20 | Total 9.607e-05 | Data 8.289e-05 | c +0.7928 | 76.6s
+  -> c_raw +0.7928 (E_c 0.91%) | 파동장 0.499 | 초기 변위 0.447 | E_v 0.289 | 센서 손실/잡음 분산 0.83 | ok  | 학습 693s
+
+[32/73] 누적 390.8분, 남은 약 501분
+
+===== S5-clustered  | clustered12_L5_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 12개 (clustered12_L5) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.574e-02 | PDE 2.456e-03 | Data 2.114e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 3.259e-03 | PDE 1.280e-04 | Data 1.921e-03 | v0 1.62e-02 | c +1.3000 | 21s, 남은 약 10.0분
+  Adam  1000/15000 | Total 2.752e-03 | PDE 9.874e-05 | Data 1.690e-03 | v0 2.06e-02 | c +1.3000 | 41s, 남은 약 9.7분
+  Adam  1500/15000 | Total 2.497e-03 | PDE 8.987e-05 | Data 1.508e-03 | v0 2.50e-02 | c +1.3000 | 64s, 남은 약 9.5분
+  Adam  2000/15000 | Total 2.464e-03 | PDE 8.626e-05 | Data 1.515e-03 | v0 2.39e-02 | c +1.2952 | 87s, 남은 약 9.4분
+  Adam  2500/15000 | Total 1.175e-03 | PDE 7.591e-05 | Data 3.830e-04 | v0 9.23e-03 | c +0.8241 | 110s, 남은 약 9.2분
+  Adam  3000/15000 | Total 7.404e-04 | PDE 5.022e-05 | Data 2.099e-04 | v0 7.88e-03 | c +0.7549 | 133s, 남은 약 8.9분
+  Adam  3500/15000 | Total 6.199e-04 | PDE 4.170e-05 | Data 1.779e-04 | v0 6.92e-03 | c +0.7478 | 157s, 남은 약 8.6분
+  Adam  4000/15000 | Total 5.470e-04 | PDE 3.558e-05 | Data 1.699e-04 | v0 5.93e-03 | c +0.7488 | 180s, 남은 약 8.2분
+  Adam  4500/15000 | Total 5.049e-04 | PDE 3.266e-05 | Data 1.585e-04 | v0 5.49e-03 | c +0.7496 | 202s, 남은 약 7.9분
+  Adam  5000/15000 | Total 4.970e-04 | PDE 3.072e-05 | Data 1.699e-04 | v0 5.55e-03 | c +0.7490 | 225s, 남은 약 7.5분
+  Adam  5500/15000 | Total 4.490e-04 | PDE 2.851e-05 | Data 1.433e-04 | v0 5.71e-03 | c +0.7503 | 248s, 남은 약 7.1분
+  Adam  6000/15000 | Total 4.483e-04 | PDE 2.929e-05 | Data 1.358e-04 | v0 5.42e-03 | c +0.7517 | 271s, 남은 약 6.8분
+  Adam  6500/15000 | Total 4.198e-04 | PDE 2.620e-05 | Data 1.395e-04 | v0 5.08e-03 | c +0.7514 | 295s, 남은 약 6.4분
+  Adam  7000/15000 | Total 4.048e-04 | PDE 2.399e-05 | Data 1.487e-04 | v0 4.49e-03 | c +0.7534 | 318s, 남은 약 6.1분
+  Adam  7500/15000 | Total 4.107e-04 | PDE 2.402e-05 | Data 1.527e-04 | v0 4.96e-03 | c +0.7534 | 341s, 남은 약 5.7분
+  Adam  8000/15000 | Total 3.838e-04 | PDE 2.319e-05 | Data 1.327e-04 | v0 5.31e-03 | c +0.7554 | 365s, 남은 약 5.3분
+  Adam  8500/15000 | Total 3.648e-04 | PDE 2.235e-05 | Data 1.258e-04 | v0 4.29e-03 | c +0.7540 | 388s, 남은 약 4.9분
+  Adam  9000/15000 | Total 3.557e-04 | PDE 2.122e-05 | Data 1.281e-04 | v0 4.29e-03 | c +0.7545 | 412s, 남은 약 4.6분
+  Adam  9500/15000 | Total 3.611e-04 | PDE 2.101e-05 | Data 1.362e-04 | v0 4.11e-03 | c +0.7561 | 435s, 남은 약 4.2분
+  Adam 10000/15000 | Total 3.398e-04 | PDE 2.052e-05 | Data 1.203e-04 | v0 3.98e-03 | c +0.7552 | 458s, 남은 약 3.8분
+  Adam 10500/15000 | Total 3.253e-04 | PDE 1.913e-05 | Data 1.208e-04 | v0 3.65e-03 | c +0.7562 | 481s, 남은 약 3.4분
+  Adam 11000/15000 | Total 3.155e-04 | PDE 1.845e-05 | Data 1.176e-04 | v0 3.73e-03 | c +0.7565 | 504s, 남은 약 3.1분
+  Adam 11500/15000 | Total 3.178e-04 | PDE 1.853e-05 | Data 1.195e-04 | v0 3.62e-03 | c +0.7573 | 528s, 남은 약 2.7분
+  Adam 12000/15000 | Total 3.035e-04 | PDE 1.733e-05 | Data 1.167e-04 | v0 3.76e-03 | c +0.7572 | 551s, 남은 약 2.3분
+  Adam 12500/15000 | Total 3.127e-04 | PDE 1.754e-05 | Data 1.239e-04 | v0 3.73e-03 | c +0.7577 | 574s, 남은 약 1.9분
+  Adam 13000/15000 | Total 2.973e-04 | PDE 1.648e-05 | Data 1.200e-04 | v0 3.46e-03 | c +0.7578 | 596s, 남은 약 1.5분
+  Adam 13500/15000 | Total 2.895e-04 | PDE 1.616e-05 | Data 1.163e-04 | v0 3.23e-03 | c +0.7580 | 619s, 남은 약 1.1분
+  Adam 14000/15000 | Total 2.898e-04 | PDE 1.628e-05 | Data 1.166e-04 | v0 2.88e-03 | c +0.7583 | 643s, 남은 약 0.8분
+  Adam 14500/15000 | Total 2.809e-04 | PDE 1.584e-05 | Data 1.119e-04 | v0 2.93e-03 | c +0.7590 | 666s, 남은 약 0.4분
+  Adam 14999/15000 | Total 2.765e-04 | PDE 1.523e-05 | Data 1.124e-04 | v0 3.27e-03 | c +0.7590 | 689s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.572e-04 | Data 9.348e-05 | c +0.7590 | 21.2s
+  L-BFGS 10/20 | Total 1.271e-04 | Data 8.860e-05 | c +0.7590 | 42.9s
+  L-BFGS 15/20 | Total 1.128e-04 | Data 8.622e-05 | c +0.7590 | 63.7s
+  L-BFGS 20/20 | Total 1.047e-04 | Data 8.474e-05 | c +0.7590 | 83.1s
+  -> c_raw +0.7590 (E_c 5.13%) | 파동장 0.642 | 초기 변위 0.624 | E_v 0.009 | 센서 손실/잡음 분산 0.85 | ok  | 학습 772s
+
+[33/73] 누적 403.8분, 남은 약 489분
+
+===== S5-boundary  | boundary12_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 12개 (boundary12_L5) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.809e-02 | PDE 2.456e-03 | Data 1.354e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 5.081e-03 | PDE 2.391e-04 | Data 2.691e-03 | v0 0.00e+00 | c +1.3000 | 18s, 남은 약 8.9분
+  Adam  1000/15000 | Total 3.779e-03 | PDE 1.774e-04 | Data 2.005e-03 | v0 0.00e+00 | c +1.3000 | 37s, 남은 약 8.6분
+  Adam  1500/15000 | Total 3.507e-03 | PDE 1.603e-04 | Data 1.904e-03 | v0 0.00e+00 | c +1.3000 | 56s, 남은 약 8.4분
+  Adam  2000/15000 | Total 3.415e-03 | PDE 1.573e-04 | Data 1.842e-03 | v0 0.00e+00 | c +1.2952 | 77s, 남은 약 8.3분
+  Adam  2500/15000 | Total 1.064e-03 | PDE 6.070e-05 | Data 4.575e-04 | v0 0.00e+00 | c +1.0063 | 98s, 남은 약 8.2분
+  Adam  3000/15000 | Total 6.911e-04 | PDE 3.796e-05 | Data 3.114e-04 | v0 0.00e+00 | c +0.9493 | 119s, 남은 약 7.9분
+  Adam  3500/15000 | Total 5.219e-04 | PDE 2.761e-05 | Data 2.458e-04 | v0 0.00e+00 | c +0.9209 | 140s, 남은 약 7.7분
+  Adam  4000/15000 | Total 4.313e-04 | PDE 2.188e-05 | Data 2.124e-04 | v0 0.00e+00 | c +0.9026 | 161s, 남은 약 7.4분
+  Adam  4500/15000 | Total 3.713e-04 | PDE 1.899e-05 | Data 1.813e-04 | v0 0.00e+00 | c +0.8890 | 182s, 남은 약 7.1분
+  Adam  5000/15000 | Total 3.222e-04 | PDE 1.555e-05 | Data 1.667e-04 | v0 0.00e+00 | c +0.8804 | 203s, 남은 약 6.8분
+  Adam  5500/15000 | Total 2.833e-04 | PDE 1.369e-05 | Data 1.463e-04 | v0 0.00e+00 | c +0.8739 | 224s, 남은 약 6.4분
+  Adam  6000/15000 | Total 2.566e-04 | PDE 1.219e-05 | Data 1.347e-04 | v0 0.00e+00 | c +0.8690 | 246s, 남은 약 6.1분
+  Adam  6500/15000 | Total 2.383e-04 | PDE 1.109e-05 | Data 1.274e-04 | v0 0.00e+00 | c +0.8656 | 266s, 남은 약 5.8분
+  Adam  7000/15000 | Total 2.204e-04 | PDE 9.702e-06 | Data 1.233e-04 | v0 0.00e+00 | c +0.8623 | 286s, 남은 약 5.5분
+  Adam  7500/15000 | Total 2.058e-04 | PDE 8.665e-06 | Data 1.191e-04 | v0 0.00e+00 | c +0.8597 | 307s, 남은 약 5.1분
+  Adam  8000/15000 | Total 2.009e-04 | PDE 8.346e-06 | Data 1.174e-04 | v0 0.00e+00 | c +0.8577 | 328s, 남은 약 4.8분
+  Adam  8500/15000 | Total 1.921e-04 | PDE 7.853e-06 | Data 1.136e-04 | v0 0.00e+00 | c +0.8560 | 349s, 남은 약 4.4분
+  Adam  9000/15000 | Total 1.847e-04 | PDE 7.444e-06 | Data 1.103e-04 | v0 0.00e+00 | c +0.8549 | 370s, 남은 약 4.1분
+  Adam  9500/15000 | Total 1.804e-04 | PDE 7.106e-06 | Data 1.093e-04 | v0 0.00e+00 | c +0.8536 | 390s, 남은 약 3.8분
+  Adam 10000/15000 | Total 1.781e-04 | PDE 7.123e-06 | Data 1.069e-04 | v0 0.00e+00 | c +0.8524 | 410s, 남은 약 3.4분
+  Adam 10500/15000 | Total 1.730e-04 | PDE 6.641e-06 | Data 1.065e-04 | v0 0.00e+00 | c +0.8515 | 431s, 남은 약 3.1분
+  Adam 11000/15000 | Total 1.650e-04 | PDE 6.028e-06 | Data 1.048e-04 | v0 0.00e+00 | c +0.8510 | 452s, 남은 약 2.7분
+  Adam 11500/15000 | Total 1.638e-04 | PDE 5.944e-06 | Data 1.043e-04 | v0 0.00e+00 | c +0.8501 | 473s, 남은 약 2.4분
+  Adam 12000/15000 | Total 1.643e-04 | PDE 5.994e-06 | Data 1.043e-04 | v0 0.00e+00 | c +0.8491 | 495s, 남은 약 2.1분
+  Adam 12500/15000 | Total 1.575e-04 | PDE 5.517e-06 | Data 1.024e-04 | v0 0.00e+00 | c +0.8487 | 516s, 남은 약 1.7분
+  Adam 13000/15000 | Total 1.561e-04 | PDE 5.389e-06 | Data 1.022e-04 | v0 0.00e+00 | c +0.8481 | 536s, 남은 약 1.4분
+  Adam 13500/15000 | Total 1.566e-04 | PDE 5.415e-06 | Data 1.025e-04 | v0 0.00e+00 | c +0.8477 | 558s, 남은 약 1.0분
+  Adam 14000/15000 | Total 1.522e-04 | PDE 5.150e-06 | Data 1.007e-04 | v0 0.00e+00 | c +0.8471 | 578s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.528e-04 | PDE 5.179e-06 | Data 1.011e-04 | v0 0.00e+00 | c +0.8466 | 599s, 남은 약 0.3분
+  Adam 14999/15000 | Total 1.500e-04 | PDE 4.949e-06 | Data 1.005e-04 | v0 0.00e+00 | c +0.8466 | 620s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.168e-04 | Data 8.928e-05 | c +0.8466 | 20.8s
+  L-BFGS 10/20 | Total 1.068e-04 | Data 8.520e-05 | c +0.8466 | 42.6s
+  L-BFGS 15/20 | Total 1.004e-04 | Data 8.308e-05 | c +0.8466 | 63.2s
+  L-BFGS 20/20 | Total 9.644e-05 | Data 8.209e-05 | c +0.8466 | 81.3s
+  -> c_raw +0.8466 (E_c 5.82%) | 파동장 0.432 | 초기 변위 0.386 | E_v 0.414 | 센서 손실/잡음 분산 0.82 | ok  | 학습 702s
+
+[34/73] 누적 415.6분, 남은 약 477분
+
+===== S5-uniform  | uniform24_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 24개 (uniform24_L5) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.978e-02 | PDE 2.456e-03 | Data 1.522e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 7.080e-03 | PDE 1.535e-04 | Data 5.545e-03 | v0 0.00e+00 | c +1.3000 | 18s, 남은 약 8.9분
+  Adam  1000/15000 | Total 6.429e-03 | PDE 1.600e-04 | Data 4.829e-03 | v0 0.00e+00 | c +1.3000 | 36s, 남은 약 8.5분
+  Adam  1500/15000 | Total 6.248e-03 | PDE 1.662e-04 | Data 4.586e-03 | v0 0.00e+00 | c +1.3000 | 55s, 남은 약 8.2분
+  Adam  2000/15000 | Total 6.105e-03 | PDE 1.629e-04 | Data 4.476e-03 | v0 0.00e+00 | c +1.2952 | 75s, 남은 약 8.1분
+  Adam  2500/15000 | Total 1.280e-03 | PDE 6.874e-05 | Data 5.929e-04 | v0 0.00e+00 | c +0.7564 | 95s, 남은 약 7.9분
+  Adam  3000/15000 | Total 8.074e-04 | PDE 4.432e-05 | Data 3.642e-04 | v0 0.00e+00 | c +0.7628 | 116s, 남은 약 7.7분
+  Adam  3500/15000 | Total 6.105e-04 | PDE 3.361e-05 | Data 2.744e-04 | v0 0.00e+00 | c +0.7687 | 136s, 남은 약 7.5분
+  Adam  4000/15000 | Total 5.911e-04 | PDE 2.975e-05 | Data 2.936e-04 | v0 0.00e+00 | c +0.7725 | 157s, 남은 약 7.2분
+  Adam  4500/15000 | Total 4.696e-04 | PDE 2.532e-05 | Data 2.164e-04 | v0 0.00e+00 | c +0.7750 | 176s, 남은 약 6.9분
+  Adam  5000/15000 | Total 4.310e-04 | PDE 2.381e-05 | Data 1.929e-04 | v0 0.00e+00 | c +0.7765 | 197s, 남은 약 6.6분
+  Adam  5500/15000 | Total 3.941e-04 | PDE 2.103e-05 | Data 1.838e-04 | v0 0.00e+00 | c +0.7785 | 217s, 남은 약 6.2분
+  Adam  6000/15000 | Total 3.616e-04 | PDE 1.924e-05 | Data 1.692e-04 | v0 0.00e+00 | c +0.7796 | 237s, 남은 약 5.9분
+  Adam  6500/15000 | Total 3.550e-04 | PDE 1.868e-05 | Data 1.681e-04 | v0 0.00e+00 | c +0.7805 | 258s, 남은 약 5.6분
+  Adam  7000/15000 | Total 3.998e-04 | PDE 1.743e-05 | Data 2.256e-04 | v0 0.00e+00 | c +0.7818 | 278s, 남은 약 5.3분
+  Adam  7500/15000 | Total 3.174e-04 | PDE 1.645e-05 | Data 1.529e-04 | v0 0.00e+00 | c +0.7829 | 299s, 남은 약 5.0분
+  Adam  8000/15000 | Total 3.048e-04 | PDE 1.529e-05 | Data 1.519e-04 | v0 0.00e+00 | c +0.7837 | 319s, 남은 약 4.7분
+  Adam  8500/15000 | Total 3.127e-04 | PDE 1.552e-05 | Data 1.576e-04 | v0 0.00e+00 | c +0.7839 | 340s, 남은 약 4.3분
+  Adam  9000/15000 | Total 2.882e-04 | PDE 1.457e-05 | Data 1.425e-04 | v0 0.00e+00 | c +0.7847 | 360s, 남은 약 4.0분
+  Adam  9500/15000 | Total 2.800e-04 | PDE 1.421e-05 | Data 1.380e-04 | v0 0.00e+00 | c +0.7851 | 381s, 남은 약 3.7분
+  Adam 10000/15000 | Total 2.832e-04 | PDE 1.329e-05 | Data 1.503e-04 | v0 0.00e+00 | c +0.7857 | 401s, 남은 약 3.3분
+  Adam 10500/15000 | Total 2.644e-04 | PDE 1.287e-05 | Data 1.357e-04 | v0 0.00e+00 | c +0.7860 | 422s, 남은 약 3.0분
+  Adam 11000/15000 | Total 2.584e-04 | PDE 1.231e-05 | Data 1.352e-04 | v0 0.00e+00 | c +0.7861 | 443s, 남은 약 2.7분
+  Adam 11500/15000 | Total 2.535e-04 | PDE 1.164e-05 | Data 1.370e-04 | v0 0.00e+00 | c +0.7867 | 463s, 남은 약 2.3분
+  Adam 12000/15000 | Total 2.466e-04 | PDE 1.155e-05 | Data 1.311e-04 | v0 0.00e+00 | c +0.7869 | 484s, 남은 약 2.0분
+  Adam 12500/15000 | Total 2.468e-04 | PDE 1.169e-05 | Data 1.299e-04 | v0 0.00e+00 | c +0.7876 | 504s, 남은 약 1.7분
+  Adam 13000/15000 | Total 2.406e-04 | PDE 1.109e-05 | Data 1.297e-04 | v0 0.00e+00 | c +0.7873 | 525s, 남은 약 1.3분
+  Adam 13500/15000 | Total 2.411e-04 | PDE 1.132e-05 | Data 1.279e-04 | v0 0.00e+00 | c +0.7877 | 545s, 남은 약 1.0분
+  Adam 14000/15000 | Total 2.346e-04 | PDE 1.069e-05 | Data 1.277e-04 | v0 0.00e+00 | c +0.7879 | 565s, 남은 약 0.7분
+  Adam 14500/15000 | Total 2.306e-04 | PDE 1.058e-05 | Data 1.248e-04 | v0 0.00e+00 | c +0.7885 | 586s, 남은 약 0.3분
+  Adam 14999/15000 | Total 2.263e-04 | PDE 1.017e-05 | Data 1.246e-04 | v0 0.00e+00 | c +0.7887 | 606s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.598e-04 | Data 1.025e-04 | c +0.7887 | 20.2s
+  L-BFGS 10/20 | Total 1.392e-04 | Data 9.475e-05 | c +0.7887 | 41.6s
+  L-BFGS 15/20 | Total 1.257e-04 | Data 9.073e-05 | c +0.7887 | 62.3s
+  L-BFGS 20/20 | Total 1.170e-04 | Data 8.832e-05 | c +0.7887 | 83.0s
+  -> c_raw +0.7887 (E_c 1.41%) | 파동장 0.221 | 초기 변위 0.183 | E_v 0.225 | 센서 손실/잡음 분산 0.88 | ok  | 학습 689s
+
+[35/73] 누적 427.3분, 남은 약 464분
+
+===== S5-clustered  | clustered24_L5_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 24개 (clustered24_L5) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.540e-02 | PDE 2.456e-03 | Data 2.079e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 3.853e-03 | PDE 1.592e-04 | Data 2.168e-03 | v0 2.56e-02 | c +1.3000 | 23s, 남은 약 11.1분
+  Adam  1000/15000 | Total 3.287e-03 | PDE 1.374e-04 | Data 1.814e-03 | v0 2.74e-02 | c +1.3000 | 46s, 남은 약 10.8분
+  Adam  1500/15000 | Total 2.840e-03 | PDE 1.126e-04 | Data 1.636e-03 | v0 2.17e-02 | c +1.3000 | 69s, 남은 약 10.4분
+  Adam  2000/15000 | Total 2.663e-03 | PDE 1.015e-04 | Data 1.577e-03 | v0 1.97e-02 | c +1.2952 | 90s, 남은 약 9.7분
+  Adam  2500/15000 | Total 1.945e-03 | PDE 9.196e-05 | Data 9.557e-04 | v0 1.95e-02 | c +1.1228 | 111s, 남은 약 9.2분
+  Adam  3000/15000 | Total 1.690e-03 | PDE 8.614e-05 | Data 7.619e-04 | v0 1.86e-02 | c +1.0688 | 132s, 남은 약 8.8분
+  Adam  3500/15000 | Total 1.438e-03 | PDE 7.500e-05 | Data 6.208e-04 | v0 1.86e-02 | c +1.0290 | 153s, 남은 약 8.4분
+  Adam  4000/15000 | Total 1.230e-03 | PDE 6.562e-05 | Data 5.142e-04 | v0 1.65e-02 | c +0.9967 | 176s, 남은 약 8.1분
+  Adam  4500/15000 | Total 1.131e-03 | PDE 6.469e-05 | Data 4.353e-04 | v0 1.35e-02 | c +0.9763 | 200s, 남은 약 7.8분
+  Adam  5000/15000 | Total 1.013e-03 | PDE 5.642e-05 | Data 3.988e-04 | v0 1.38e-02 | c +0.9618 | 224s, 남은 약 7.5분
+  Adam  5500/15000 | Total 9.070e-04 | PDE 4.966e-05 | Data 3.631e-04 | v0 1.31e-02 | c +0.9514 | 248s, 남은 약 7.1분
+  Adam  6000/15000 | Total 8.345e-04 | PDE 4.656e-05 | Data 3.283e-04 | v0 1.13e-02 | c +0.9410 | 271s, 남은 약 6.8분
+  Adam  6500/15000 | Total 7.751e-04 | PDE 4.359e-05 | Data 3.027e-04 | v0 1.01e-02 | c +0.9369 | 294s, 남은 약 6.4분
+  Adam  7000/15000 | Total 7.355e-04 | PDE 4.043e-05 | Data 2.949e-04 | v0 1.01e-02 | c +0.9307 | 317s, 남은 약 6.0분
+  Adam  7500/15000 | Total 7.652e-04 | PDE 3.837e-05 | Data 3.426e-04 | v0 1.08e-02 | c +0.9262 | 340s, 남은 약 5.7분
+  Adam  8000/15000 | Total 6.731e-04 | PDE 3.636e-05 | Data 2.762e-04 | v0 9.24e-03 | c +0.9231 | 363s, 남은 약 5.3분
+  Adam  8500/15000 | Total 6.560e-04 | PDE 3.577e-05 | Data 2.711e-04 | v0 7.55e-03 | c +0.9202 | 387s, 남은 약 4.9분
+  Adam  9000/15000 | Total 6.164e-04 | PDE 3.322e-05 | Data 2.531e-04 | v0 8.64e-03 | c +0.9185 | 410s, 남은 약 4.6분
+  Adam  9500/15000 | Total 6.310e-04 | PDE 3.213e-05 | Data 2.838e-04 | v0 7.18e-03 | c +0.9165 | 433s, 남은 약 4.2분
+  Adam 10000/15000 | Total 5.735e-04 | PDE 3.068e-05 | Data 2.366e-04 | v0 8.37e-03 | c +0.9125 | 456s, 남은 약 3.8분
+  Adam 10500/15000 | Total 5.683e-04 | PDE 3.085e-05 | Data 2.338e-04 | v0 7.23e-03 | c +0.9116 | 480s, 남은 약 3.4분
+  Adam 11000/15000 | Total 5.380e-04 | PDE 2.838e-05 | Data 2.293e-04 | v0 6.91e-03 | c +0.9095 | 503s, 남은 약 3.0분
+  Adam 11500/15000 | Total 5.404e-04 | PDE 2.931e-05 | Data 2.238e-04 | v0 6.55e-03 | c +0.9086 | 526s, 남은 약 2.7분
+  Adam 12000/15000 | Total 5.285e-04 | PDE 2.822e-05 | Data 2.230e-04 | v0 6.45e-03 | c +0.9069 | 549s, 남은 약 2.3분
+  Adam 12500/15000 | Total 5.160e-04 | PDE 2.700e-05 | Data 2.243e-04 | v0 6.02e-03 | c +0.9056 | 572s, 남은 약 1.9분
+  Adam 13000/15000 | Total 5.009e-04 | PDE 2.560e-05 | Data 2.219e-04 | v0 6.39e-03 | c +0.9036 | 596s, 남은 약 1.5분
+  Adam 13500/15000 | Total 5.077e-04 | PDE 2.686e-05 | Data 2.179e-04 | v0 5.87e-03 | c +0.9024 | 620s, 남은 약 1.1분
+  Adam 14000/15000 | Total 4.823e-04 | PDE 2.530e-05 | Data 2.082e-04 | v0 5.85e-03 | c +0.9017 | 643s, 남은 약 0.8분
+  Adam 14500/15000 | Total 4.785e-04 | PDE 2.540e-05 | Data 2.048e-04 | v0 5.47e-03 | c +0.9006 | 666s, 남은 약 0.4분
+  Adam 14999/15000 | Total 4.746e-04 | PDE 2.438e-05 | Data 2.101e-04 | v0 5.78e-03 | c +0.9002 | 690s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 2.775e-04 | Data 1.435e-04 | c +0.9002 | 21.6s
+  L-BFGS 10/20 | Total 2.244e-04 | Data 1.297e-04 | c +0.9002 | 44.0s
+  L-BFGS 15/20 | Total 1.937e-04 | Data 1.211e-04 | c +0.9002 | 66.1s
+  L-BFGS 20/20 | Total 1.718e-04 | Data 1.147e-04 | c +0.9002 | 88.2s
+  -> c_raw +0.9002 (E_c 12.52%) | 파동장 0.901 | 초기 변위 0.793 | E_v 0.014 | 센서 손실/잡음 분산 1.15 | ok c_not_settled | 학습 778s
+
+[36/73] 누적 440.3분, 남은 약 453분
+
+===== S5-boundary  | boundary24_L5_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 24개 (boundary24_L5) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.795e-02 | PDE 2.456e-03 | Data 1.339e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 6.558e-03 | PDE 1.972e-04 | Data 4.586e-03 | v0 0.00e+00 | c +1.3000 | 20s, 남은 약 9.8분
+  Adam  1000/15000 | Total 5.496e-03 | PDE 1.531e-04 | Data 3.964e-03 | v0 0.00e+00 | c +1.3000 | 41s, 남은 약 9.5분
+  Adam  1500/15000 | Total 5.351e-03 | PDE 1.491e-04 | Data 3.860e-03 | v0 0.00e+00 | c +1.3000 | 61s, 남은 약 9.2분
+  Adam  2000/15000 | Total 5.265e-03 | PDE 1.450e-04 | Data 3.815e-03 | v0 0.00e+00 | c +1.2952 | 80s, 남은 약 8.7분
+  Adam  2500/15000 | Total 1.163e-03 | PDE 4.802e-05 | Data 6.830e-04 | v0 0.00e+00 | c +0.8401 | 99s, 남은 약 8.2분
+  Adam  3000/15000 | Total 6.403e-04 | PDE 2.643e-05 | Data 3.760e-04 | v0 0.00e+00 | c +0.8104 | 117s, 남은 약 7.8분
+  Adam  3500/15000 | Total 4.858e-04 | PDE 2.015e-05 | Data 2.843e-04 | v0 0.00e+00 | c +0.8025 | 136s, 남은 약 7.4분
+  Adam  4000/15000 | Total 4.572e-04 | PDE 1.774e-05 | Data 2.798e-04 | v0 0.00e+00 | c +0.7993 | 154s, 남은 약 7.1분
+  Adam  4500/15000 | Total 3.528e-04 | PDE 1.481e-05 | Data 2.047e-04 | v0 0.00e+00 | c +0.7975 | 175s, 남은 약 6.8분
+  Adam  5000/15000 | Total 3.244e-04 | PDE 1.344e-05 | Data 1.900e-04 | v0 0.00e+00 | c +0.7972 | 196s, 남은 약 6.5분
+  Adam  5500/15000 | Total 2.952e-04 | PDE 1.217e-05 | Data 1.735e-04 | v0 0.00e+00 | c +0.7969 | 218s, 남은 약 6.3분
+  Adam  6000/15000 | Total 2.773e-04 | PDE 1.108e-05 | Data 1.664e-04 | v0 0.00e+00 | c +0.7965 | 239s, 남은 약 6.0분
+  Adam  6500/15000 | Total 2.704e-04 | PDE 1.127e-05 | Data 1.577e-04 | v0 0.00e+00 | c +0.7962 | 262s, 남은 약 5.7분
+  Adam  7000/15000 | Total 2.666e-04 | PDE 1.010e-05 | Data 1.656e-04 | v0 0.00e+00 | c +0.7962 | 283s, 남은 약 5.4분
+  Adam  7500/15000 | Total 2.539e-04 | PDE 9.692e-06 | Data 1.570e-04 | v0 0.00e+00 | c +0.7959 | 305s, 남은 약 5.1분
+  Adam  8000/15000 | Total 2.386e-04 | PDE 9.112e-06 | Data 1.475e-04 | v0 0.00e+00 | c +0.7959 | 331s, 남은 약 4.8분
+  Adam  8500/15000 | Total 2.300e-04 | PDE 8.794e-06 | Data 1.420e-04 | v0 0.00e+00 | c +0.7956 | 352s, 남은 약 4.5분
+  Adam  9000/15000 | Total 2.256e-04 | PDE 8.657e-06 | Data 1.390e-04 | v0 0.00e+00 | c +0.7957 | 374s, 남은 약 4.1분
+  Adam  9500/15000 | Total 2.185e-04 | PDE 8.153e-06 | Data 1.370e-04 | v0 0.00e+00 | c +0.7964 | 396s, 남은 약 3.8분
+  Adam 10000/15000 | Total 2.143e-04 | PDE 7.854e-06 | Data 1.357e-04 | v0 0.00e+00 | c +0.7958 | 419s, 남은 약 3.5분
+  Adam 10500/15000 | Total 2.100e-04 | PDE 7.814e-06 | Data 1.319e-04 | v0 0.00e+00 | c +0.7962 | 442s, 남은 약 3.2분
+  Adam 11000/15000 | Total 2.071e-04 | PDE 7.253e-06 | Data 1.345e-04 | v0 0.00e+00 | c +0.7957 | 466s, 남은 약 2.8분
+  Adam 11500/15000 | Total 2.050e-04 | PDE 7.344e-06 | Data 1.316e-04 | v0 0.00e+00 | c +0.7957 | 490s, 남은 약 2.5분
+  Adam 12000/15000 | Total 2.060e-04 | PDE 7.056e-06 | Data 1.355e-04 | v0 0.00e+00 | c +0.7960 | 513s, 남은 약 2.1분
+  Adam 12500/15000 | Total 1.942e-04 | PDE 6.631e-06 | Data 1.279e-04 | v0 0.00e+00 | c +0.7964 | 536s, 남은 약 1.8분
+  Adam 13000/15000 | Total 1.932e-04 | PDE 6.681e-06 | Data 1.264e-04 | v0 0.00e+00 | c +0.7961 | 559s, 남은 약 1.4분
+  Adam 13500/15000 | Total 1.918e-04 | PDE 6.668e-06 | Data 1.251e-04 | v0 0.00e+00 | c +0.7963 | 583s, 남은 약 1.1분
+  Adam 14000/15000 | Total 1.883e-04 | PDE 6.203e-06 | Data 1.263e-04 | v0 0.00e+00 | c +0.7963 | 605s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.874e-04 | PDE 6.274e-06 | Data 1.247e-04 | v0 0.00e+00 | c +0.7964 | 627s, 남은 약 0.4분
+  Adam 14999/15000 | Total 1.848e-04 | PDE 6.160e-06 | Data 1.232e-04 | v0 0.00e+00 | c +0.7963 | 650s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.453e-04 | Data 1.091e-04 | c +0.7963 | 24.6s
+  L-BFGS 10/20 | Total 1.311e-04 | Data 1.029e-04 | c +0.7963 | 49.6s
+  L-BFGS 15/20 | Total 1.222e-04 | Data 9.912e-05 | c +0.7963 | 72.4s
+  L-BFGS 20/20 | Total 1.158e-04 | Data 9.663e-05 | c +0.7963 | 95.7s
+  -> c_raw +0.7963 (E_c 0.46%) | 파동장 0.173 | 초기 변위 0.148 | E_v 0.165 | 센서 손실/잡음 분산 0.97 | ok  | 학습 746s
+
+[37/73] 누적 452.9분, 남은 약 441분
+
+===== S5-uniform  | uniform8_L6_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 8개 (uniform8_L6) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.601e-02 | PDE 2.456e-03 | Data 2.145e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 5.571e-03 | PDE 3.240e-04 | Data 2.331e-03 | v0 0.00e+00 | c +1.3000 | 21s, 남은 약 10.3분
+  Adam  1000/15000 | Total 4.074e-03 | PDE 2.541e-04 | Data 1.533e-03 | v0 0.00e+00 | c +1.3000 | 42s, 남은 약 9.9분
+  Adam  1500/15000 | Total 3.448e-03 | PDE 2.197e-04 | Data 1.251e-03 | v0 0.00e+00 | c +1.3000 | 63s, 남은 약 9.5분
+  Adam  2000/15000 | Total 2.979e-03 | PDE 1.911e-04 | Data 1.067e-03 | v0 0.00e+00 | c +1.2952 | 83s, 남은 약 9.0분
+  Adam  2500/15000 | Total 2.218e-03 | PDE 1.526e-04 | Data 6.920e-04 | v0 0.00e+00 | c +1.1917 | 102s, 남은 약 8.5분
+  Adam  3000/15000 | Total 1.967e-03 | PDE 1.257e-04 | Data 7.105e-04 | v0 0.00e+00 | c +1.1656 | 121s, 남은 약 8.1분
+  Adam  3500/15000 | Total 1.767e-03 | PDE 1.166e-04 | Data 6.011e-04 | v0 0.00e+00 | c +1.1477 | 143s, 남은 약 7.8분
+  Adam  4000/15000 | Total 1.613e-03 | PDE 1.074e-04 | Data 5.395e-04 | v0 0.00e+00 | c +1.1370 | 164s, 남은 약 7.5분
+  Adam  4500/15000 | Total 1.464e-03 | PDE 9.476e-05 | Data 5.165e-04 | v0 0.00e+00 | c +1.1277 | 186s, 남은 약 7.2분
+  Adam  5000/15000 | Total 1.444e-03 | PDE 9.489e-05 | Data 4.953e-04 | v0 0.00e+00 | c +1.1210 | 208s, 남은 약 6.9분
+  Adam  5500/15000 | Total 1.319e-03 | PDE 8.699e-05 | Data 4.487e-04 | v0 0.00e+00 | c +1.1155 | 231s, 남은 약 6.6분
+  Adam  6000/15000 | Total 1.325e-03 | PDE 8.875e-05 | Data 4.377e-04 | v0 0.00e+00 | c +1.1104 | 252s, 남은 약 6.3분
+  Adam  6500/15000 | Total 1.257e-03 | PDE 8.308e-05 | Data 4.261e-04 | v0 0.00e+00 | c +1.1058 | 273s, 남은 약 5.9분
+  Adam  7000/15000 | Total 1.199e-03 | PDE 8.213e-05 | Data 3.780e-04 | v0 0.00e+00 | c +1.1042 | 296s, 남은 약 5.6분
+  Adam  7500/15000 | Total 1.185e-03 | PDE 8.132e-05 | Data 3.713e-04 | v0 0.00e+00 | c +1.0991 | 319s, 남은 약 5.3분
+  Adam  8000/15000 | Total 1.094e-03 | PDE 7.247e-05 | Data 3.690e-04 | v0 0.00e+00 | c +1.0963 | 341s, 남은 약 5.0분
+  Adam  8500/15000 | Total 1.077e-03 | PDE 7.065e-05 | Data 3.701e-04 | v0 0.00e+00 | c +1.0943 | 363s, 남은 약 4.6분
+  Adam  9000/15000 | Total 1.071e-03 | PDE 6.672e-05 | Data 4.038e-04 | v0 0.00e+00 | c +1.0918 | 383s, 남은 약 4.3분
+  Adam  9500/15000 | Total 1.071e-03 | PDE 6.957e-05 | Data 3.749e-04 | v0 0.00e+00 | c +1.0897 | 405s, 남은 약 3.9분
+  Adam 10000/15000 | Total 1.018e-03 | PDE 6.651e-05 | Data 3.527e-04 | v0 0.00e+00 | c +1.0877 | 427s, 남은 약 3.6분
+  Adam 10500/15000 | Total 9.513e-04 | PDE 6.199e-05 | Data 3.314e-04 | v0 0.00e+00 | c +1.0851 | 450s, 남은 약 3.2분
+  Adam 11000/15000 | Total 9.681e-04 | PDE 6.390e-05 | Data 3.291e-04 | v0 0.00e+00 | c +1.0849 | 473s, 남은 약 2.9분
+  Adam 11500/15000 | Total 9.516e-04 | PDE 6.186e-05 | Data 3.330e-04 | v0 0.00e+00 | c +1.0824 | 496s, 남은 약 2.5분
+  Adam 12000/15000 | Total 9.605e-04 | PDE 6.481e-05 | Data 3.124e-04 | v0 0.00e+00 | c +1.0802 | 519s, 남은 약 2.2분
+  Adam 12500/15000 | Total 9.103e-04 | PDE 5.963e-05 | Data 3.140e-04 | v0 0.00e+00 | c +1.0802 | 541s, 남은 약 1.8분
+  Adam 13000/15000 | Total 8.936e-04 | PDE 5.863e-05 | Data 3.073e-04 | v0 0.00e+00 | c +1.0783 | 562s, 남은 약 1.4분
+  Adam 13500/15000 | Total 9.110e-04 | PDE 6.045e-05 | Data 3.065e-04 | v0 0.00e+00 | c +1.0771 | 582s, 남은 약 1.1분
+  Adam 14000/15000 | Total 8.743e-04 | PDE 5.788e-05 | Data 2.956e-04 | v0 0.00e+00 | c +1.0759 | 602s, 남은 약 0.7분
+  Adam 14500/15000 | Total 8.457e-04 | PDE 5.503e-05 | Data 2.953e-04 | v0 0.00e+00 | c +1.0746 | 622s, 남은 약 0.4분
+  Adam 14999/15000 | Total 8.561e-04 | PDE 5.669e-05 | Data 2.892e-04 | v0 0.00e+00 | c +1.0740 | 643s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 4.317e-04 | Data 1.409e-04 | c +1.0740 | 22.0s
+  L-BFGS 10/20 | Total 2.977e-04 | Data 1.133e-04 | c +1.0740 | 45.5s
+  L-BFGS 15/20 | Total 2.267e-04 | Data 1.034e-04 | c +1.0740 | 68.0s
+  L-BFGS 20/20 | Total 1.845e-04 | Data 9.705e-05 | c +1.0740 | 90.3s
+  -> c_raw +1.0740 (E_c 34.26%) | 파동장 1.562 | 초기 변위 1.208 | E_v 0.914 | 센서 손실/잡음 분산 0.97 | ok c_not_settled | 학습 733s
+
+[38/73] 누적 465.2분, 남은 약 429분
+
+===== S5-clustered  | clustered8_L6_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 8개 (clustered8_L6) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.125e-02 | PDE 2.456e-03 | Data 1.665e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 2.414e-03 | PDE 1.136e-04 | Data 1.212e-03 | v0 1.83e-02 | c +1.3000 | 23s, 남은 약 11.3분
+  Adam  1000/15000 | Total 1.927e-03 | PDE 9.664e-05 | Data 9.057e-04 | v0 1.51e-02 | c +1.3000 | 47s, 남은 약 10.9분
+  Adam  1500/15000 | Total 1.681e-03 | PDE 8.141e-05 | Data 8.156e-04 | v0 1.42e-02 | c +1.3000 | 70s, 남은 약 10.6분
+  Adam  2000/15000 | Total 1.360e-03 | PDE 6.690e-05 | Data 6.501e-04 | v0 1.13e-02 | c +1.2952 | 95s, 남은 약 10.3분
+  Adam  2500/15000 | Total 1.040e-03 | PDE 5.256e-05 | Data 4.749e-04 | v0 1.10e-02 | c +1.2031 | 118s, 남은 약 9.8분
+  Adam  3000/15000 | Total 9.688e-04 | PDE 5.018e-05 | Data 4.269e-04 | v0 1.11e-02 | c +1.1950 | 144s, 남은 약 9.6분
+  Adam  3500/15000 | Total 9.408e-04 | PDE 4.715e-05 | Data 4.343e-04 | v0 9.73e-03 | c +1.1899 | 168s, 남은 약 9.2분
+  Adam  4000/15000 | Total 8.455e-04 | PDE 4.340e-05 | Data 3.775e-04 | v0 9.44e-03 | c +1.1880 | 191s, 남은 약 8.8분
+  Adam  4500/15000 | Total 8.246e-04 | PDE 4.189e-05 | Data 3.719e-04 | v0 9.40e-03 | c +1.1865 | 214s, 남은 약 8.3분
+  Adam  5000/15000 | Total 8.025e-04 | PDE 4.021e-05 | Data 3.687e-04 | v0 8.81e-03 | c +1.1886 | 236s, 남은 약 7.9분
+  Adam  5500/15000 | Total 7.824e-04 | PDE 3.892e-05 | Data 3.636e-04 | v0 8.23e-03 | c +1.1874 | 260s, 남은 약 7.5분
+  Adam  6000/15000 | Total 7.986e-04 | PDE 4.027e-05 | Data 3.682e-04 | v0 7.69e-03 | c +1.1847 | 286s, 남은 약 7.1분
+  Adam  6500/15000 | Total 7.370e-04 | PDE 3.583e-05 | Data 3.462e-04 | v0 9.05e-03 | c +1.1871 | 311s, 남은 약 6.8분
+  Adam  7000/15000 | Total 7.341e-04 | PDE 3.619e-05 | Data 3.439e-04 | v0 7.87e-03 | c +1.1884 | 337s, 남은 약 6.4분
+  Adam  7500/15000 | Total 7.150e-04 | PDE 3.552e-05 | Data 3.300e-04 | v0 8.31e-03 | c +1.1871 | 363s, 남은 약 6.0분
+  Adam  8000/15000 | Total 7.454e-04 | PDE 3.743e-05 | Data 3.423e-04 | v0 8.01e-03 | c +1.1859 | 388s, 남은 약 5.7분
+  Adam  8500/15000 | Total 7.065e-04 | PDE 3.420e-05 | Data 3.358e-04 | v0 7.99e-03 | c +1.1887 | 414s, 남은 약 5.3분
+  Adam  9000/15000 | Total 6.978e-04 | PDE 3.505e-05 | Data 3.191e-04 | v0 7.85e-03 | c +1.1896 | 439s, 남은 약 4.9분
+  Adam  9500/15000 | Total 6.721e-04 | PDE 3.227e-05 | Data 3.200e-04 | v0 8.14e-03 | c +1.1889 | 467s, 남은 약 4.5분
+  Adam 10000/15000 | Total 6.780e-04 | PDE 3.274e-05 | Data 3.182e-04 | v0 9.03e-03 | c +1.1882 | 493s, 남은 약 4.1분
+  Adam 10500/15000 | Total 6.698e-04 | PDE 3.285e-05 | Data 3.135e-04 | v0 7.72e-03 | c +1.1895 | 520s, 남은 약 3.7분
+  Adam 11000/15000 | Total 6.650e-04 | PDE 3.263e-05 | Data 3.116e-04 | v0 7.55e-03 | c +1.1915 | 545s, 남은 약 3.3분
+  Adam 11500/15000 | Total 6.746e-04 | PDE 3.349e-05 | Data 3.159e-04 | v0 6.63e-03 | c +1.1904 | 569s, 남은 약 2.9분
+  Adam 12000/15000 | Total 6.730e-04 | PDE 3.418e-05 | Data 3.065e-04 | v0 6.86e-03 | c +1.1900 | 594s, 남은 약 2.5분
+  Adam 12500/15000 | Total 6.595e-04 | PDE 3.256e-05 | Data 3.072e-04 | v0 7.44e-03 | c +1.1911 | 619s, 남은 약 2.1분
+  Adam 13000/15000 | Total 6.412e-04 | PDE 3.084e-05 | Data 3.070e-04 | v0 7.20e-03 | c +1.1900 | 643s, 남은 약 1.6분
+  Adam 13500/15000 | Total 6.408e-04 | PDE 3.136e-05 | Data 3.010e-04 | v0 7.29e-03 | c +1.1923 | 670s, 남은 약 1.2분
+  Adam 14000/15000 | Total 6.318e-04 | PDE 3.042e-05 | Data 3.038e-04 | v0 6.62e-03 | c +1.1914 | 696s, 남은 약 0.8분
+  Adam 14500/15000 | Total 6.431e-04 | PDE 3.094e-05 | Data 3.078e-04 | v0 7.19e-03 | c +1.1923 | 721s, 남은 약 0.4분
+  Adam 14999/15000 | Total 6.299e-04 | PDE 3.039e-05 | Data 2.998e-04 | v0 7.28e-03 | c +1.1919 | 746s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 3.838e-04 | Data 1.996e-04 | c +1.1919 | 24.1s
+  L-BFGS 10/20 | Total 2.950e-04 | Data 1.647e-04 | c +1.1919 | 49.5s
+  L-BFGS 15/20 | Total 2.439e-04 | Data 1.448e-04 | c +1.1919 | 73.8s
+  L-BFGS 20/20 | Total 2.074e-04 | Data 1.281e-04 | c +1.1919 | 99.4s
+  -> c_raw +1.1919 (E_c 48.99%) | 파동장 1.110 | 초기 변위 1.008 | E_v 0.015 | 센서 손실/잡음 분산 1.28 | ok  | 학습 846s
+
+[39/73] 누적 479.4분, 남은 약 418분
+
+===== S5-boundary  | boundary8_L6_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 8개 (boundary8_L6) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 3.594e-02 | PDE 2.456e-03 | Data 1.139e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 3.482e-03 | PDE 1.891e-04 | Data 1.591e-03 | v0 0.00e+00 | c +1.3000 | 22s, 남은 약 10.6분
+  Adam  1000/15000 | Total 2.361e-03 | PDE 1.264e-04 | Data 1.097e-03 | v0 0.00e+00 | c +1.3000 | 47s, 남은 약 10.9분
+  Adam  1500/15000 | Total 2.059e-03 | PDE 1.033e-04 | Data 1.026e-03 | v0 0.00e+00 | c +1.3000 | 71s, 남은 약 10.6분
+  Adam  2000/15000 | Total 1.954e-03 | PDE 1.004e-04 | Data 9.505e-04 | v0 0.00e+00 | c +1.2952 | 96s, 남은 약 10.4분
+  Adam  2500/15000 | Total 1.090e-03 | PDE 6.290e-05 | Data 4.611e-04 | v0 0.00e+00 | c +1.1270 | 118s, 남은 약 9.8분
+  Adam  3000/15000 | Total 8.894e-04 | PDE 5.410e-05 | Data 3.483e-04 | v0 0.00e+00 | c +1.0808 | 141s, 남은 약 9.4분
+  Adam  3500/15000 | Total 7.664e-04 | PDE 4.765e-05 | Data 2.899e-04 | v0 0.00e+00 | c +1.0474 | 162s, 남은 약 8.9분
+  Adam  4000/15000 | Total 6.698e-04 | PDE 4.292e-05 | Data 2.406e-04 | v0 0.00e+00 | c +1.0205 | 184s, 남은 약 8.4분
+  Adam  4500/15000 | Total 5.516e-04 | PDE 3.415e-05 | Data 2.101e-04 | v0 0.00e+00 | c +1.0004 | 204s, 남은 약 7.9분
+  Adam  5000/15000 | Total 4.741e-04 | PDE 2.903e-05 | Data 1.838e-04 | v0 0.00e+00 | c +0.9825 | 226s, 남은 약 7.5분
+  Adam  5500/15000 | Total 4.186e-04 | PDE 2.553e-05 | Data 1.633e-04 | v0 0.00e+00 | c +0.9681 | 247s, 남은 약 7.1분
+  Adam  6000/15000 | Total 3.746e-04 | PDE 2.233e-05 | Data 1.513e-04 | v0 0.00e+00 | c +0.9589 | 269s, 남은 약 6.7분
+  Adam  6500/15000 | Total 3.356e-04 | PDE 1.870e-05 | Data 1.486e-04 | v0 0.00e+00 | c +0.9510 | 291s, 남은 약 6.3분
+  Adam  7000/15000 | Total 3.142e-04 | PDE 1.781e-05 | Data 1.361e-04 | v0 0.00e+00 | c +0.9460 | 315s, 남은 약 6.0분
+  Adam  7500/15000 | Total 2.862e-04 | PDE 1.511e-05 | Data 1.352e-04 | v0 0.00e+00 | c +0.9416 | 336s, 남은 약 5.6분
+  Adam  8000/15000 | Total 2.747e-04 | PDE 1.480e-05 | Data 1.267e-04 | v0 0.00e+00 | c +0.9373 | 358s, 남은 약 5.2분
+  Adam  8500/15000 | Total 2.530e-04 | PDE 1.232e-05 | Data 1.298e-04 | v0 0.00e+00 | c +0.9348 | 379s, 남은 약 4.8분
+  Adam  9000/15000 | Total 2.403e-04 | PDE 1.191e-05 | Data 1.211e-04 | v0 0.00e+00 | c +0.9329 | 402s, 남은 약 4.5분
+  Adam  9500/15000 | Total 2.284e-04 | PDE 1.095e-05 | Data 1.189e-04 | v0 0.00e+00 | c +0.9307 | 423s, 남은 약 4.1분
+  Adam 10000/15000 | Total 2.240e-04 | PDE 1.052e-05 | Data 1.187e-04 | v0 0.00e+00 | c +0.9288 | 444s, 남은 약 3.7분
+  Adam 10500/15000 | Total 2.167e-04 | PDE 9.346e-06 | Data 1.233e-04 | v0 0.00e+00 | c +0.9279 | 466s, 남은 약 3.3분
+  Adam 11000/15000 | Total 2.119e-04 | PDE 9.302e-06 | Data 1.189e-04 | v0 0.00e+00 | c +0.9265 | 487s, 남은 약 2.9분
+  Adam 11500/15000 | Total 2.030e-04 | PDE 9.150e-06 | Data 1.115e-04 | v0 0.00e+00 | c +0.9252 | 508s, 남은 약 2.6분
+  Adam 12000/15000 | Total 1.972e-04 | PDE 8.698e-06 | Data 1.102e-04 | v0 0.00e+00 | c +0.9241 | 530s, 남은 약 2.2분
+  Adam 12500/15000 | Total 1.913e-04 | PDE 8.094e-06 | Data 1.104e-04 | v0 0.00e+00 | c +0.9233 | 553s, 남은 약 1.8분
+  Adam 13000/15000 | Total 1.872e-04 | PDE 7.837e-06 | Data 1.088e-04 | v0 0.00e+00 | c +0.9224 | 576s, 남은 약 1.5분
+  Adam 13500/15000 | Total 1.846e-04 | PDE 7.480e-06 | Data 1.098e-04 | v0 0.00e+00 | c +0.9216 | 598s, 남은 약 1.1분
+  Adam 14000/15000 | Total 1.793e-04 | PDE 7.226e-06 | Data 1.070e-04 | v0 0.00e+00 | c +0.9210 | 621s, 남은 약 0.7분
+  Adam 14500/15000 | Total 1.768e-04 | PDE 7.010e-06 | Data 1.067e-04 | v0 0.00e+00 | c +0.9204 | 645s, 남은 약 0.4분
+  Adam 14999/15000 | Total 1.759e-04 | PDE 7.010e-06 | Data 1.058e-04 | v0 0.00e+00 | c +0.9198 | 669s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.306e-04 | Data 9.584e-05 | c +0.9198 | 21.1s
+  L-BFGS 10/20 | Total 1.185e-04 | Data 9.222e-05 | c +0.9198 | 44.5s
+  L-BFGS 15/20 | Total 1.110e-04 | Data 9.009e-05 | c +0.9198 | 71.4s
+  L-BFGS 20/20 | Total 1.060e-04 | Data 8.883e-05 | c +0.9198 | 96.3s
+  -> c_raw +0.9198 (E_c 14.98%) | 파동장 0.968 | 초기 변위 0.856 | E_v 0.797 | 센서 손실/잡음 분산 0.89 | ok  | 학습 765s
+
+[40/73] 누적 492.3분, 남은 약 406분
+
+===== S5-uniform  | uniform12_L6_nz0.01_ds0_s0_B_exp_full_lr1e-4 =====
+  모델 B (u0 모름, v0 모름) | 센서 12개 (uniform12_L6) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.008e-02 | PDE 2.456e-03 | Data 1.553e-02 | v0 0.00e+00 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 5.375e-03 | PDE 2.206e-04 | Data 3.169e-03 | v0 0.00e+00 | c +1.3000 | 27s, 남은 약 13.1분
+  Adam  1000/15000 | Total 4.415e-03 | PDE 2.065e-04 | Data 2.349e-03 | v0 0.00e+00 | c +1.3000 | 50s, 남은 약 11.6분
+  Adam  1500/15000 | Total 4.121e-03 | PDE 1.900e-04 | Data 2.221e-03 | v0 0.00e+00 | c +1.3000 | 73s, 남은 약 11.0분
+  Adam  2000/15000 | Total 3.988e-03 | PDE 1.912e-04 | Data 2.076e-03 | v0 0.00e+00 | c +1.2952 | 98s, 남은 약 10.6분
+  Adam  2500/15000 | Total 1.655e-03 | PDE 1.047e-04 | Data 6.081e-04 | v0 0.00e+00 | c +0.8739 | 123s, 남은 약 10.3분
+  Adam  3000/15000 | Total 9.170e-04 | PDE 6.062e-05 | Data 3.108e-04 | v0 0.00e+00 | c +0.8039 | 146s, 남은 약 9.8분
+  Adam  3500/15000 | Total 6.507e-04 | PDE 4.111e-05 | Data 2.396e-04 | v0 0.00e+00 | c +0.7923 | 168s, 남은 약 9.2분
+  Adam  4000/15000 | Total 5.209e-04 | PDE 3.108e-05 | Data 2.101e-04 | v0 0.00e+00 | c +0.7886 | 191s, 남은 약 8.8분
+  Adam  4500/15000 | Total 4.034e-04 | PDE 2.421e-05 | Data 1.613e-04 | v0 0.00e+00 | c +0.7874 | 214s, 남은 약 8.3분
+  Adam  5000/15000 | Total 3.453e-04 | PDE 2.110e-05 | Data 1.343e-04 | v0 0.00e+00 | c +0.7862 | 234s, 남은 약 7.8분
+  Adam  5500/15000 | Total 3.052e-04 | PDE 1.771e-05 | Data 1.282e-04 | v0 0.00e+00 | c +0.7868 | 255s, 남은 약 7.3분
+  Adam  6000/15000 | Total 2.762e-04 | PDE 1.562e-05 | Data 1.200e-04 | v0 0.00e+00 | c +0.7870 | 276s, 남은 약 6.9분
+  Adam  6500/15000 | Total 2.563e-04 | PDE 1.384e-05 | Data 1.180e-04 | v0 0.00e+00 | c +0.7868 | 296s, 남은 약 6.5분
+  Adam  7000/15000 | Total 2.456e-04 | PDE 1.306e-05 | Data 1.151e-04 | v0 0.00e+00 | c +0.7862 | 317s, 남은 약 6.0분
+  Adam  7500/15000 | Total 2.345e-04 | PDE 1.214e-05 | Data 1.132e-04 | v0 0.00e+00 | c +0.7867 | 342s, 남은 약 5.7분
+  Adam  8000/15000 | Total 2.225e-04 | PDE 1.114e-05 | Data 1.111e-04 | v0 0.00e+00 | c +0.7867 | 365s, 남은 약 5.3분
+  Adam  8500/15000 | Total 2.194e-04 | PDE 1.006e-05 | Data 1.187e-04 | v0 0.00e+00 | c +0.7868 | 388s, 남은 약 4.9분
+  Adam  9000/15000 | Total 2.134e-04 | PDE 9.620e-06 | Data 1.172e-04 | v0 0.00e+00 | c +0.7866 | 411s, 남은 약 4.6분
+  Adam  9500/15000 | Total 1.954e-04 | PDE 9.113e-06 | Data 1.043e-04 | v0 0.00e+00 | c +0.7867 | 432s, 남은 약 4.2분
+  Adam 10000/15000 | Total 1.903e-04 | PDE 8.687e-06 | Data 1.034e-04 | v0 0.00e+00 | c +0.7869 | 454s, 남은 약 3.8분
+  Adam 10500/15000 | Total 1.965e-04 | PDE 8.345e-06 | Data 1.131e-04 | v0 0.00e+00 | c +0.7865 | 474s, 남은 약 3.4분
+  Adam 11000/15000 | Total 1.821e-04 | PDE 8.042e-06 | Data 1.017e-04 | v0 0.00e+00 | c +0.7870 | 498s, 남은 약 3.0분
+  Adam 11500/15000 | Total 1.793e-04 | PDE 7.749e-06 | Data 1.018e-04 | v0 0.00e+00 | c +0.7866 | 523s, 남은 약 2.7분
+  Adam 12000/15000 | Total 1.805e-04 | PDE 7.328e-06 | Data 1.072e-04 | v0 0.00e+00 | c +0.7866 | 547s, 남은 약 2.3분
+  Adam 12500/15000 | Total 1.706e-04 | PDE 7.075e-06 | Data 9.986e-05 | v0 0.00e+00 | c +0.7870 | 569s, 남은 약 1.9분
+  Adam 13000/15000 | Total 1.724e-04 | PDE 6.869e-06 | Data 1.037e-04 | v0 0.00e+00 | c +0.7870 | 591s, 남은 약 1.5분
+  Adam 13500/15000 | Total 1.662e-04 | PDE 6.885e-06 | Data 9.737e-05 | v0 0.00e+00 | c +0.7870 | 612s, 남은 약 1.1분
+  Adam 14000/15000 | Total 1.642e-04 | PDE 6.718e-06 | Data 9.701e-05 | v0 0.00e+00 | c +0.7871 | 635s, 남은 약 0.8분
+  Adam 14500/15000 | Total 1.619e-04 | PDE 6.385e-06 | Data 9.808e-05 | v0 0.00e+00 | c +0.7868 | 656s, 남은 약 0.4분
+  Adam 14999/15000 | Total 1.646e-04 | PDE 6.338e-06 | Data 1.012e-04 | v0 0.00e+00 | c +0.7870 | 680s, 남은 약 0.0분
+  L-BFGS  5/20 | Total 1.189e-04 | Data 8.891e-05 | c +0.7870 | 22.9s
+  L-BFGS 10/20 | Total 1.078e-04 | Data 8.606e-05 | c +0.7870 | 48.0s
+  L-BFGS 15/20 | Total 1.010e-04 | Data 8.451e-05 | c +0.7870 | 72.9s
+  L-BFGS 20/20 | Total 9.655e-05 | Data 8.348e-05 | c +0.7870 | 98.5s
+  -> c_raw +0.7870 (E_c 1.62%) | 파동장 0.422 | 초기 변위 0.362 | E_v 0.325 | 센서 손실/잡음 분산 0.83 | ok  | 학습 778s
+
+[41/73] 누적 505.4분, 남은 약 394분
+
+===== S5-clustered  | clustered12_L6_nz0.01_ds0_s0_A_exp_full_lr1e-4 =====
+  모델 A (u0 모름, v0 앎) | 센서 12개 (clustered12_L6) | 잡음 0.01 | 학습 seed 0 | c: exp | full_lr1e-4 (Adam 15000, 학습률 0.001->0.0001, L-BFGS 20x50, N_f 10000)
+  Adam     0/15000 | Total 4.420e-02 | PDE 2.456e-03 | Data 1.959e-02 | v0 1.27e-02 | c +1.3000 | 0s, 남은 약 0.0분
+  Adam   500/15000 | Total 3.304e-03 | PDE 1.168e-04 | Data 2.070e-03 | v0 1.84e-02 | c +1.3000 | 38s, 남은 약 18.5분
+
+[중단] [프로세스 2/2] Ctrl+C. 끝난 실행은 results.csv 에 있습니다. 같은 명령으로 다시 시작하면 이어서 돕니다.

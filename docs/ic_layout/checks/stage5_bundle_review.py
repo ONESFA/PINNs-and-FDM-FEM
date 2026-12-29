@@ -4,11 +4,14 @@
 #                                                      이미 있던 행이 그대로인지도 본다
 #   python stage5_bundle_review.py --seed K            seed K 의 검토. > stage5_type_sK_review_out.txt
 #   python stage5_bundle_review.py --seed K --fig      그림 ../figures/stage5/stage5_type_sK_Ec.png (matplotlib 필요)
-#   --runs 파일                                        다른 결과 파일로 (코드 시험용)
+#   python stage5_bundle_review.py --seed K --export-c-log
+#                                                      로컬 학습 기록(npz)에서 c (Adam 1걸음과 500걸음마다)를 꺼내
+#                                                      ../results/stage5/stage5_type_sK_c_log500_1daae0a005.csv 로 쓴다 (4단계의 c 경로 파일과 같은 모양)
+#   --runs 파일                                        다른 결과 파일로 (코드 시험용. [7], [8] 은 건너뛴다)
 # 서술만 한다. 예측 T1 ~ T8 은 seed 5개가 모두 끝난 뒤 stage5_predictions.py 로 한 번 판정한다 (5단계_예측과판정.md 4장).
 # 학습 seed 가 K 이하인 행만 읽는다. 그래서 뒤의 묶음이 더해져도 앞 묶음의 출력은 그대로다.
-# 이 스크립트는 5단계의 첫 실행이 끝나기 전에 적었다 (2026-12-28).
-import csv, datetime, os, sys
+# [0] ~ [6] 과 그림은 5단계의 첫 실행이 끝나기 전에 적었다 (2026-12-28, 커밋 2176831). [7], [8] 과 --export-c-log 는 2026-12-29 에 더했다.
+import csv, datetime, glob, os, re, sys
 from collections import Counter
 import numpy as np
 
@@ -60,6 +63,50 @@ SEED = int(opt("--seed", 0))
 def read():
     rows = [r for r in load(opt("--runs", OUT)) if wanted(r) and int(r["training_seed"]) <= SEED]
     return {(r["layout_key"], int(r["training_seed"]), r["model"]): r for r in rows}, rows
+
+
+STEPS = [1] + list(range(500, 15001, 500))
+CLOG = os.path.join(RES, "stage5", f"stage5_type_s{SEED}_c_log500_{HASH}.csv")
+
+
+def export_c_log():
+    R, _ = read()
+    n_rows, L, gap = 0, log_runs(), []
+    with open(CLOG, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["sensor_count", "layout_key", "model", "training_seed", "budget", "adam_steps"] + [f"c{s}" for s in STEPS])
+        for n in N:
+            for k in NEW:
+                for j in range(10):
+                    for m in MODELS:
+                        r = R[(f"{k}{n}_L{j}", SEED, m)]
+                        h = np.load(os.path.join(LOCAL, "histories", f"{r['experiment_id']}__{HASH}.npz"))
+                        w.writerow([n, r["layout_key"], m, SEED, r["budget"], int(h["adam_steps"])] + [repr(float(h["c"][s - 1])) for s in STEPS])
+                        n_rows += 1
+                        # 로그의 "Adam s" 줄의 c 는 기록의 c[s] (0 부터 셈) 다. 위에서 쓴 c500 은 500걸음을 마친 값, 곧 c[499] 다
+                        gap += [abs(float(v.split("| c ")[1]) - float(h["c"][s])) for t in L.get(r["experiment_id"], []) if t[2] for s, v in t[1].items()]
+    print(f"{n_rows}줄을 썼습니다: {os.path.relpath(CLOG, HERE)}")
+    print(f"로그의 c 와 학습 기록(npz)의 c: 견준 곳 {len(gap)}곳, 가장 큰 차이 {max(gap):.1e} (로그는 소수 넷째 자리까지)")
+
+
+def log_runs():
+    """프로세스 로그에서 이 seed 의 실행마다 [로그 이름, {Adam 걸음: 그 줄의 손실과 c}, 끝까지 돌았는지] 의 목록."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(RES, "stage5", "local_logs", "run_*_w?of2.log"))):
+        cur = None
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                h = re.match(r"===== S5-\w+\s*\| (\S+) =====", line)
+                a = re.match(r"\s+Adam\s+(\d+)/\d+ \| (.*?\| c [+-]\S+) \|", line)
+                if h:
+                    cur = h.group(1) if f"_s{SEED}_" in h.group(1) else None
+                    if cur:
+                        out.setdefault(cur, []).append([os.path.basename(path), {}, False])
+                elif cur and a:
+                    out[cur][-1][1][int(a.group(1))] = a.group(2)
+                elif cur and line.startswith("  -> c_raw"):
+                    out[cur][-1][2] = True
+    return out
 
 
 def num(r, k):
@@ -150,6 +197,51 @@ def main():
                     side = np.array([col(R, k, n, m, "c_raw", s) > C_TRUE for s in range(SEED + 1)])
                     print(f"  {n:4d} {KO[k]:<4} {m} | " + " | ".join(f"{geo(col(R, k, n, m, 'E_c', s)):.2f}" for s in range(SEED + 1)) + f" | {int((side.all(0) | (~side).all(0)).sum())}/10")
 
+    if "--runs" in sys.argv:
+        return
+    print("\n[7] 같은 계산인지")
+    S4 = {(r["experiment_id"], r["budget"]): r for r in load(os.path.join(RES, "stage4", f"stage4_runs_{HASH}.csv"))}
+
+    def same(x, y):
+        try:
+            return x == y or float(x) == float(y)
+        except ValueError:
+            return False
+    pairs = [(r, S4[(r["experiment_id"], r["budget"])]) for r in rand]
+    print(f"  무작위 배치 {len(pairs)}개의 행이 4단계의 표와 같은지: 값이 다른 칸 {sum(not same(a[k], b[k]) for a, b in pairs for k in a if k in b)}개")
+    L = log_runs()
+    ids = {r["experiment_id"] for r in mine}
+    tries = [(i, t) for i, v in L.items() for t in v]
+    print(f"  로그에 있는 실행: 시작 {len(tries)}번, 끝까지 돈 것 {sum(t[2] for _, t in tries)}번, 도중에 멈춘 것 {sum(not t[2] for _, t in tries)}번. 결과 표에 있는데 로그에 없는 실행 {len(ids - set(L))}개")
+    model = {r["experiment_id"]: r["model"] for r in mine}
+    for i, v in L.items():
+        full = [t for t in v if t[2]]
+        for t in v:
+            if not t[2] and full:
+                both = sorted(set(t[1]) & set(full[0][1]))
+                print(f"    {i.split('_nz')[0]} {model[i]}: {max(t[1], default=0)}걸음에서 멈춤 ({t[0][4:19]}). 다시 돈 실행과 겹치는 {len(both)}줄 가운데 손실과 c 가 다른 줄 {sum(t[1][s] != full[0][1][s] for s in both)}개")
+    for name in sorted({t[0] for _, t in tries}):
+        print(f"    {name}: 끝까지 돈 것 {sum(t[2] and t[0] == name for _, t in tries)}번, 도중에 멈춘 것 {sum(not t[2] and t[0] == name for _, t in tries)}번")
+    C = {(r["layout_key"], r["model"]): r for r in load(CLOG)}
+    path = lambda r, s: float(C[(r["layout_key"], r["model"])][f"c{s}"])
+    print(f"  c 경로 파일의 마지막 c 와 결과 표의 c: 가장 큰 차이 {max(abs(path(r, 15000) - num(r, 'c_raw')) for r in mine):.1e}")
+    g = [r for p in sorted(glob.glob(os.path.join(RES, "stage5", "local_logs", f"gpu_type_s{SEED}.csv"))) for r in load(p)]
+    if g:
+        T = np.array([float(r["temp_C"]) for r in g if r["temp_C"]])
+        print(f"  GPU 기록 {len(g)}줄: 온도 중앙값 {np.median(T):.0f}도, 가장 높을 때 {T.max():.0f}도")
+
+    print("\n[8] 학습이 덜 끝난 몫. 마지막 3분의 1 (10,000 -> 15,000걸음) 동안의 c")
+    print(f"  결과 표의 c_change_last_third 와 c 경로의 (c15000 - c10000): 가장 큰 차이 {max(abs(path(r, 15000) - path(r, 10000) - num(r, 'c_change_last_third')) for r in mine):.1e} (새 실행 {len(mine)}개)")
+    print("  개수 유형   | 아직 움직이는 실행 A, B | 그중 0.8 쪽으로 가던 것 A, B | E_c 의 기하평균 [%] 10,000걸음 -> 15,000걸음 A | B")
+    for n in N:
+        for k in KINDS:
+            c, d = ({m: col(R, k, n, m, q) for m in MODELS} for q in ("c_raw", "c_change_last_third"))
+            mv = {m: np.abs(d[m]) > MOVING for m in MODELS}
+            to = {m: mv[m] & (np.abs(c[m] - C_TRUE) < np.abs(c[m] - d[m] - C_TRUE)) for m in MODELS}
+            ec = lambda x: np.abs(x - C_TRUE) / C_TRUE * 100
+            print(f"  {n:4d} {KO[k]:<4} | " + ", ".join(str(int(mv[m].sum())) for m in MODELS) + " | " + ", ".join(str(int(to[m].sum())) for m in MODELS) + " | "
+                  + " | ".join(f"{geo(ec(c[m] - d[m])):.2f} -> {geo(ec(c[m])):.2f}" for m in MODELS))
+
 
 def figure():
     import matplotlib
@@ -187,4 +279,4 @@ def figure():
 
 
 if __name__ == "__main__":
-    export() if "--export" in sys.argv else figure() if "--fig" in sys.argv else main()
+    export() if "--export" in sys.argv else export_c_log() if "--export-c-log" in sys.argv else figure() if "--fig" in sys.argv else main()
