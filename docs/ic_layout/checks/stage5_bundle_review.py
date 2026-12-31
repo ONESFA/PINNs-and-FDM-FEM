@@ -11,6 +11,7 @@
 # 서술만 한다. 예측 T1 ~ T8 은 seed 5개가 모두 끝난 뒤 stage5_predictions.py 로 한 번 판정한다 (5단계_예측과판정.md 4장).
 # 학습 seed 가 K 이하인 행만 읽는다. 그래서 뒤의 묶음이 더해져도 앞 묶음의 출력은 그대로다.
 # [0] ~ [6] 과 그림은 5단계의 첫 실행이 끝나기 전에 적었다 (2026-12-28, 커밋 2176831). [7], [8] 과 --export-c-log 는 2026-12-29 에 더했다.
+# [9] 는 seed 1 의 묶음이 끝난 뒤 2026-12-31 에 더했다 (seed 1 부터 나온다). 볼 물음은 seed 1 의 첫 실행이 끝나기 전에 검토 문서에 적어 두었다 (커밋 7bef95d).
 import csv, datetime, glob, os, re, sys
 from collections import Counter
 import numpy as np
@@ -241,6 +242,22 @@ def main():
             ec = lambda x: np.abs(x - C_TRUE) / C_TRUE * 100
             print(f"  {n:4d} {KO[k]:<4} | " + ", ".join(str(int(mv[m].sum())) for m in MODELS) + " | " + ", ".join(str(int(to[m].sum())) for m in MODELS) + " | "
                   + " | ".join(f"{geo(ec(c[m] - d[m])):.2f} -> {geo(ec(c[m])):.2f}" for m in MODELS))
+
+    if SEED:
+        print(f"\n[9] 같은 배치를 학습 seed 0 ~ {SEED} 에서 견줌. 배치 번호 (0 ~ 9) 를 seed 0 부터 차례로 적고 / 로 나눔. '-' 는 없음")
+        print("  개수 유형 모델 | E_c 의 중앙값 [%] | 5%를 넘은 배치 | 모든 seed 에서, 일부 seed 에서만 | c 가 아직 움직이는 배치 | 모든 seed 에서, 일부 seed 에서만")
+        ids = lambda v: "".join(str(j) for j in np.flatnonzero(v)) or "-"
+        share = lambda v: np.array([v.all(0).sum(), (v.any(0) & ~v.all(0)).sum()], int)
+        total = np.zeros((2, 2), int)
+        for n in N:
+            for k in KINDS:
+                for m in MODELS:
+                    e = np.array([col(R, k, n, m, "E_c", s) for s in range(SEED + 1)])
+                    big, mv = e > 5, np.abs([col(R, k, n, m, "c_change_last_third", s) for s in range(SEED + 1)]) > MOVING
+                    total += np.array([share(big), share(mv)])
+                    print(f"  {n:4d} {KO[k]:<4} {m} | " + ", ".join(f"{np.nanmedian(v):.2f}" for v in e) + " | "
+                          + " | ".join(f"{' / '.join(ids(v) for v in q)} | {share(q)[0]}, {share(q)[1]}" for q in (big, mv)))
+        print(f"  합 (배치 120개 x 모델 2 = 240칸): 5%를 넘은 것 모든 seed {total[0, 0]}, 일부 seed {total[0, 1]} | 움직이는 것 모든 seed {total[1, 0]}, 일부 seed {total[1, 1]}")
 
 
 def figure():
