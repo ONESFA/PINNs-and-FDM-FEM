@@ -1,0 +1,62 @@
+[시작] 2027-01-01T10:48:37 | 로그 C:\PINNS\pinn_ic_layout\local_logs\run_20270101_104837.log | pid 28312
+[환경] {"python": "3.13.17", "platform": "Windows-10-10.0.19045-SP0", "torch": "2.14.1+cu130", "cuda_available": true, "torch_cuda": "13.0", "gpu": "NVIDIA GeForce RTX 2080", "gpu_memory_GB": 8.6, "numpy": "2.4.6", "pandas": "3.1.2", "scipy": "1.18.1", "matplotlib": "3.11.2"}
+[Cell 1 에서 바꾼 줄]
+  USE_DRIVE = True  ->  USE_DRIVE = False
+  LOCAL_DIR = "pinn_ic_layout"  ->  LOCAL_DIR = 'C:\\PINNS\\pinn_ic_layout'
+  STAGE = 4                   #  ->  STAGE = 5                   #
+  STAGE5_COUNTS = None  ->  STAGE5_COUNTS = [8, 12, 24]
+  RUN_EXPERIMENTS = True  ->  RUN_EXPERIMENTS = False
+device: cuda (NVIDIA GeForce RTX 2080) | torch 2.14.1+cu130 | numpy 2.4.6 | python 3.13.17
+저장 폴더: C:\PINNS\pinn_ic_layout | STAGE = 5
+
+===== Cell 2 =====
+정답 FDM: nx=201, nt=400, c dt/h=0.400, 0.09s, 최대 진폭 1.0000
+초기 속도 정규화 분모 c_true * RMS|grad u0| = 2.0880
+
+===== Cell 3 =====
+배치 291개 생성 (6.6s). 2 ~ 3단계 고정 배치: grid16 = (0.10, 0.10), (0.37, 0.10), (0.63, 0.10), (0.90, 0.10) ...
+<Cell 3>:195: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+
+===== Cell 4 =====
+5단계 실행 목록: 이번 1200개 / 전체 1200개, 이번 것 T4 예상 약 11544분 (192.4시간, 이미 끝난 실행 포함) | 설정 해시 1daae0a005
+저장: config.json, layouts.json (291개 배치)
+
+===== Cell 5 =====
+PINN 파라미터 수: 24961
+
+===== Cell 6 =====
+
+===== Cell 7 =====
+
+===== Cell 8 =====
+
+===== Cell 9 =====
+results.csv: C:\PINNS\pinn_ic_layout\results.csv (있음)
+
+===== Cell 10 =====
+고정 평가점: PDE 10000개, 초기조건 2000개, 경계 8484개 (seed 12345)
+[5단계] 4단계와 함께 쓰는 무작위 배치의 실행 300/300개가 results.csv 에 있음, 환경 ('NVIDIA GeForce RTX 2080', '2.14.1+cu130')
+
+===== Cell 11 =====
+RUN_EXPERIMENTS = False: 학습을 건너뜁니다.
+
+===== Cell 12 =====
+RUN_EXPERIMENTS = False: 학습을 건너뜁니다.
+
+===== Cell 13 =====
+<Cell 9>:109: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+분석에 쓰는 실행: 840개 / 실행 목록 1200개 (설정 해시 1daae0a005)
+5단계 분석 코드는 앞 단계 결과를 검토한 뒤 추가합니다. 지금은 실행 수와 상태만 보입니다.
+design       model  convergence_status
+independent  A      ok                    150
+             B      ok                    150
+type         A      ok                    270
+             B      ok                    270
+
+===== Cell 14 =====
+<Cell 9>:109: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+저장: C:\PINNS\pinn_ic_layout\stage5_runs_1daae0a005.csv
+      C:\PINNS\pinn_ic_layout\stage5_summary_1daae0a005.json
+      C:\PINNS\pinn_ic_layout\pinn_ic_layout_stage5.zip (2.1 MB)
+
+[끝] 2027-01-01T10:48:52. 보낼 파일: C:\PINNS\pinn_ic_layout/pinn_ic_layout_stage5.zip 와 로그 C:\PINNS\pinn_ic_layout\local_logs\run_20270101_104837.log

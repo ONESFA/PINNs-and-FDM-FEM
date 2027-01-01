@@ -1,5 +1,6 @@
 # 5단계(배치 유형) 묶음 검토. 묶음 하나 = 학습 seed 하나 (새 실행 180회). 학습은 하지 않는다 (CPU, 몇 초).
-#   python stage5_bundle_review.py --export            로컬 결과 폴더의 results.csv 에서 5단계의 실행만 골라
+#   python stage5_bundle_review.py --export --seed K   로컬 결과 폴더의 results.csv 에서 5단계의 실행만 골라 (새 실행은 학습 seed 가 K 이하인 것만.
+#                                                      2027-01-01 에 더함: 다음 묶음이 도는 동안에도 끝난 묶음만 옮긴다)
 #                                                      ../results/stage5/stage5_runs_1daae0a005.csv 로 쓴다 (무작위 배치는 4단계의 실행).
 #                                                      이미 있던 행이 그대로인지도 본다
 #   python stage5_bundle_review.py --seed K            seed K 의 검토. > stage5_type_sK_review_out.txt
@@ -12,6 +13,7 @@
 # 학습 seed 가 K 이하인 행만 읽는다. 그래서 뒤의 묶음이 더해져도 앞 묶음의 출력은 그대로다.
 # [0] ~ [6] 과 그림은 5단계의 첫 실행이 끝나기 전에 적었다 (2026-12-28, 커밋 2176831). [7], [8] 과 --export-c-log 는 2026-12-29 에 더했다.
 # [9] 는 seed 1 의 묶음이 끝난 뒤 2026-12-31 에 더했다 (seed 1 부터 나온다). 볼 물음은 seed 1 의 첫 실행이 끝나기 전에 검토 문서에 적어 두었다 (커밋 7bef95d).
+# [7] 의 "오래 걸린 실행"과, 다시 돈 실행이 다를 때 그 크기는 2027-01-01 에 더했다 (seed 2 에서 처음으로 다른 줄이 나왔다).
 import csv, datetime, glob, os, re, sys
 from collections import Counter
 import numpy as np
@@ -43,9 +45,10 @@ def wanted(r):
 
 
 def export():
+    k = int(opt("--seed", 4))
     with open(os.path.join(LOCAL, "results.csv"), newline="") as f:              # 노트북이 이 컴퓨터의 기본 문자표로 쓴다
         rd = csv.DictReader(f)
-        rows, cols = [r for r in rd if wanted(r)], rd.fieldnames
+        rows, cols = [r for r in rd if wanted(r) and (r["layout_type"] == "random" or int(r["training_seed"]) <= k)], rd.fieldnames
     old = load(OUT) if os.path.exists(OUT) else []
     if old != rows[:len(old)]:
         raise SystemExit("이미 있던 행이 달라졌습니다. 쓰지 않고 멈춥니다.")
@@ -55,7 +58,7 @@ def export():
         w.writeheader()
         w.writerows(rows)
     twice = [k for k, v in Counter(r["experiment_id"] for r in rows).items() if v > 1]
-    print(f"5단계의 실행 {len(rows)}행 (앞에 있던 {len(old)}행은 그대로) -> {os.path.relpath(OUT, HERE)}. 같은 실행이 두 번 있는 것 {len(twice)}개")
+    print(f"5단계의 실행 {len(rows)}행 (학습 seed {k} 까지, 앞에 있던 {len(old)}행은 그대로) -> {os.path.relpath(OUT, HERE)}. 같은 실행이 두 번 있는 것 {len(twice)}개")
 
 
 SEED = int(opt("--seed", 0))
@@ -220,9 +223,19 @@ def main():
         for t in v:
             if not t[2] and full:
                 both = sorted(set(t[1]) & set(full[0][1]))
-                print(f"    {i.split('_nz')[0]} {model[i]}: {max(t[1], default=0)}걸음에서 멈춤 ({t[0][4:19]}). 다시 돈 실행과 겹치는 {len(both)}줄 가운데 손실과 c 가 다른 줄 {sum(t[1][s] != full[0][1][s] for s in both)}개")
+                bad = [s for s in both if t[1][s] != full[0][1][s]]
+                print(f"    {i.split('_nz')[0]} {model[i]}: {max(t[1], default=0)}걸음에서 멈춤 ({t[0][4:19]}). 다시 돈 실행과 겹치는 {len(both)}줄 가운데 손실과 c 가 다른 줄 {len(bad)}개")
+                if bad:
+                    val = lambda s, k: [float(re.search(rf"{k} ([+-]?[\d.]+(?:e[+-]\d+)?)", x[1][s]).group(1)) for x in (t, full[0])]
+                    print(f"      다시 돈 것은 {full[0][0][4:19]}. 다른 걸음은 {bad[0]} ~ {bad[-1]}. 겹치는 줄에서 가장 큰 차이: c {max(abs(a - b) for a, b in (val(s, 'c') for s in both)):.4f}, "
+                          + ", ".join(f"{w} {max(abs(a / b - 1) for a, b in (val(s, k) for s in both)) * 100:.2g}%" for k, w in (("Data", "센서 손실"), ("PDE", "방정식 손실"))))
     for name in sorted({t[0] for _, t in tries}):
         print(f"    {name}: 끝까지 돈 것 {sum(t[2] and t[0] == name for _, t in tries)}번, 도중에 멈춘 것 {sum(not t[2] and t[0] == name for _, t in tries)}번")
+    med = {m: np.median([num(r, "wall_time") for r in mine if r["model"] == m]) for m in MODELS}
+    slow = [r for r in mine if num(r, "wall_time") > 1.2 * med[r["model"]]]
+    print(f"  같은 모델의 중앙값보다 1.2배 넘게 오래 걸린 실행 {len(slow)}개")
+    for r in slow:
+        print(f"    {r['layout_key']} {r['model']}: {num(r, 'wall_time') / 60:.1f}분 (중앙값 {med[r['model']] / 60:.1f}분), {r['timestamp'][5:16].replace('T', ' ')} 에 끝남")
     C = {(r["layout_key"], r["model"]): r for r in load(CLOG)}
     path = lambda r, s: float(C[(r["layout_key"], r["model"])][f"c{s}"])
     print(f"  c 경로 파일의 마지막 c 와 결과 표의 c: 가장 큰 차이 {max(abs(path(r, 15000) - num(r, 'c_raw')) for r in mine):.1e}")
